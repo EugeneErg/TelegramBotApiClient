@@ -10,6 +10,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Exception\RetryableExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TooManyRequestsException;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Update;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateId;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
@@ -53,6 +54,8 @@ final class LongPolling
         if ($limit < 1 || $limit > 100) {
             throw new InvalidArgumentException('Limit must be between 1 and 100.');
         }
+
+        Elements::check($allowedUpdates, 'Allowed updates', UpdateType::class);
 
         $this->offset = $offset;
         $this->timeout = $timeout ?? Duration::seconds(self::DEFAULT_TIMEOUT);

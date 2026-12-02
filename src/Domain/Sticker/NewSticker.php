@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Sticker;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileSource;
 use EugeneErg\TelegramBotApiClient\Domain\File\MaskPosition;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerFormat;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use InvalidArgumentException;
 
 /**
@@ -33,6 +34,9 @@ final readonly class NewSticker
         array $keywords = [],
         public ?MaskPosition $maskPosition = null,
     ) {
+        Elements::check($emoji, 'Sticker emoji', 'string');
+        Elements::check($keywords, 'Sticker keywords', 'string');
+
         if ($emoji === [] || count($emoji) > 20) {
             throw new InvalidArgumentException('A sticker has 1-20 emoji.');
         }

@@ -75,6 +75,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Payment\SuccessfulPayment;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\TelegramPaymentChargeId;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
@@ -775,6 +776,8 @@ final readonly class Bot
      */
     private static function messageIds(array $messages): array
     {
+        Elements::check($messages, 'Messages', MessageId::class, 'int');
+
         if ($messages === [] || count($messages) > 100) {
             throw new InvalidArgumentException('Pass 1-100 messages.');
         }

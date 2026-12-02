@@ -15,6 +15,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\PrivateChat;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use InvalidArgumentException;
 
@@ -39,6 +40,8 @@ final readonly class BotSettings
      */
     public function setCommands(array $commands, ?CommandScope $scope = null, ?string $language = null): void
     {
+        Elements::check($commands, 'Bot commands', BotCommand::class);
+
         if (count($commands) > self::MAX_COMMANDS) {
             throw new InvalidArgumentException(sprintf('At most %d commands can be set.', self::MAX_COMMANDS));
         }

@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\PollKind;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use InvalidArgumentException;
 
@@ -223,6 +224,7 @@ final readonly class PollMessage implements OutgoingContent
      */
     private static function choices(array $options): array
     {
+        Elements::check($options, 'Poll options', PollChoice::class, 'string');
         $choices = array_map(PollChoice::of(...), $options);
 
         return $choices !== [] ? $choices : throw new InvalidArgumentException('A poll has at least one option.');

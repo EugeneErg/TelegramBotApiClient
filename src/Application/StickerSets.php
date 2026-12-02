@@ -14,6 +14,7 @@ use EugeneErg\TelegramBotApiClient\Domain\File\MaskPosition;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerFile;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerFormat;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerKind;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Sticker\NewSticker;
 use EugeneErg\TelegramBotApiClient\Domain\Sticker\StickerSet;
 use EugeneErg\TelegramBotApiClient\Domain\Sticker\StickerSetName;
@@ -81,6 +82,8 @@ final readonly class StickerSets
         StickerKind $kind = StickerKind::Regular,
         bool $needsRepainting = false,
     ): void {
+        Elements::check($stickers, 'New stickers', NewSticker::class);
+
         if ($stickers === [] || count($stickers) > 50) {
             throw new InvalidArgumentException('A new set has 1-50 stickers.');
         }

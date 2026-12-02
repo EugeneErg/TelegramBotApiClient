@@ -38,6 +38,14 @@ final readonly class SendMethodFactory
      */
     public function send(Outgoing\OutgoingContent $content, ChatReference $to, ?ReplyMarkup $markup, Outgoing\SendOptions $options): MethodInterface
     {
+        match (true) {
+            $content instanceof Outgoing\PaidMediaMessage => UnsupportedOptions::reject($options, 'Paid media', UnsupportedOptions::EFFECT),
+            $content instanceof Outgoing\ChecklistMessage => UnsupportedOptions::reject($options, 'A checklist', UnsupportedOptions::PAID_BROADCAST, UnsupportedOptions::THREAD),
+            $content instanceof Outgoing\InvoiceMessage,
+            $content instanceof Outgoing\DeepLinkedInvoiceMessage => UnsupportedOptions::reject($options, 'An invoice', UnsupportedOptions::BUSINESS_CONNECTION),
+            default => null,
+        };
+
         $common = [
             'chatId' => $this->users->chat($to),
             'businessConnectionId' => $options->businessConnectionId?->value,
@@ -192,10 +200,6 @@ final readonly class SendMethodFactory
 
     private function invoice(Outgoing\InvoiceMessage|Outgoing\DeepLinkedInvoiceMessage $content, ChatReference $to, ?ReplyMarkup $markup, Outgoing\SendOptions $options): M\SendInvoice
     {
-        if ($options->businessConnectionId !== null) {
-            throw new InvalidArgumentException('Invoices cannot be sent on behalf of a business connection.');
-        }
-
         return new M\SendInvoice(...[
             ...$this->invoices->parameters($content->invoice),
             'startParameter' => $content instanceof Outgoing\DeepLinkedInvoiceMessage ? $content->startParameter->value : null,
@@ -270,6 +274,8 @@ final readonly class SendMethodFactory
 
     public function forward(ChatMessage $message, ChatReference $to, Outgoing\SendOptions $options): M\ForwardMessage
     {
+        UnsupportedOptions::reject($options, 'A forwarded message', UnsupportedOptions::REPLY_TO, UnsupportedOptions::PAID_BROADCAST, UnsupportedOptions::BUSINESS_CONNECTION);
+
         return new M\ForwardMessage(
             chatId: $this->users->chat($to),
             fromChatId: $this->users->chat($message->chat),
@@ -283,6 +289,8 @@ final readonly class SendMethodFactory
 
     public function copy(ChatMessage $message, ChatReference $to, ?MessageText $caption, ?ReplyMarkup $markup, Outgoing\SendOptions $options): M\CopyMessage
     {
+        UnsupportedOptions::reject($options, 'A copied message', UnsupportedOptions::BUSINESS_CONNECTION);
+
         return new M\CopyMessage(...[
             'chatId' => $this->users->chat($to),
             'fromChatId' => $this->users->chat($message->chat),
