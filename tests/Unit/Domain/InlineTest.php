@@ -30,7 +30,7 @@ final class InlineTest extends TestCase
         self::assertSame(60, $tuned->cacheTime?->seconds);
         self::assertTrue($tuned->personal);
         self::assertSame('20', $tuned->nextOffset);
-        self::assertSame('login', $tuned->button?->startParameter);
+        self::assertSame('login', $tuned->button?->startParameter?->value);
         self::assertCount(1, $tuned->results);
     }
 

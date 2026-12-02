@@ -6,13 +6,12 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
 
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineAnswer;
-use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineMessageContent;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineResultsButton;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\Result;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\Thumbnail;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
-use EugeneErg\TelegramBotApiClient\Domain\Payment\Invoice;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\InlineMessageContent;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use LogicException;
@@ -283,7 +282,7 @@ final readonly class InlineMapper
                 lastName: $content->lastName,
                 vcard: $content->vcard,
             ),
-            $content instanceof Invoice => new W\InputInvoiceMessageContent(...$this->invoices->parameters($content)),
+            $content instanceof Outgoing\InvoiceMessage => new W\InputInvoiceMessageContent(...$this->invoices->parameters($content->invoice)),
             default => throw new LogicException(sprintf('Unsupported inline message content %s.', $content::class)),
         };
     }
@@ -298,7 +297,7 @@ final readonly class InlineMapper
         return new W\InlineQueryResultsButton(
             text: $button->text,
             webApp: $button->webApp === null ? null : new W\WebAppInfo($button->webApp->value),
-            startParameter: $button->startParameter,
+            startParameter: $button->startParameter?->value,
         );
     }
 

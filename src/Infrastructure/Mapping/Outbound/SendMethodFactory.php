@@ -150,7 +150,8 @@ final readonly class SendMethodFactory
                 ...$this->poll($content),
                 ...$common,
             ]),
-            $content instanceof Outgoing\InvoiceMessage => $this->invoice($content, $to, $markup, $options),
+            $content instanceof Outgoing\InvoiceMessage,
+            $content instanceof Outgoing\DeepLinkedInvoiceMessage => $this->invoice($content, $to, $markup, $options),
             $content instanceof Outgoing\DiceMessage => new M\SendDice(...[
                 'emoji' => $content->emoji->value,
                 ...$common,
@@ -159,7 +160,7 @@ final readonly class SendMethodFactory
         };
     }
 
-    private function invoice(Outgoing\InvoiceMessage $content, ChatReference $to, ?ReplyMarkup $markup, Outgoing\SendOptions $options): M\SendInvoice
+    private function invoice(Outgoing\InvoiceMessage|Outgoing\DeepLinkedInvoiceMessage $content, ChatReference $to, ?ReplyMarkup $markup, Outgoing\SendOptions $options): M\SendInvoice
     {
         if ($options->businessConnectionId !== null) {
             throw new InvalidArgumentException('Invoices cannot be sent on behalf of a business connection.');
@@ -167,7 +168,7 @@ final readonly class SendMethodFactory
 
         return new M\SendInvoice(...[
             ...$this->invoices->parameters($content->invoice),
-            'startParameter' => $content->startParameter,
+            'startParameter' => $content instanceof Outgoing\DeepLinkedInvoiceMessage ? $content->startParameter->value : null,
             'chatId' => $this->users->chat($to),
             'messageThreadId' => $options->threadId?->value,
             'disableNotification' => Flag::orNull($options->silent),

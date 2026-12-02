@@ -100,7 +100,11 @@ Value object обязателен, если строку можно прочит
 
 ## 2026-12-02. Контент inline-результата — те же типы, что и для send()
 
-**Решение.** `InputMessageContent` в домене не дублируется: результат принимает `InlineMessageContent`. Этот интерфейс реализуют `TextMessage`, `LocationMessage`, `VenueMessage`, `ContactMessage` и `Invoice` — ровно то, что Telegram разрешает. Счёт передаётся сам по себе, без `InvoiceMessage`: у inline-счёта нет `start_parameter`. `InputRichMessageContent` и виджеты — вертикаль 3.
+**Решение.** `InputMessageContent` в домене не дублируется: результат принимает `InlineMessageContent`. Этот признак лежит рядом с сообщениями (`Message\Outgoing`, как `AlbumItem` и `PollMedia`) и его реализуют `TextMessage`, `LocationMessage`, `VenueMessage`, `ContactMessage` и `InvoiceMessage` — ровно то, что Telegram разрешает. Зависимость идёт от inline-режима к сообщениям, а не наоборот. `InputRichMessageContent` и виджеты — вертикаль 3.
+
+**Счёт и сообщение со счётом — разные вещи.** `Invoice` (за что и сколько платить) ничего не знает о сообщениях. Параметр `start_parameter` меняет поведение пересланных копий (ссылка на бота вместо кнопки оплаты) и есть только у `sendInvoice`, поэтому он вынесен в отдельный `DeepLinkedInvoiceMessage`, который можно только отправить в чат; `InvoiceMessage` хранит один счёт и годится и для чата, и для inline-режима.
+
+**Отвергли.** Передавать в inline-результат сам `Invoice`: платёжное понятие начинало зависеть от inline-режима и выдавать себя за сообщение. Необязательный `startParameter` в `InvoiceMessage` с исключением в inline-режиме: ошибка видна только при запуске.
 
 ## 2026-12-02. Подготовленное сообщение нужно разрешить хотя бы в один вид чатов
 

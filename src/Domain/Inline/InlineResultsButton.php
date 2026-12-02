@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Inline;
 
+use EugeneErg\TelegramBotApiClient\Domain\Shared\StartParameter;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use InvalidArgumentException;
 
@@ -15,7 +16,7 @@ final readonly class InlineResultsButton
     private function __construct(
         public string $text,
         public ?Url $webApp,
-        public ?string $startParameter,
+        public ?StartParameter $startParameter,
     ) {
         if ($text === '') {
             throw new InvalidArgumentException('Button text must not be empty.');
@@ -39,14 +40,10 @@ final readonly class InlineResultsButton
     /**
      * Opens the private chat with the bot and sends /start with the parameter.
      *
-     * @param string $parameter 1-64 characters: A-Z, a-z, 0-9, _ and -
+     * @param StartParameter|string $parameter 1-64 characters: A-Z, a-z, 0-9, _ and -
      */
-    public static function start(string $text, string $parameter): self
+    public static function start(string $text, StartParameter|string $parameter): self
     {
-        if (preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $parameter) !== 1) {
-            throw new InvalidArgumentException('Start parameter must be 1-64 characters: A-Z, a-z, 0-9, _ and -.');
-        }
-
-        return new self($text, null, $parameter);
+        return new self($text, null, StartParameter::of($parameter));
     }
 }

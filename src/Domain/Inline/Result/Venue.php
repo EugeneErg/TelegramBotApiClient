@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Inline\Result;
 
-use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineMessageContent;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineResultId;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\Thumbnail;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\InlineMessageContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VenueMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 

@@ -160,6 +160,7 @@ $listeners
 ```
 
 - `StarsInvoice` и `ProviderInvoice` — разные типы: у счёта в звёздах нет запроса контактов, доставки, чаевых и гибкой цены, потому что Telegram их для звёзд игнорирует.
+- Пересланная копия `InvoiceMessage` сохраняет кнопку оплаты. Чтобы вместо неё была ссылка на бота и каждый получал свой счёт, — `new DeepLinkedInvoiceMessage($invoice, 'shirt-42')`; такой счёт отправляется только в чат, не через inline-режим.
 - Ответ на запрос — пара методов `answer…/reject…`, `approve…/reject…`: отказать без причины или согласиться без вариантов доставки нельзя.
 - Оплата — служебное событие `PaymentSucceeded` в сообщении; рекуррентная подписка — `$payment->subscription`. Возврат звёзд — `$bot->refundStarPayment($user, $payment)`.
 
@@ -185,7 +186,7 @@ $listeners->listen(InlineQueryReceived::class, function (InlineQueryReceived $e)
 
 - Вид результата — отдельный класс: `Article`, `Photo`, `Gif`, `Mpeg4Gif`, `Video`, `Audio`, `Voice`, `Document`, `Sticker`, `Location`, `Venue`, `Contact`, `Game`.
 - Откуда файл, видно по фабрике: `Photo::fromUrl(...)` — Telegram скачает по ссылке, `Photo::cached($fileId)` — файл уже на серверах Telegram. У каждой фабрики только свои параметры: у загрузки по ссылке обязательна миниатюра, у `Document::fromUrl()` — формат (Telegram принимает по ссылке только PDF и ZIP), `Video::embedded()` (страница с плеером) требует контент, который отправится вместо видео.
-- Что отправится при выборе — тот же тип, что и для `send()`: `TextMessage`, `LocationMessage`, `VenueMessage`, `ContactMessage` или счёт (`StarsInvoice`/`ProviderInvoice`). Остальное (`PhotoMessage` и т. п.) сюда не передать: это проверяет тип параметра.
+- Что отправится при выборе — тот же тип, что и для `send()`: `TextMessage`, `LocationMessage`, `VenueMessage`, `ContactMessage` или `InvoiceMessage`. Остальное (`PhotoMessage` и т. п.) сюда не передать: это проверяет тип параметра.
 - `InlineAnswer` проверяет лимиты Telegram: не больше 50 результатов, уникальные id, смещение 1–64 байта.
 - Выбранный результат — событие `InlineResultChosen` (нужно включить inline feedback в @BotFather).
 - Mini Apps: `$bot->answerWebAppQuery($queryId, $result)` и `$bot->savePreparedInlineMessage($user, $result, allowUsers: true)`.

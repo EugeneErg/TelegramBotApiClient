@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 
-use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineMessageContent;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
 use InvalidArgumentException;

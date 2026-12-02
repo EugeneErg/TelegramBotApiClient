@@ -12,6 +12,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\InvoiceContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service\PaymentRefunded;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service\PaymentSucceeded;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DeepLinkedInvoiceMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\InvoiceMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\InvoicePhoto;
@@ -114,7 +115,7 @@ final class PaymentMappingTest extends TestCase
             'need_shipping_address' => true,
             'send_email_to_provider' => true,
             'is_flexible' => true,
-        ], $this->payload(new InvoiceMessage($invoice, 'shirt')));
+        ], $this->payload(new DeepLinkedInvoiceMessage($invoice, 'shirt')));
     }
 
     public function testInvoiceRejectsBusinessConnection(): void
@@ -142,7 +143,7 @@ final class PaymentMappingTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private function payload(InvoiceMessage $invoice, InlineKeyboard|RemoveKeyboard|null $markup = null, SendOptions $options = new SendOptions()): array
+    private function payload(InvoiceMessage|DeepLinkedInvoiceMessage $invoice, InlineKeyboard|RemoveKeyboard|null $markup = null, SendOptions $options = new SendOptions()): array
     {
         return (new Normalizer(Wire::schema()))->normalizeMethod(Mappers::sendMethods()->send($invoice, new ChatId(1), $markup, $options), null);
     }

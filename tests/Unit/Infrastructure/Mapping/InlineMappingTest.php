@@ -16,6 +16,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Place;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PlaceProvider;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ContactMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\InvoiceMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\LocationMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VenueMessage;
@@ -178,7 +179,7 @@ final class InlineMappingTest extends TestCase
                 new Result\Article('l', 'L', new LocationMessage(new GeoPoint(1.5, 2.5), horizontalAccuracy: 10.5)),
                 new Result\Article('v', 'V', new VenueMessage(new GeoPoint(1.5, 2.5), 'Cafe', 'Main st', new Place(PlaceProvider::GooglePlaces, 'g', 'cafe'))),
                 new Result\Article('c', 'C', new ContactMessage('+100', 'Ann', 'Lee', 'BEGIN:VCARD')),
-                new Result\Article('i', 'I', StarsInvoice::create('Premium', 'A month', 'premium-42', 250)),
+                new Result\Article('i', 'I', new InvoiceMessage(StarsInvoice::create('Premium', 'A month', 'premium-42', 250))),
             ),
         );
 
