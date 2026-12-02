@@ -251,6 +251,22 @@ $settings->change(new BotSettingsChange(supportsInlineQueries: true, canReadAllG
 - Тексты локализуются двухбуквенным кодом языка; `null` вместо текста убирает вариант для этого языка.
 - `BotSettingsChange` — то, что настраивается в @BotFather; `null` оставляет настройку как есть.
 
+## Бизнес-аккаунты
+
+Бот, подключённый к бизнес-аккаунту, получает `BusinessMessageReceived`/`BusinessMessageEdited`/`BusinessMessagesDeleted` и `BusinessConnectionChanged`. `$bot->reply($e->message, ...)` отвечает от имени аккаунта сам. Управление аккаунтом — `$bot->business($connection)`: принимает подключение, его id или сообщение, полученное через него.
+
+```php
+$listeners->listen(BusinessMessageReceived::class, function ($e) use ($bot) {
+    $bot->business($e->message)->markAsRead($e->message);
+    $bot->reply($e->message, new TextMessage('Скоро ответим'));
+});
+
+$bot->business($connectionId)->setBio('Открыты с 9 до 21');
+$balance = $bot->business($connectionId)->starBalance();
+```
+
+Права, выданные боту, — `BusinessConnection::$rights`; `$connection->allows(BusinessRight::Reply)` учитывает и то, что подключение может быть выключено.
+
 ## Модель
 
 | Понятие | Типы |
@@ -262,7 +278,7 @@ $settings->change(new BotSettingsChange(supportsInlineQueries: true, canReadAllG
 | Текст | `FormattedText` (входящий, корректные смещения UTF-16), `MessageText` (исходящий: HTML, MarkdownV2 или entities), 22 вида `MessageEntity` |
 | Файлы | источник `FileSource` = `FileId` \| `RemoteFile` \| `LocalFile`; полученные — `PhotoSizes`, `VideoFile`, `AudioFile`… |
 | Клавиатуры | `InlineKeyboard` из `UrlButton`, `CallbackButton`, `WebAppButton`, `LoginButton`, `SwitchInlineQueryButton`, `CopyTextButton`, `GameButton`, `PayButton`…; `ReplyKeyboard`, `RemoveKeyboard`, `ForceReply` |
-| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `PollUpdated`, `PollAnswered`, `ShippingQueryReceived`, `PreCheckoutQueryReceived`, `InlineQueryReceived`, `InlineResultChosen`, `BotMembershipChanged`, `MembershipChanged`, `JoinRequestReceived`, `ReactionChanged`, `ReactionCountsChanged`, `UnsupportedUpdate` |
+| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `PollUpdated`, `PollAnswered`, `ShippingQueryReceived`, `PreCheckoutQueryReceived`, `InlineQueryReceived`, `InlineResultChosen`, `BotMembershipChanged`, `MembershipChanged`, `JoinRequestReceived`, `ReactionChanged`, `ReactionCountsChanged`, `BusinessConnectionChanged`, `BusinessMessageReceived`, `BusinessMessageEdited`, `BusinessMessagesDeleted`, `UnsupportedUpdate` |
 | Опросы | `Poll`, `PollOption` (устойчивый `PollOptionId`), `PollAnswer`; отправка — `PollMessage`, `PollChoice` |
 | Чаты | `ChatInfo`, `ChatPhoto`; участники — `ChatMember` и наследники, `ChatPermissions`, `AdministratorRights`, `MembershipChange`; приглашения — `InviteLink`, `NewInviteLink`, `JoinRequest` |
 | Inline-режим | `InlineQuery`, `ChosenInlineResult`, `InlineAnswer`, `InlineResultsButton`, результаты в `Domain\Inline\Result` |
@@ -272,7 +288,7 @@ $settings->change(new BotSettingsChange(supportsInlineQueries: true, canReadAllG
 
 ## Что ещё не покрыто доменом
 
-Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Из **вертикали 3** готовы управление чатами (3a) настройки бота (3b) операции с сообщениями (3c: реакции, правка медиа, живая геопозиция, пачки, темы форумов, служебные события, кнопки выбора пользователя и чата); дальше бизнес-аккаунты и редкое.
+Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Из **вертикали 3** готовы управление чатами (3a), настройки бота (3b), операции с сообщениями (3c: реакции, правка медиа, живая геопозиция, пачки, темы форумов, служебные события, кнопки выбора пользователя и чата) и бизнес-аккаунты (3d); дальше редкое (3e).
 
 Точное состояние — в реестре `Infrastructure\Mapping\Coverage`. Всё, чего нет в домене, доступно через низкоуровневый API, сгенерированный 1:1 из спецификации Bot API 10.5:
 

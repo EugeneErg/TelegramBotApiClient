@@ -31,6 +31,8 @@ final class Mappers
 
     private ?Outbound\ReactionMapper $outReactions = null;
 
+    private ?Inbound\BusinessMapper $business = null;
+
     private ?Inbound\ChatMapper $chats = null;
 
     private ?Outbound\ChatMapper $outChats = null;
@@ -105,6 +107,11 @@ final class Mappers
         return $this->outReactions ??= new Outbound\ReactionMapper();
     }
 
+    public function business(): Inbound\BusinessMapper
+    {
+        return $this->business ??= new Inbound\BusinessMapper($this->users());
+    }
+
     public function chats(): Inbound\ChatMapper
     {
         return $this->chats ??= new Inbound\ChatMapper($this->users(), $this->messages());
@@ -141,7 +148,7 @@ final class Mappers
 
     public function updates(): Inbound\UpdateMapper
     {
-        return $this->updates ??= new Inbound\UpdateMapper($this->users(), $this->messages(), $this->polls(), $this->payments(), $this->inline(), $this->chats(), $this->reactions(), $this->normalizer);
+        return $this->updates ??= new Inbound\UpdateMapper($this->users(), $this->messages(), $this->polls(), $this->payments(), $this->inline(), $this->chats(), $this->reactions(), $this->business(), $this->normalizer);
     }
 
     public function outUsers(): Outbound\UserMapper

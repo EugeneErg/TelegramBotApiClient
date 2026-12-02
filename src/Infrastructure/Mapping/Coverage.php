@@ -150,10 +150,10 @@ final class Coverage
             'edited_message' => 'mapped',
             'channel_post' => 'mapped',
             'edited_channel_post' => 'mapped',
-            'business_connection' => 'pending:3',
-            'business_message' => 'pending:3',
-            'edited_business_message' => 'pending:3',
-            'deleted_business_messages' => 'pending:3',
+            'business_connection' => 'mapped',
+            'business_message' => 'mapped',
+            'edited_business_message' => 'mapped',
+            'deleted_business_messages' => 'mapped',
             'guest_message' => 'pending:3',
             'message_reaction' => 'mapped',
             'message_reaction_count' => 'mapped',
@@ -1493,6 +1493,46 @@ final class Coverage
             'icon_custom_emoji_id' => 'mapped',
             'is_name_implicit' => 'mapped',
         ],
+        'BusinessConnection' => [
+            'id' => 'mapped',
+            'user' => 'mapped',
+            'user_chat_id' => 'mapped',
+            'date' => 'mapped',
+            'rights' => 'mapped',
+            'is_enabled' => 'mapped',
+        ],
+        'BusinessBotRights' => [
+            'can_reply' => 'mapped',
+            'can_read_messages' => 'mapped',
+            'can_delete_sent_messages' => 'mapped',
+            'can_delete_all_messages' => 'mapped',
+            'can_edit_name' => 'mapped',
+            'can_edit_bio' => 'mapped',
+            'can_edit_profile_photo' => 'mapped',
+            'can_edit_username' => 'mapped',
+            'can_change_gift_settings' => 'mapped',
+            'can_view_gifts_and_stars' => 'mapped',
+            'can_convert_gifts_to_stars' => 'mapped',
+            'can_transfer_and_upgrade_gifts' => 'mapped',
+            'can_transfer_stars' => 'mapped',
+            'can_manage_stories' => 'mapped',
+        ],
+        'BusinessMessagesDeleted' => [
+            'business_connection_id' => 'mapped',
+            'chat' => 'mapped',
+            'message_ids' => 'mapped',
+        ],
+        'StarAmount' => [
+            'amount' => 'mapped',
+            'nanostar_amount' => 'mapped',
+        ],
+        'AcceptedGiftTypes' => [
+            'unlimited_gifts' => 'mapped',
+            'limited_gifts' => 'mapped',
+            'unique_gifts' => 'mapped',
+            'premium_subscription' => 'mapped',
+            'gifts_from_channels' => 'mapped',
+        ],
     ];
 
     /** @var array<string, array<string, string>> */
@@ -2346,5 +2386,51 @@ final class Coverage
             'chat_id' => 'mapped',
         ],
         'getForumTopicIconStickers' => [],
+        'getBusinessConnection' => [
+            'business_connection_id' => 'mapped',
+        ],
+        'readBusinessMessage' => [
+            'business_connection_id' => 'mapped',
+            'chat_id' => 'mapped',
+            'message_id' => 'mapped',
+        ],
+        'deleteBusinessMessages' => [
+            'business_connection_id' => 'mapped',
+            'message_ids' => 'mapped',
+        ],
+        'setBusinessAccountName' => [
+            'business_connection_id' => 'mapped',
+            'first_name' => 'mapped',
+            'last_name' => 'mapped',
+        ],
+        'setBusinessAccountUsername' => [
+            'business_connection_id' => 'mapped',
+            'username' => 'mapped',
+        ],
+        'setBusinessAccountBio' => [
+            'business_connection_id' => 'mapped',
+            'bio' => 'mapped',
+        ],
+        'setBusinessAccountProfilePhoto' => [
+            'business_connection_id' => 'mapped',
+            'photo' => 'mapped',
+            'is_public' => 'mapped',
+        ],
+        'removeBusinessAccountProfilePhoto' => [
+            'business_connection_id' => 'mapped',
+            'is_public' => 'mapped',
+        ],
+        'setBusinessAccountGiftSettings' => [
+            'business_connection_id' => 'mapped',
+            'show_gift_button' => 'mapped',
+            'accepted_gift_types' => 'mapped',
+        ],
+        'getBusinessAccountStarBalance' => [
+            'business_connection_id' => 'mapped',
+        ],
+        'transferBusinessAccountStars' => [
+            'business_connection_id' => 'mapped',
+            'star_count' => 'mapped',
+        ],
     ];
 }

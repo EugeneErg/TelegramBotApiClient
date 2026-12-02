@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Application;
 use EugeneErg\TelegramBotApiClient\Application\Exception\FileDownloadException;
 use EugeneErg\TelegramBotApiClient\Application\Port\BotGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\BotSettingsGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\BusinessGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\CallbackGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\ChatGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\FileGateway;
@@ -16,6 +17,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\MemberGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\PaymentGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\WebhookGateway;
+use EugeneErg\TelegramBotApiClient\Domain\Business\BusinessConnection;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
@@ -100,6 +102,7 @@ final readonly class Bot
         private MemberGateway $members,
         private BotSettingsGateway $settings,
         private ForumGateway $forum,
+        private BusinessGateway $business,
     ) {}
 
     /**
@@ -139,6 +142,19 @@ final readonly class Bot
     public function chat(Chat|ChatReference|int $chat): ChatActions
     {
         return new ChatActions($chat instanceof Chat ? $chat->id : self::chatReference($chat), $this->chats, $this->members, $this->forum);
+    }
+
+    /**
+     * Managing a connected business account; accepts the connection, its id or a message received through it.
+     */
+    public function business(BusinessConnection|BusinessConnectionId|Message $connection): BusinessActions
+    {
+        return new BusinessActions(match (true) {
+            $connection instanceof BusinessConnection => $connection->id,
+            $connection instanceof Message => $connection->businessConnectionId
+                ?? throw new InvalidArgumentException('The message was not received through a business connection.'),
+            default => $connection,
+        }, $this->business);
     }
 
     /**
@@ -234,7 +250,7 @@ final readonly class Bot
         ?InlineKeyboard $keyboard = null,
         ?LinkPreviewOptions $linkPreview = null,
     ): ?Message {
-        return $this->messages->editText(self::target($target), MessageText::of($text), $linkPreview, $keyboard, self::business($target));
+        return $this->messages->editText(self::target($target), MessageText::of($text), $linkPreview, $keyboard, self::businessConnectionOf($target));
     }
 
     /**
@@ -250,7 +266,7 @@ final readonly class Bot
         ?InlineKeyboard $keyboard = null,
         bool $captionAboveMedia = false,
     ): ?Message {
-        return $this->messages->editCaption(self::target($target), $caption === null ? null : MessageText::of($caption), $captionAboveMedia, $keyboard, self::business($target));
+        return $this->messages->editCaption(self::target($target), $caption === null ? null : MessageText::of($caption), $captionAboveMedia, $keyboard, self::businessConnectionOf($target));
     }
 
     /**
@@ -262,7 +278,7 @@ final readonly class Bot
      */
     public function editKeyboard(ChatMessage|Message|InlineMessageId $target, ?InlineKeyboard $keyboard): ?Message
     {
-        return $this->messages->editKeyboard(self::target($target), $keyboard, self::business($target));
+        return $this->messages->editKeyboard(self::target($target), $keyboard, self::businessConnectionOf($target));
     }
 
     /**
@@ -278,7 +294,7 @@ final readonly class Bot
         PhotoMessage|VideoMessage|AnimationMessage|AudioMessage|DocumentMessage $media,
         ?InlineKeyboard $keyboard = null,
     ): ?Message {
-        return $this->messages->editMedia(self::target($target), $media, $keyboard, self::business($target));
+        return $this->messages->editMedia(self::target($target), $media, $keyboard, self::businessConnectionOf($target));
     }
 
     /**
@@ -294,7 +310,7 @@ final readonly class Bot
             self::target($target),
             $location instanceof GeoPoint ? new LiveLocationUpdate($location) : $location,
             $keyboard,
-            self::business($target),
+            self::businessConnectionOf($target),
         );
     }
 
@@ -307,7 +323,7 @@ final readonly class Bot
      */
     public function stopLiveLocation(ChatMessage|Message|InlineMessageId $target, ?InlineKeyboard $keyboard = null): ?Message
     {
-        return $this->messages->stopLiveLocation(self::target($target), $keyboard, self::business($target));
+        return $this->messages->stopLiveLocation(self::target($target), $keyboard, self::businessConnectionOf($target));
     }
 
     /**
@@ -376,7 +392,7 @@ final readonly class Bot
      */
     public function stopPoll(ChatMessage|Message $message, ?InlineKeyboard $keyboard = null): Poll
     {
-        return $this->messages->stopPoll(self::address($message), $keyboard, self::business($message));
+        return $this->messages->stopPoll(self::address($message), $keyboard, self::businessConnectionOf($message));
     }
 
     /**
@@ -406,7 +422,7 @@ final readonly class Bot
      */
     public function pin(ChatMessage|Message $message, bool $silent = false): void
     {
-        $this->messages->pin(self::address($message), $silent, self::business($message));
+        $this->messages->pin(self::address($message), $silent, self::businessConnectionOf($message));
     }
 
     /**
@@ -690,7 +706,7 @@ final readonly class Bot
         return $target instanceof Message ? $target->reference() : $target;
     }
 
-    private static function business(ChatMessage|Message|InlineMessageId $target): ?BusinessConnectionId
+    private static function businessConnectionOf(ChatMessage|Message|InlineMessageId $target): ?BusinessConnectionId
     {
         return $target instanceof Message ? $target->businessConnectionId : null;
     }
