@@ -212,6 +212,12 @@ final readonly class MessageMapper
                     $this->text->optional($message->caption, $message->captionEntities),
                     $message->showCaptionAboveMedia ?? false,
                 ),
+            $message->checklist !== null => new Content\Checklist(
+                $this->text->formatted($message->checklist->title, $message->checklist->titleEntities),
+                array_map($this->checklistTask(...), $message->checklist->tasks),
+                $message->checklist->othersCanAddTasks ?? false,
+                $message->checklist->othersCanMarkTasksAsDone ?? false,
+            ),
             $message->invoice !== null => $this->payments->invoice($message->invoice),
             $message->game !== null => new Content\Game(
                 $message->game->title,
@@ -316,6 +322,15 @@ final readonly class MessageMapper
             $message->gift !== null => $this->gifts->received($message->gift, false),
             $message->giftUpgradeSent !== null => $this->gifts->received($message->giftUpgradeSent, true),
             $message->uniqueGift !== null => $this->gifts->uniqueReceived($message->uniqueGift),
+            $message->checklistTasksDone !== null => new Service\ChecklistTasksDone(
+                $message->checklistTasksDone->checklistMessage === null ? null : $this->message($message->checklistTasksDone->checklistMessage),
+                array_map(static fn(int $id): Content\ChecklistTaskId => new Content\ChecklistTaskId($id), $message->checklistTasksDone->markedAsDoneTaskIds ?? []),
+                array_map(static fn(int $id): Content\ChecklistTaskId => new Content\ChecklistTaskId($id), $message->checklistTasksDone->markedAsNotDoneTaskIds ?? []),
+            ),
+            $message->checklistTasksAdded !== null => new Service\ChecklistTasksAdded(
+                $message->checklistTasksAdded->checklistMessage === null ? null : $this->message($message->checklistTasksAdded->checklistMessage),
+                array_map($this->checklistTask(...), $message->checklistTasksAdded->tasks),
+            ),
             $message->chatShared !== null => new Service\ChatShared($message->chatShared->requestId, new Service\SharedChat(
                 new ChatId($message->chatShared->chatId),
                 $message->chatShared->title,
@@ -324,6 +339,20 @@ final readonly class MessageMapper
             )),
             default => null,
         };
+    }
+
+    private function checklistTask(W\ChecklistTask $task): Content\ChecklistTask
+    {
+        return new Content\ChecklistTask(
+            new Content\ChecklistTaskId($task->id),
+            $this->text->formatted($task->text, $task->textEntities),
+            match (true) {
+                $task->completedByUser !== null => $this->users->user($task->completedByUser),
+                $task->completedByChat !== null => $this->users->chat($task->completedByChat),
+                default => null,
+            },
+            $task->completionDate === null || $task->completionDate === 0 ? null : UserMapper::date($task->completionDate),
+        );
     }
 
     private static function emoji(?string $id): ?CustomEmojiId

@@ -165,10 +165,20 @@ final readonly class SendMethodFactory
                 'replyParameters' => $common['replyParameters'],
                 'replyMarkup' => $common['replyMarkup'],
             ]),
+            $content instanceof Outgoing\ChecklistMessage => new M\SendChecklist(
+                businessConnectionId: $options->businessConnectionId->value ?? throw new InvalidArgumentException('Checklists are sent only on behalf of a business account.'),
+                chatId: $common['chatId'],
+                checklist: $this->checklist($content),
+                disableNotification: $common['disableNotification'],
+                protectContent: $common['protectContent'],
+                messageEffectId: $common['messageEffectId'],
+                replyParameters: $common['replyParameters'],
+                replyMarkup: $markup === null ? null : $this->inlineOnly($markup, 'A checklist'),
+            ),
             $content instanceof Outgoing\GameMessage => new M\SendGame(...[
                 ...$common,
                 'gameShortName' => $content->shortName,
-                'replyMarkup' => $markup === null ? null : $this->gameKeyboard($markup),
+                'replyMarkup' => $markup === null ? null : $this->inlineOnly($markup, 'A game'),
             ]),
             $content instanceof Outgoing\InvoiceMessage,
             $content instanceof Outgoing\DeepLinkedInvoiceMessage => $this->invoice($content, $to, $markup, $options),
@@ -196,8 +206,33 @@ final readonly class SendMethodFactory
             'allowPaidBroadcast' => Flag::orNull($options->allowPaidBroadcast),
             'messageEffectId' => $options->effect?->value,
             'replyParameters' => $options->replyTo === null ? null : $this->replyParameters($options->replyTo),
-            'replyMarkup' => $markup === null ? null : $this->invoiceKeyboard($markup),
+            'replyMarkup' => $markup === null ? null : $this->inlineOnly($markup, 'An invoice'),
         ]);
+    }
+
+    public function checklist(Outgoing\ChecklistMessage $checklist): W\InputChecklist
+    {
+        $title = $this->texts->text($checklist->title);
+
+        return new W\InputChecklist(
+            title: $title['text'],
+            parseMode: $title['parseMode'],
+            titleEntities: $title['entities'],
+            tasks: array_map(function (Outgoing\ChecklistItem $task): W\InputChecklistTask {
+                $text = $this->texts->text($task->text);
+
+                return new W\InputChecklistTask($task->id->value, $text['text'], $text['parseMode'], $text['entities']);
+            }, $checklist->tasks),
+            othersCanAddTasks: Flag::orNull($checklist->othersCanAddTasks),
+            othersCanMarkTasksAsDone: Flag::orNull($checklist->othersCanMarkTasksAsDone),
+        );
+    }
+
+    private function inlineOnly(ReplyMarkup $markup, string $what): W\InlineKeyboardMarkup
+    {
+        return $markup instanceof InlineKeyboard
+            ? $this->keyboards->inlineKeyboard($markup)
+            : throw new InvalidArgumentException(sprintf('%s can only have an inline keyboard.', $what));
     }
 
     private function paidMedia(Outgoing\PaidMediaFile $item): W\InputPaidMediaPhoto|W\InputPaidMediaVideo
@@ -216,23 +251,6 @@ final readonly class SendMethodFactory
             ),
             default => throw new LogicException(sprintf('Unsupported paid media %s.', $item::class)),
         };
-    }
-
-    private function gameKeyboard(ReplyMarkup $markup): W\InlineKeyboardMarkup
-    {
-        return $markup instanceof InlineKeyboard
-            ? $this->keyboards->inlineKeyboard($markup)
-            : throw new InvalidArgumentException('A game can only have an inline keyboard.');
-    }
-
-    /**
-     * Invoices accept only an inline keyboard; its first button must pay.
-     */
-    private function invoiceKeyboard(ReplyMarkup $markup): W\InlineKeyboardMarkup
-    {
-        return $markup instanceof InlineKeyboard
-            ? $this->keyboards->inlineKeyboard($markup)
-            : throw new InvalidArgumentException('An invoice can only have an inline keyboard.');
     }
 
     public function album(Outgoing\Album $album, ChatReference $to, Outgoing\SendOptions $options): M\SendMediaGroup

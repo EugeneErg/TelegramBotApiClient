@@ -19,6 +19,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AnimationMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AudioMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ChecklistMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\LiveLocationUpdate;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
@@ -139,6 +140,17 @@ final readonly class MessageAdapter implements MessageGateway
             'replyMarkup' => $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
             ...$this->target($target),
         ])));
+    }
+
+    public function editChecklist(ChatMessage $message, ChecklistMessage $checklist, ?InlineKeyboard $keyboard, BusinessConnectionId $businessConnectionId): Message
+    {
+        return $this->messages->message($this->client->call(new M\EditMessageChecklist(
+            $businessConnectionId->value,
+            $this->users->chat($message->chat),
+            $message->messageId->value,
+            $this->sendMethods->checklist($checklist),
+            $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
+        )));
     }
 
     public function react(ChatMessage $message, ?Reaction $reaction, bool $big): void
