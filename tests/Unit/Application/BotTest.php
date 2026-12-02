@@ -49,6 +49,18 @@ final class BotTest extends TestCase
         self::assertEquals(new M\SendMessage(text: 'Hi', chatId: 42), $client->lastCall());
     }
 
+    public function testAcceptsUnambiguousPrimitives(): void
+    {
+        $client = new FakeRawClient(fn(M\MethodInterface $method): W\Message|bool => $method instanceof M\SendMessage ? $this->wireMessage(1, ['text' => 'Hi']) : true);
+        $bot = Gateways::bot($client);
+
+        $bot->send(new TextMessage('<b>not markup</b>'), 42);
+        $bot->deleteMany(42, 1, new MessageId(2));
+
+        self::assertEquals(new M\SendMessage(text: '<b>not markup</b>', chatId: 42), $client->calls[0]);
+        self::assertEquals(new M\DeleteMessages(42, [1, 2]), $client->calls[1]);
+    }
+
     public function testReplyKeepsTopicAndBusinessConnection(): void
     {
         $client = (new FakeRawClient())->willReturn($this->wireMessage(6, ['text' => 'ok']));
@@ -106,6 +118,21 @@ final class BotTest extends TestCase
 
         self::assertEquals(new M\EditMessageCaption(chatId: 1, messageId: 1), $client->calls[0]);
         self::assertEquals(new M\EditMessageReplyMarkup(chatId: 1, messageId: 1), $client->calls[1]);
+    }
+
+    public function testStopPoll(): void
+    {
+        $client = (new FakeRawClient())->willReturn(Wire::hydrate([
+            'id' => 'p', 'question' => 'Q', 'options' => [['persistent_id' => 'a', 'text' => 'A', 'voter_count' => 3]],
+            'total_voter_count' => 3, 'is_closed' => true, 'is_anonymous' => true, 'type' => 'regular',
+            'allows_multiple_answers' => false, 'allows_revoting' => true, 'members_only' => false,
+        ], W\Poll::class));
+
+        $poll = Gateways::bot($client)->stopPoll(new ChatMessage(new ChatId(1), new MessageId(2)));
+
+        self::assertTrue($poll->isClosed);
+        self::assertSame(3, $poll->options[0]->voterCount);
+        self::assertEquals(new M\StopPoll(1, 2), $client->lastCall());
     }
 
     public function testDeletesInBatches(): void

@@ -7,8 +7,8 @@ $bot = Telegram::create($token)->bot();
 
 $bot->send(
     new PhotoMessage(LocalFile::fromPath('/tmp/cat.jpg'), MessageText::html('<b>Кот</b>'), hasSpoiler: true),
-    to: new ChatId(42),
-    markup: InlineKeyboard::singleButton(new CallbackButton('Ещё', new CallbackData('more'))),
+    to: 42,
+    markup: InlineKeyboard::singleButton(new CallbackButton('Ещё', 'more')),
 );
 ```
 
@@ -18,6 +18,7 @@ $bot->send(
 - **Полнота под контролем.** Реестр покрытия перечисляет каждое поле каждого используемого типа и метода Bot API со статусом; новое поле в API валит сборку, пока ему не назначат статус.
 - **PSR:** HTTP на PSR-18/17/7 (любой клиент; встроенный cURL-клиент по умолчанию), логирование PSR-3, события update'ов через PSR-14.
 - **Надёжность:** повтор 429 всегда, а 5xx и сетевых ошибок — только для читающих методов (отправка не дублируется); токен не попадает в логи и исключения.
+- **Коротко, но однозначно.** Примитив принимается только там, где у него одно значение: `int` получателя — id чата, строка в тексте — простой текст, строка в кнопке — URL или callback-данные. Username, файл, разметка, длительность — только явным value object.
 - PHP 8.2+, PHPStan level max + strict rules, PHP CS Fixer, 230+ тестов, включая сквозные с настоящим cURL.
 
 ## Установка
@@ -38,13 +39,14 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
 $bot = Telegram::create('123456:ABC-DEF...')->bot();
 
-$bot->send(TextMessage::html('<b>Привет</b>, ' . MessageText::escapeHtml($name)), new ChatId(42));
-$bot->send(TextMessage::plain('В канал'), new ChatUsername('@my_channel'), options: (new SendOptions())->silently());
+$bot->send(new TextMessage('Простой текст, <b> не разметка'), 42);
+$bot->send(TextMessage::html('<b>Привет</b>, ' . MessageText::escapeHtml($name)), 42);
+$bot->send(new TextMessage('В канал'), new ChatUsername('@my_channel'), options: (new SendOptions())->silently());
 
 $bot->sendAlbum(new Album(
     new PhotoMessage(LocalFile::fromPath('/tmp/1.jpg'), MessageText::plain('Подпись')),
     new VideoMessage(new FileId('BAACAgIAAxkBAAI...')),
-), new ChatId(42));
+), 42);
 ```
 
 Ответ на полученное сообщение сохраняет тему форума и business-подключение автоматически:
@@ -77,8 +79,10 @@ $listeners = (new ListenerProvider())
     ->listen(MessageReceived::class, function (MessageReceived $event) use ($bot): void {
         $message = $event->message;
 
-        if ($message->content instanceof Text && $message->content->text->leadingCommand() === '/start') {
-            $bot->reply($message, TextMessage::plain('Привет!'));
+        $command = $message->command();
+
+        if ($command?->is('start')) {
+            $bot->reply($message, new TextMessage('Привет! Аргументы: ' . $command->arguments));
         }
     })
     ->listen(CallbackQueryReceived::class, fn(CallbackQueryReceived $event) => $bot->answerCallback($event->query, 'Готово'));
@@ -105,6 +109,31 @@ $update = $telegram->webhookParser($secret)->parse(
 );
 ```
 
+### Текст и команды
+
+`$message->text()` возвращает текст сообщения или подпись медиа (`FormattedText`, приводится к строке), `$message->command()` — команду в начале текста: для `/start@my_bot ref-42` это `name: 'start'`, `arguments: 'ref-42'`, `addressee: @my_bot`. Смещения сущностей считаются в UTF-16, как у Telegram: `$text->substring($entity)` корректен для эмодзи.
+
+## Опросы
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\{PollMessage, PollChoice, LinkAttachment};
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+
+$bot->send(
+    PollMessage::regular('Обед?', 'Пицца', new PollChoice('Суши', new LinkAttachment('https://example.com/menu')))
+        ->notAnonymous()
+        ->allowAddingOptions()
+        ->closeAfter(Duration::minutes(30)),
+    to: 42,
+);
+
+$bot->send(PollMessage::quiz('2 + 2 = ?', ['3', '4', '5'], 1)->withExplanation('Арифметика'), 42);
+
+$results = $bot->stopPoll($pollMessage);   // Poll с итогами
+```
+
+Правила Bot API проверяются при создании: 1–12 вариантов, у квиза есть правильные ответы и только у него — пояснение, добавлять варианты можно лишь в неанонимном обычном опросе, срок закрытия — либо период, либо дата. Медиа описания и вариантов — разные наборы типов (`PollMedia`, `PollChoiceMedia`), стикер в описание опроса не положить. Входящие голоса — событие `PollAnswered` (`PollAnswer` с голосующим `User|Chat`), изменения опроса — `PollUpdated`.
+
 ## Модель
 
 | Понятие | Типы |
@@ -115,12 +144,13 @@ $update = $telegram->webhookParser($secret)->parse(
 | Текст | `FormattedText` (входящий, корректные смещения UTF-16), `MessageText` (исходящий: HTML, MarkdownV2 или entities), 22 вида `MessageEntity` |
 | Файлы | источник `FileSource` = `FileId` \| `RemoteFile` \| `LocalFile`; полученные — `PhotoSizes`, `VideoFile`, `AudioFile`… |
 | Клавиатуры | `InlineKeyboard` из `UrlButton`, `CallbackButton`, `WebAppButton`, `LoginButton`, `SwitchInlineQueryButton`, `CopyTextButton`, `GameButton`, `PayButton`…; `ReplyKeyboard`, `RemoveKeyboard`, `ForceReply` |
-| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `UnsupportedUpdate` |
+| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `PollUpdated`, `PollAnswered`, `UnsupportedUpdate` |
+| Опросы | `Poll`, `PollOption` (устойчивый `PollOptionId`), `PollAnswer`; отправка — `PollMessage`, `PollChoice` |
 | Значения | `Duration`, `Url`, `GeoPoint`, идентификаторы-value objects (`MessageId`, `UserId`, `FileId`, …) |
 
 ## Что ещё не покрыто доменом
 
-Работа идёт вертикалями (см. `docs/decisions.md`). Сейчас готова **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling. Дальше: **2** — inline-режим, платежи, опросы; **3** — остальное.
+Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **опросы** из вертикали 2. Дальше: платежи, inline-режим; затем **3** — остальное.
 
 Точное состояние — в реестре `Infrastructure\Mapping\Coverage`. Всё, чего нет в домене, доступно через низкоуровневый API, сгенерированный 1:1 из спецификации Bot API 10.5:
 

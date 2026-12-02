@@ -121,7 +121,7 @@ final class ValueObjectTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        RemoteFile::fromString('tg://resolve?domain=x');
+        new RemoteFile('tg://resolve?domain=x');
     }
 
     public function testGeoPointRange(): void

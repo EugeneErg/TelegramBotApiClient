@@ -14,13 +14,17 @@ use InvalidArgumentException;
  */
 final readonly class WebAppButton extends KeyboardButton
 {
+    public Url $url;
+
     public function __construct(
         string $text,
-        public Url $url,
+        Url|string $url,
         ?CustomEmojiId $icon = null,
         ?ButtonStyle $style = null,
     ) {
-        if (!$url->isHttps()) {
+        $this->url = is_string($url) ? new Url($url) : $url;
+
+        if (!$this->url->isHttps()) {
             throw new InvalidArgumentException('Web App URL must use HTTPS.');
         }
 

@@ -12,6 +12,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Forward\Forward;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\ChatSender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\Sender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\UserSender;
+use EugeneErg\TelegramBotApiClient\Domain\Text\Command;
+use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 
 /**
@@ -70,6 +72,33 @@ final readonly class Message implements MaybeInaccessibleMessage
     public function isSentOnBehalfOfChat(): bool
     {
         return $this->sender instanceof ChatSender;
+    }
+
+    /**
+     * The text of a text message or the caption of a media message.
+     */
+    public function text(): ?FormattedText
+    {
+        $content = $this->content;
+
+        return match (true) {
+            $content instanceof Content\Text => $content->text,
+            $content instanceof Content\Photo,
+            $content instanceof Content\Video,
+            $content instanceof Content\Animation,
+            $content instanceof Content\Audio,
+            $content instanceof Content\Document,
+            $content instanceof Content\Voice => $content->caption,
+            default => null,
+        };
+    }
+
+    /**
+     * The bot command the text or the caption starts with, e.g. "/start ref-42".
+     */
+    public function command(): ?Command
+    {
+        return $this->text()?->command();
     }
 
     public function isEdited(): bool

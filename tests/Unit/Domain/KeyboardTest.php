@@ -32,6 +32,22 @@ final class KeyboardTest extends TestCase
         self::assertCount(3, $keyboard->buttons());
     }
 
+    public function testUnambiguousPrimitivesBecomeValueObjects(): void
+    {
+        $callback = new CallbackButton('Ok', 'ok');
+        $url = new UrlButton('Site', 'https://example.com');
+
+        self::assertEquals(new CallbackData('ok'), $callback->data);
+        self::assertEquals(new Url('https://example.com'), $url->url);
+    }
+
+    public function testPrimitivesAreValidatedLikeValueObjects(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new CallbackButton('Ok', str_repeat('x', 65));
+    }
+
     public function testColumnAndSingleButton(): void
     {
         $a = new CallbackButton('A', new CallbackData('a'));

@@ -12,15 +12,14 @@ use InvalidArgumentException;
  */
 final readonly class RemoteFile implements FileSource
 {
-    public function __construct(public Url $url)
+    public Url $url;
+
+    public function __construct(Url|string $url)
     {
-        if (str_starts_with(strtolower($url->value), 'tg://')) {
+        $this->url = is_string($url) ? new Url($url) : $url;
+
+        if (str_starts_with(strtolower($this->url->value), 'tg://')) {
             throw new InvalidArgumentException('Telegram can download files only by http(s) URLs.');
         }
-    }
-
-    public static function fromString(string $url): self
-    {
-        return new self(new Url($url));
     }
 }

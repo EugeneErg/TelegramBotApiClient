@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping;
+
+use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Hydrator;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Schema;
+
+/**
+ * Builds the object graph of the anticorruption layer once, in one place.
+ */
+final class Mappers
+{
+    private ?Inbound\UserMapper $users = null;
+
+    private ?Inbound\FileMapper $files = null;
+
+    private ?Inbound\MediaMapper $media = null;
+
+    private ?Inbound\TextMapper $texts = null;
+
+    private ?Inbound\PollMapper $polls = null;
+
+    private ?Inbound\MessageMapper $messages = null;
+
+    private ?Inbound\UpdateMapper $updates = null;
+
+    private ?Outbound\UserMapper $outUsers = null;
+
+    private ?Outbound\TextMapper $outTexts = null;
+
+    private ?Outbound\FileMapper $outFiles = null;
+
+    private ?Outbound\KeyboardMapper $outKeyboards = null;
+
+    private ?Outbound\SendMethodFactory $sendMethods = null;
+
+    private readonly Normalizer $normalizer;
+
+    public function __construct(private readonly Schema $schema)
+    {
+        $this->normalizer = new Normalizer($schema);
+    }
+
+    public function users(): Inbound\UserMapper
+    {
+        return $this->users ??= new Inbound\UserMapper();
+    }
+
+    public function files(): Inbound\FileMapper
+    {
+        return $this->files ??= new Inbound\FileMapper();
+    }
+
+    public function media(): Inbound\MediaMapper
+    {
+        return $this->media ??= new Inbound\MediaMapper($this->files(), $this->normalizer);
+    }
+
+    public function texts(): Inbound\TextMapper
+    {
+        return $this->texts ??= new Inbound\TextMapper($this->users(), $this->normalizer);
+    }
+
+    public function polls(): Inbound\PollMapper
+    {
+        return $this->polls ??= new Inbound\PollMapper($this->users(), $this->texts(), $this->media());
+    }
+
+    public function messages(): Inbound\MessageMapper
+    {
+        return $this->messages ??= new Inbound\MessageMapper(
+            $this->users(),
+            $this->texts(),
+            $this->files(),
+            new Inbound\KeyboardMapper($this->normalizer),
+            $this->media(),
+            $this->polls(),
+            $this->normalizer,
+        );
+    }
+
+    public function updates(): Inbound\UpdateMapper
+    {
+        return $this->updates ??= new Inbound\UpdateMapper($this->users(), $this->messages(), $this->polls(), $this->normalizer);
+    }
+
+    public function outUsers(): Outbound\UserMapper
+    {
+        return $this->outUsers ??= new Outbound\UserMapper();
+    }
+
+    public function outTexts(): Outbound\TextMapper
+    {
+        return $this->outTexts ??= new Outbound\TextMapper($this->outUsers());
+    }
+
+    public function outFiles(): Outbound\FileMapper
+    {
+        return $this->outFiles ??= new Outbound\FileMapper();
+    }
+
+    public function outKeyboards(): Outbound\KeyboardMapper
+    {
+        return $this->outKeyboards ??= new Outbound\KeyboardMapper(new Hydrator($this->schema));
+    }
+
+    public function sendMethods(): Outbound\SendMethodFactory
+    {
+        return $this->sendMethods ??= new Outbound\SendMethodFactory($this->outUsers(), $this->outTexts(), $this->outFiles(), $this->outKeyboards());
+    }
+}

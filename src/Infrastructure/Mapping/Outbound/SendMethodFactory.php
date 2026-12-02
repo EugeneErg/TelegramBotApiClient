@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
 
+use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PlaceProvider;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
@@ -141,6 +143,10 @@ final readonly class SendMethodFactory
                 'vcard' => $content->vcard,
                 ...$common,
             ]),
+            $content instanceof Outgoing\PollMessage => new M\SendPoll(...[
+                ...$this->poll($content),
+                ...$common,
+            ]),
             $content instanceof Outgoing\DiceMessage => new M\SendDice(...[
                 'emoji' => $content->emoji->value,
                 ...$common,
@@ -226,40 +232,165 @@ final readonly class SendMethodFactory
     private function albumItem(Outgoing\PhotoMessage|Outgoing\VideoMessage|Outgoing\AudioMessage|Outgoing\DocumentMessage $item): W\InputMediaPhoto|W\InputMediaVideo|W\InputMediaAudio|W\InputMediaDocument
     {
         return match (true) {
-            $item instanceof Outgoing\PhotoMessage => new W\InputMediaPhoto(...[
-                'media' => $this->files->source($item->photo),
-                ...$this->caption($item->caption),
-                'showCaptionAboveMedia' => Flag::orNull($item->captionAboveMedia),
-                'hasSpoiler' => Flag::orNull($item->hasSpoiler),
-            ]),
-            $item instanceof Outgoing\VideoMessage => new W\InputMediaVideo(...[
-                'media' => $this->files->source($item->video),
-                'thumbnail' => $this->files->optionalUpload($item->thumbnail),
-                'cover' => $item->cover === null ? null : $this->files->source($item->cover),
-                'startTimestamp' => $item->startAt?->seconds,
-                ...$this->caption($item->caption),
-                'showCaptionAboveMedia' => Flag::orNull($item->captionAboveMedia),
-                'width' => $item->width,
-                'height' => $item->height,
-                'duration' => $item->duration?->seconds,
-                'supportsStreaming' => Flag::orNull($item->supportsStreaming),
-                'hasSpoiler' => Flag::orNull($item->hasSpoiler),
-            ]),
-            $item instanceof Outgoing\AudioMessage => new W\InputMediaAudio(...[
-                'media' => $this->files->source($item->audio),
-                'thumbnail' => $this->files->optionalUpload($item->thumbnail),
-                ...$this->caption($item->caption),
-                'duration' => $item->duration?->seconds,
-                'performer' => $item->performer,
-                'title' => $item->title,
-            ]),
-            $item instanceof Outgoing\DocumentMessage => new W\InputMediaDocument(...[
-                'media' => $this->files->source($item->document),
-                'thumbnail' => $this->files->optionalUpload($item->thumbnail),
-                ...$this->caption($item->caption),
-                'disableContentTypeDetection' => Flag::orNull($item->disableContentTypeDetection),
-            ]),
+            $item instanceof Outgoing\PhotoMessage => $this->photoMedia($item),
+            $item instanceof Outgoing\VideoMessage => $this->videoMedia($item),
+            $item instanceof Outgoing\AudioMessage => $this->audioMedia($item),
+            $item instanceof Outgoing\DocumentMessage => $this->documentMedia($item),
         };
+    }
+
+    private function photoMedia(Outgoing\PhotoMessage $photo): W\InputMediaPhoto
+    {
+        return new W\InputMediaPhoto(...[
+            'media' => $this->files->source($photo->photo),
+            ...$this->caption($photo->caption),
+            'showCaptionAboveMedia' => Flag::orNull($photo->captionAboveMedia),
+            'hasSpoiler' => Flag::orNull($photo->hasSpoiler),
+        ]);
+    }
+
+    private function videoMedia(Outgoing\VideoMessage $video): W\InputMediaVideo
+    {
+        return new W\InputMediaVideo(...[
+            'media' => $this->files->source($video->video),
+            'thumbnail' => $this->files->optionalUpload($video->thumbnail),
+            'cover' => $video->cover === null ? null : $this->files->source($video->cover),
+            'startTimestamp' => $video->startAt?->seconds,
+            ...$this->caption($video->caption),
+            'showCaptionAboveMedia' => Flag::orNull($video->captionAboveMedia),
+            'width' => $video->width,
+            'height' => $video->height,
+            'duration' => $video->duration?->seconds,
+            'supportsStreaming' => Flag::orNull($video->supportsStreaming),
+            'hasSpoiler' => Flag::orNull($video->hasSpoiler),
+        ]);
+    }
+
+    private function audioMedia(Outgoing\AudioMessage $audio): W\InputMediaAudio
+    {
+        return new W\InputMediaAudio(...[
+            'media' => $this->files->source($audio->audio),
+            'thumbnail' => $this->files->optionalUpload($audio->thumbnail),
+            ...$this->caption($audio->caption),
+            'duration' => $audio->duration?->seconds,
+            'performer' => $audio->performer,
+            'title' => $audio->title,
+        ]);
+    }
+
+    private function documentMedia(Outgoing\DocumentMessage $document): W\InputMediaDocument
+    {
+        return new W\InputMediaDocument(...[
+            'media' => $this->files->source($document->document),
+            'thumbnail' => $this->files->optionalUpload($document->thumbnail),
+            ...$this->caption($document->caption),
+            'disableContentTypeDetection' => Flag::orNull($document->disableContentTypeDetection),
+        ]);
+    }
+
+    /**
+     * @return array{question: string, questionParseMode: ?string, questionEntities: ?list<W\MessageEntity>, options: list<W\InputPollOption>, isAnonymous: ?bool, type: string, allowsMultipleAnswers: ?bool, allowsRevoting: ?bool, shuffleOptions: ?bool, allowAddingOptions: ?bool, hideResultsUntilCloses: ?bool, membersOnly: ?bool, countryCodes: ?list<string>, correctOptionIds: ?list<int>, explanation: ?string, explanationParseMode: ?string, explanationEntities: ?list<W\MessageEntity>, explanationMedia: (W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaVenue|W\InputMediaVideo)|null, openPeriod: ?int, closeDate: ?int, isClosed: ?bool, description: ?string, descriptionParseMode: ?string, descriptionEntities: ?list<W\MessageEntity>, media: (W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaVenue|W\InputMediaVideo)|null}
+     */
+    private function poll(Outgoing\PollMessage $poll): array
+    {
+        $question = $this->texts->text($poll->question);
+        $description = $poll->description === null ? null : $this->texts->text($poll->description);
+        $explanation = $poll->explanation === null ? null : $this->texts->text($poll->explanation);
+
+        return [
+            'question' => $question['text'],
+            'questionParseMode' => $question['parseMode'],
+            'questionEntities' => $question['entities'],
+            'options' => array_map(function (Outgoing\PollChoice $choice): W\InputPollOption {
+                $text = $this->texts->text($choice->text);
+
+                return new W\InputPollOption(
+                    $text['text'],
+                    $text['parseMode'],
+                    $text['entities'],
+                    $choice->media === null ? null : $this->pollChoiceMedia($choice->media),
+                );
+            }, $poll->options),
+            'isAnonymous' => $poll->isAnonymous ? null : false,
+            'type' => $poll->kind->value,
+            'allowsMultipleAnswers' => Flag::orNull($poll->allowsMultipleAnswers),
+            'allowsRevoting' => $poll->allowsRevoting,
+            'shuffleOptions' => Flag::orNull($poll->shuffleOptions),
+            'allowAddingOptions' => Flag::orNull($poll->allowsAddingOptions),
+            'hideResultsUntilCloses' => Flag::orNull($poll->hidesResultsUntilClosed),
+            'membersOnly' => Flag::orNull($poll->membersOnly),
+            'countryCodes' => $poll->countryCodes === [] ? null : $poll->countryCodes,
+            'correctOptionIds' => $poll->correctOptions === [] ? null : $poll->correctOptions,
+            'explanation' => $explanation['text'] ?? null,
+            'explanationParseMode' => $explanation['parseMode'] ?? null,
+            'explanationEntities' => $explanation['entities'] ?? null,
+            'explanationMedia' => $poll->explanationMedia === null ? null : $this->pollMedia($poll->explanationMedia),
+            'openPeriod' => $poll->closing instanceof Duration ? $poll->closing->seconds : null,
+            'closeDate' => $poll->closing instanceof DateTimeImmutable ? $poll->closing->getTimestamp() : null,
+            'isClosed' => Flag::orNull($poll->isClosed),
+            'description' => $description['text'] ?? null,
+            'descriptionParseMode' => $description['parseMode'] ?? null,
+            'descriptionEntities' => $description['entities'] ?? null,
+            'media' => $poll->media === null ? null : $this->pollMedia($poll->media),
+        ];
+    }
+
+    private function pollMedia(Outgoing\PollMedia $media): W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaVenue|W\InputMediaVideo
+    {
+        return match (true) {
+            $media instanceof Outgoing\PhotoMessage,
+            $media instanceof Outgoing\VideoMessage,
+            $media instanceof Outgoing\AudioMessage,
+            $media instanceof Outgoing\DocumentMessage => $this->albumItem($media),
+            $media instanceof Outgoing\AnimationMessage => $this->animation($media),
+            $media instanceof Outgoing\LocationMessage => $this->locationMedia($media),
+            $media instanceof Outgoing\VenueMessage => $this->venueMedia($media),
+            default => throw new LogicException(sprintf('Unsupported poll media %s.', $media::class)),
+        };
+    }
+
+    private function pollChoiceMedia(Outgoing\PollChoiceMedia $media): W\InputMediaAnimation|W\InputMediaLink|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaSticker|W\InputMediaVenue|W\InputMediaVideo
+    {
+        return match (true) {
+            $media instanceof Outgoing\PhotoMessage => $this->photoMedia($media),
+            $media instanceof Outgoing\VideoMessage => $this->videoMedia($media),
+            $media instanceof Outgoing\AnimationMessage => $this->animation($media),
+            $media instanceof Outgoing\LocationMessage => $this->locationMedia($media),
+            $media instanceof Outgoing\VenueMessage => $this->venueMedia($media),
+            $media instanceof Outgoing\StickerMessage => new W\InputMediaSticker($this->files->source($media->sticker), $media->emoji),
+            $media instanceof Outgoing\LinkAttachment => new W\InputMediaLink($media->url->value),
+            default => throw new LogicException(sprintf('Unsupported poll option media %s.', $media::class)),
+        };
+    }
+
+    private function animation(Outgoing\AnimationMessage $animation): W\InputMediaAnimation
+    {
+        return new W\InputMediaAnimation(...[
+            'media' => $this->files->source($animation->animation),
+            'thumbnail' => $this->files->optionalUpload($animation->thumbnail),
+            ...$this->caption($animation->caption),
+            'showCaptionAboveMedia' => Flag::orNull($animation->captionAboveMedia),
+            'width' => $animation->width,
+            'height' => $animation->height,
+            'duration' => $animation->duration?->seconds,
+            'hasSpoiler' => Flag::orNull($animation->hasSpoiler),
+        ]);
+    }
+
+    private function locationMedia(Outgoing\LocationMessage $location): W\InputMediaLocation
+    {
+        return new W\InputMediaLocation($location->point->latitude, $location->point->longitude, $location->horizontalAccuracy);
+    }
+
+    private function venueMedia(Outgoing\VenueMessage $venue): W\InputMediaVenue
+    {
+        return new W\InputMediaVenue(...[
+            'latitude' => $venue->point->latitude,
+            'longitude' => $venue->point->longitude,
+            'title' => $venue->title,
+            'address' => $venue->address,
+            ...$this->places($venue),
+        ]);
     }
 
     private function replyParameters(Outgoing\ReplyTo $replyTo): W\ReplyParameters

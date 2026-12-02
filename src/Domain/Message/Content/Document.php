@@ -7,7 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Content;
 use EugeneErg\TelegramBotApiClient\Domain\File\DocumentFile;
 use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
 
-final readonly class Document implements MessageContent
+final readonly class Document implements MessageContent, Media
 {
     public function __construct(
         public DocumentFile $document,

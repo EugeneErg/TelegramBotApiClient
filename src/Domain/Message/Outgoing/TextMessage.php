@@ -9,10 +9,14 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
 final readonly class TextMessage implements OutgoingContent
 {
+    public MessageText $text;
+
     public function __construct(
-        public MessageText $text,
+        MessageText|string $text,
         public ?LinkPreviewOptions $linkPreview = null,
-    ) {}
+    ) {
+        $this->text = MessageText::of($text);
+    }
 
     public static function plain(string $text): self
     {

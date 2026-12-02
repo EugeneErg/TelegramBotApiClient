@@ -21,8 +21,7 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Api\RetryingRawClient;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\WebhookReplyEncoder;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Gateway;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Http\CurlHttpClient;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Mappers;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawApi;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Hydrator;
@@ -56,6 +55,7 @@ final class Telegram
         private readonly FileDownloader $downloader,
         private readonly Schema $schema,
         private readonly Sleeper $sleeper,
+        private readonly Mappers $mappers,
     ) {}
 
     /**
@@ -100,7 +100,7 @@ final class Telegram
             $logger,
         );
 
-        return new self($client, new FileDownloader($endpoint, $httpClient, $requestFactory, $allowLocalFiles), $schema, $sleeper);
+        return new self($client, new FileDownloader($endpoint, $httpClient, $requestFactory, $allowLocalFiles), $schema, $sleeper, new Mappers($schema));
     }
 
     /**
@@ -109,28 +109,22 @@ final class Telegram
     public function bot(): Bot
     {
         if ($this->bot === null) {
-            $users = new Inbound\UserMapper();
-            $files = new Inbound\FileMapper();
-            $messages = $this->messageMapper($users, $files);
-            $updates = new Inbound\UpdateMapper($users, $messages, new Normalizer($this->schema));
-            $outUsers = new Outbound\UserMapper();
-            $outTexts = new Outbound\TextMapper($outUsers);
-            $outFiles = new Outbound\FileMapper();
-            $outKeyboards = new Outbound\KeyboardMapper(new Hydrator($this->schema));
+            $mappers = $this->mappers;
 
             $this->bot = new Bot(
-                new Gateway\BotAdapter($this->client, $users),
+                new Gateway\BotAdapter($this->client, $mappers->users()),
                 new Gateway\MessageAdapter(
                     $this->client,
-                    $messages,
-                    new Outbound\SendMethodFactory($outUsers, $outTexts, $outFiles, $outKeyboards),
-                    $outUsers,
-                    $outTexts,
-                    $outKeyboards,
+                    $mappers->messages(),
+                    $mappers->sendMethods(),
+                    $mappers->outUsers(),
+                    $mappers->outTexts(),
+                    $mappers->outKeyboards(),
+                    $mappers->polls(),
                 ),
                 new Gateway\CallbackAdapter($this->client),
-                new Gateway\FileAdapter($this->client, $this->downloader, $files),
-                new Gateway\WebhookAdapter($this->client, $updates, $outFiles),
+                new Gateway\FileAdapter($this->client, $this->downloader, $mappers->files()),
+                new Gateway\WebhookAdapter($this->client, $mappers->updates(), $mappers->outFiles()),
             );
         }
 
@@ -156,7 +150,7 @@ final class Telegram
     public function webhookParser(?WebhookSecret $secret = null): WebhookRequestParser
     {
         return new WebhookRequestParser(
-            new Gateway\JsonUpdateDeserializer(new Hydrator($this->schema), $this->updateMapper()),
+            new Gateway\JsonUpdateDeserializer(new Hydrator($this->schema), $this->mappers->updates()),
             $secret,
         );
     }
@@ -168,26 +162,6 @@ final class Telegram
 
     private function updateAdapter(): Gateway\UpdateAdapter
     {
-        return new Gateway\UpdateAdapter($this->client, $this->updateMapper());
-    }
-
-    private function updateMapper(): Inbound\UpdateMapper
-    {
-        $users = new Inbound\UserMapper();
-
-        return new Inbound\UpdateMapper($users, $this->messageMapper($users, new Inbound\FileMapper()), new Normalizer($this->schema));
-    }
-
-    private function messageMapper(Inbound\UserMapper $users, Inbound\FileMapper $files): Inbound\MessageMapper
-    {
-        $normalizer = new Normalizer($this->schema);
-
-        return new Inbound\MessageMapper(
-            $users,
-            new Inbound\TextMapper($users, $normalizer),
-            $files,
-            new Inbound\KeyboardMapper($normalizer),
-            $normalizer,
-        );
+        return new Gateway\UpdateAdapter($this->client, $this->mappers->updates());
     }
 }

@@ -19,9 +19,11 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\MessageMapper;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\PollMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\Flag;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\KeyboardMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\SendMethodFactory;
@@ -42,6 +44,7 @@ final readonly class MessageAdapter implements MessageGateway
         private UserMapper $users,
         private TextMapper $texts,
         private KeyboardMapper $keyboards,
+        private PollMapper $polls,
     ) {}
 
     public function send(OutgoingContent $content, ChatReference $to, ?ReplyMarkup $markup, SendOptions $options): Message
@@ -105,6 +108,16 @@ final readonly class MessageAdapter implements MessageGateway
             'replyMarkup' => $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
             ...$this->target($target),
         ])));
+    }
+
+    public function stopPoll(ChatMessage $message, ?InlineKeyboard $keyboard, ?BusinessConnectionId $businessConnectionId): Poll
+    {
+        return $this->polls->poll($this->client->call(new M\StopPoll(
+            $this->users->chat($message->chat),
+            $message->messageId->value,
+            $businessConnectionId?->value,
+            $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
+        )));
     }
 
     public function delete(ChatReference $chat, array $messages): void

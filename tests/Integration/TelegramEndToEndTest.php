@@ -94,7 +94,7 @@ final class TelegramEndToEndTest extends TestCase
 
         $message = $bot->send(new TextMessage(MessageText::plain('Привет')), new ChatId(42));
         self::assertInstanceOf(Text::class, $message->content);
-        self::assertSame('Привет', $message->content->text->text);
+        self::assertSame('Привет', (string) $message->text());
         self::assertSame(42, $message->chat->id->value);
     }
 
@@ -175,6 +175,6 @@ final class TelegramEndToEndTest extends TestCase
 
     private function caption(object $content): ?string
     {
-        return $content instanceof Photo ? $content->caption?->text : null;
+        return $content instanceof Photo ? $content->caption?->value : null;
     }
 }

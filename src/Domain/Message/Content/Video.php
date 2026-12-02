@@ -7,7 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Content;
 use EugeneErg\TelegramBotApiClient\Domain\File\VideoFile;
 use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
 
-final readonly class Video implements MessageContent
+final readonly class Video implements MessageContent, Media
 {
     public function __construct(
         public VideoFile $video,

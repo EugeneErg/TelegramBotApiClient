@@ -13,6 +13,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
  */
 final readonly class ReplyTo
 {
+    public ?MessageText $quote;
+
     /**
      * @param bool $allowWithoutReply send the message even if the replied message is not found
      * @param ?MessageText $quote part of the replied message to quote; must match it exactly
@@ -21,7 +23,9 @@ final readonly class ReplyTo
     public function __construct(
         public MessageId|ChatMessage $message,
         public bool $allowWithoutReply = false,
-        public ?MessageText $quote = null,
+        MessageText|string|null $quote = null,
         public ?int $quotePosition = null,
-    ) {}
+    ) {
+        $this->quote = $quote === null ? null : MessageText::of($quote);
+    }
 }

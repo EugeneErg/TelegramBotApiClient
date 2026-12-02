@@ -11,6 +11,8 @@ use InvalidArgumentException;
 
 final readonly class WebhookSettings
 {
+    public Url $url;
+
     /** @var list<UpdateType> */
     public array $allowedUpdates;
 
@@ -22,7 +24,7 @@ final readonly class WebhookSettings
      * @param bool $dropPendingUpdates drop updates that have not been delivered yet
      */
     public function __construct(
-        public Url $url,
+        Url|string $url,
         public ?WebhookSecret $secret = null,
         public ?LocalFile $certificate = null,
         public ?string $ipAddress = null,
@@ -30,7 +32,9 @@ final readonly class WebhookSettings
         array $allowedUpdates = [],
         public bool $dropPendingUpdates = false,
     ) {
-        if (!$url->isHttps()) {
+        $this->url = is_string($url) ? new Url($url) : $url;
+
+        if (!$this->url->isHttps()) {
             throw new InvalidArgumentException('Webhook URL must use HTTPS.');
         }
 

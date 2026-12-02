@@ -13,9 +13,13 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
  */
 final readonly class VoiceMessage implements OutgoingContent
 {
+    public ?MessageText $caption;
+
     public function __construct(
         public FileSource $voice,
-        public ?MessageText $caption = null,
+        MessageText|string|null $caption = null,
         public ?Duration $duration = null,
-    ) {}
+    ) {
+        $this->caption = $caption === null ? null : MessageText::of($caption);
+    }
 }
