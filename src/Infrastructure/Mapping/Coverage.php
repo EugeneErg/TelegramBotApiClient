@@ -170,8 +170,8 @@ final class Coverage
             'my_chat_member' => 'mapped',
             'chat_member' => 'mapped',
             'chat_join_request' => 'mapped',
-            'chat_boost' => 'pending:3',
-            'removed_chat_boost' => 'pending:3',
+            'chat_boost' => 'mapped',
+            'removed_chat_boost' => 'mapped',
             'managed_bot' => 'pending:3',
             'subscription' => 'pending:3',
             'stopped_message_generation' => 'pending:3',
@@ -1723,6 +1723,48 @@ final class Coverage
         'RevenueWithdrawalStateFailed' => [
             'type' => 'mapped',
         ],
+        'UserProfilePhotos' => [
+            'total_count' => 'mapped',
+            'photos' => 'mapped',
+        ],
+        'UserProfileAudios' => [
+            'total_count' => 'mapped',
+            'audios' => 'mapped',
+        ],
+        'UserChatBoosts' => [
+            'boosts' => 'mapped',
+        ],
+        'ChatBoost' => [
+            'boost_id' => 'mapped',
+            'add_date' => 'mapped',
+            'expiration_date' => 'mapped',
+            'source' => 'mapped',
+        ],
+        'ChatBoostUpdated' => [
+            'chat' => 'mapped',
+            'boost' => 'mapped',
+        ],
+        'ChatBoostRemoved' => [
+            'chat' => 'mapped',
+            'boost_id' => 'mapped',
+            'remove_date' => 'mapped',
+            'source' => 'mapped',
+        ],
+        'ChatBoostSourcePremium' => [
+            'source' => 'mapped',
+            'user' => 'mapped',
+        ],
+        'ChatBoostSourceGiftCode' => [
+            'source' => 'mapped',
+            'user' => 'mapped',
+        ],
+        'ChatBoostSourceGiveaway' => [
+            'source' => 'mapped',
+            'giveaway_message_id' => 'mapped',
+            'user' => 'mapped',
+            'prize_star_count' => 'mapped',
+            'is_unclaimed' => 'mapped',
+        ],
     ];
 
     /** @var array<string, array<string, string>> */
@@ -2802,6 +2844,43 @@ final class Coverage
             'user_id' => 'mapped',
             'telegram_payment_charge_id' => 'mapped',
             'is_canceled' => 'mapped',
+        ],
+        'getUserProfilePhotos' => [
+            'user_id' => 'mapped',
+            'offset' => 'mapped',
+            'limit' => 'mapped',
+        ],
+        'getUserProfileAudios' => [
+            'user_id' => 'mapped',
+            'offset' => 'mapped',
+            'limit' => 'mapped',
+        ],
+        'setUserEmojiStatus' => [
+            'user_id' => 'mapped',
+            'emoji_status_custom_emoji_id' => 'mapped',
+            'emoji_status_expiration_date' => 'mapped',
+        ],
+        'getUserChatBoosts' => [
+            'chat_id' => 'mapped',
+            'user_id' => 'mapped',
+        ],
+        'verifyUser' => [
+            'user_id' => 'mapped',
+            'custom_description' => 'mapped',
+            'custom_description_parse_mode' => 'mapped',
+            'custom_description_entities' => 'mapped',
+        ],
+        'verifyChat' => [
+            'chat_id' => 'mapped',
+            'custom_description' => 'mapped',
+            'custom_description_parse_mode' => 'mapped',
+            'custom_description_entities' => 'mapped',
+        ],
+        'removeUserVerification' => [
+            'user_id' => 'mapped',
+        ],
+        'removeChatVerification' => [
+            'chat_id' => 'mapped',
         ],
     ];
 }

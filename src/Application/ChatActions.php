@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Application\Port\ChatGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\ForumGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MemberGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\UserGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatInfo;
@@ -24,6 +25,7 @@ use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
+use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use InvalidArgumentException;
@@ -41,6 +43,7 @@ final readonly class ChatActions
         private ChatGateway $chats,
         private MemberGateway $members,
         private ForumGateway $forum,
+        private UserGateway $users,
     ) {}
 
     /**
@@ -382,6 +385,26 @@ final readonly class ChatActions
     public function revokeInviteLink(InviteLink|string $link): InviteLink
     {
         return $this->chats->revokeInviteLink($this->chat, self::link($link));
+    }
+
+    /**
+     * Verifies the chat on behalf of the organization the bot represents.
+     *
+     * @param MessageText|string|null $description 0-70 characters, only text links; allowed for some organizations only
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function verify(MessageText|string|null $description = null): void
+    {
+        $this->users->verify($this->chat, Verification::description($description));
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function removeVerification(): void
+    {
+        $this->users->removeVerification($this->chat);
     }
 
     /**

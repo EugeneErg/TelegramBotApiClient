@@ -306,6 +306,17 @@ $page = $gifts->ofChat($channel, new GiftQuery(unique: false, sortByPrice: true)
 
 Подарки бизнес-аккаунта — `$bot->business($connection)->gifts()`, `convertGiftToStars()`, `upgradeGift()`, `transferGift()`, `deleteGift()`. Полученный подарок — служебные события `GiftReceived` и `UniqueGiftReceived`.
 
+## Пользователи и бусты
+
+```php
+$photos = $bot->user($message->from)->profilePhotos(limit: 1);
+$boosts = $bot->user($userId)->boostsIn($channel);          // бусты пользователя в чате
+$bot->user($userId)->setEmojiStatus($emojiId, until: new DateTimeImmutable('+1 day'));
+$bot->user($userId)->verify('Сотрудник');                   // для ботов-организаций; чат — $bot->chat($id)->verify()
+```
+
+События `ChatBoosted` и `ChatBoostRemoved` — с источником буста: `PremiumBoost`, `GiftCodeBoost`, `GiveawayBoost`.
+
 ## Модель
 
 | Понятие | Типы |
@@ -317,7 +328,7 @@ $page = $gifts->ofChat($channel, new GiftQuery(unique: false, sortByPrice: true)
 | Текст | `FormattedText` (входящий, корректные смещения UTF-16), `MessageText` (исходящий: HTML, MarkdownV2 или entities), 22 вида `MessageEntity` |
 | Файлы | источник `FileSource` = `FileId` \| `RemoteFile` \| `LocalFile`; полученные — `PhotoSizes`, `VideoFile`, `AudioFile`… |
 | Клавиатуры | `InlineKeyboard` из `UrlButton`, `CallbackButton`, `WebAppButton`, `LoginButton`, `SwitchInlineQueryButton`, `CopyTextButton`, `GameButton`, `PayButton`…; `ReplyKeyboard`, `RemoveKeyboard`, `ForceReply` |
-| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `PollUpdated`, `PollAnswered`, `ShippingQueryReceived`, `PreCheckoutQueryReceived`, `InlineQueryReceived`, `InlineResultChosen`, `BotMembershipChanged`, `MembershipChanged`, `JoinRequestReceived`, `ReactionChanged`, `ReactionCountsChanged`, `BusinessConnectionChanged`, `BusinessMessageReceived`, `BusinessMessageEdited`, `BusinessMessagesDeleted`, `UnsupportedUpdate` |
+| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `PollUpdated`, `PollAnswered`, `ShippingQueryReceived`, `PreCheckoutQueryReceived`, `InlineQueryReceived`, `InlineResultChosen`, `BotMembershipChanged`, `MembershipChanged`, `JoinRequestReceived`, `ReactionChanged`, `ReactionCountsChanged`, `BusinessConnectionChanged`, `BusinessMessageReceived`, `BusinessMessageEdited`, `BusinessMessagesDeleted`, `ChatBoosted`, `ChatBoostRemoved`, `UnsupportedUpdate` |
 | Опросы | `Poll`, `PollOption` (устойчивый `PollOptionId`), `PollAnswer`; отправка — `PollMessage`, `PollChoice` |
 | Чаты | `ChatInfo`, `ChatPhoto`; участники — `ChatMember` и наследники, `ChatPermissions`, `AdministratorRights`, `MembershipChange`; приглашения — `InviteLink`, `NewInviteLink`, `JoinRequest` |
 | Inline-режим | `InlineQuery`, `ChosenInlineResult`, `InlineAnswer`, `InlineResultsButton`, результаты в `Domain\Inline\Result` |
@@ -327,7 +338,7 @@ $page = $gifts->ofChat($channel, new GiftQuery(unique: false, sortByPrice: true)
 
 ## Что ещё не покрыто доменом
 
-Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Из **вертикали 3** готовы управление чатами (3a), настройки бота (3b), операции с сообщениями (3c: реакции, правка медиа, живая геопозиция, пачки, темы форумов, служебные события, кнопки выбора пользователя и чата) бизнес-аккаунты (3d) наборы стикеров, игры, подарки и звёзды (3e); дальше истории и прочее редкое.
+Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Из **вертикали 3** готовы управление чатами (3a), настройки бота (3b), операции с сообщениями (3c: реакции, правка медиа, живая геопозиция, пачки, темы форумов, служебные события, кнопки выбора пользователя и чата), бизнес-аккаунты (3d), наборы стикеров, игры, подарки, звёзды, пользователи и бусты (3e); дальше истории и прочее редкое.
 
 Точное состояние — в реестре `Infrastructure\Mapping\Coverage`. Всё, чего нет в домене, доступно через низкоуровневый API, сгенерированный 1:1 из спецификации Bot API 10.5:
 

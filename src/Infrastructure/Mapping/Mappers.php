@@ -37,6 +37,8 @@ final class Mappers
 
     private ?Inbound\StarMapper $stars = null;
 
+    private ?Inbound\BoostMapper $boosts = null;
+
     private ?Inbound\ChatMapper $chats = null;
 
     private ?Outbound\ChatMapper $outChats = null;
@@ -116,6 +118,11 @@ final class Mappers
         return $this->gifts ??= new Inbound\GiftMapper($this->users(), $this->files(), $this->texts());
     }
 
+    public function boosts(): Inbound\BoostMapper
+    {
+        return $this->boosts ??= new Inbound\BoostMapper($this->users());
+    }
+
     public function stars(): Inbound\StarMapper
     {
         return $this->stars ??= new Inbound\StarMapper($this->users(), $this->gifts());
@@ -163,7 +170,7 @@ final class Mappers
 
     public function updates(): Inbound\UpdateMapper
     {
-        return $this->updates ??= new Inbound\UpdateMapper($this->users(), $this->messages(), $this->polls(), $this->payments(), $this->inline(), $this->chats(), $this->reactions(), $this->business(), $this->normalizer);
+        return $this->updates ??= new Inbound\UpdateMapper($this->users(), $this->messages(), $this->polls(), $this->payments(), $this->inline(), $this->chats(), $this->reactions(), $this->business(), $this->boosts(), $this->normalizer);
     }
 
     public function outUsers(): Outbound\UserMapper
