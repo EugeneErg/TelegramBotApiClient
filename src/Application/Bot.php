@@ -12,6 +12,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\CallbackGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\ChatGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\FileGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\ForumGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\GameGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\InlineGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MemberGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
@@ -30,6 +31,7 @@ use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileInfo;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerFile;
 use EugeneErg\TelegramBotApiClient\Domain\File\StoredFile;
+use EugeneErg\TelegramBotApiClient\Domain\Game\GameHighScore;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineAnswer;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineQueryId;
@@ -105,6 +107,7 @@ final readonly class Bot
         private ForumGateway $forum,
         private BusinessGateway $business,
         private StickerGateway $stickers,
+        private GameGateway $games,
     ) {}
 
     /**
@@ -144,6 +147,38 @@ final readonly class Bot
     public function chat(Chat|ChatReference|int $chat): ChatActions
     {
         return new ChatActions($chat instanceof Chat ? $chat->id : self::chatReference($chat), $this->chats, $this->members, $this->forum);
+    }
+
+    /**
+     * Records a score; the game message shows the high score table unless $editMessage is false.
+     *
+     * @param int $score non-negative
+     * @param bool $force allow the score to decrease, e.g. to fix mistakes or punish cheaters
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return ($game is InlineMessageId ? null : Message)
+     */
+    public function setGameScore(ChatMessage|Message|InlineMessageId $game, User|UserId|int $user, int $score, bool $force = false, bool $editMessage = true): ?Message
+    {
+        if ($score < 0) {
+            throw new InvalidArgumentException('Game score must be non-negative.');
+        }
+
+        return $this->games->setScore(self::target($game), self::user($user), $score, $force, $editMessage);
+    }
+
+    /**
+     * The user's score and those of several neighbors in the high score table.
+     *
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return list<GameHighScore>
+     */
+    public function gameHighScores(ChatMessage|Message|InlineMessageId $game, User|UserId|int $user): array
+    {
+        return $this->games->highScores(self::target($game), self::user($user));
     }
 
     /**

@@ -150,6 +150,11 @@ final readonly class SendMethodFactory
                 ...$this->poll($content),
                 ...$common,
             ]),
+            $content instanceof Outgoing\GameMessage => new M\SendGame(...[
+                ...$common,
+                'gameShortName' => $content->shortName,
+                'replyMarkup' => $markup === null ? null : $this->gameKeyboard($markup),
+            ]),
             $content instanceof Outgoing\InvoiceMessage,
             $content instanceof Outgoing\DeepLinkedInvoiceMessage => $this->invoice($content, $to, $markup, $options),
             $content instanceof Outgoing\DiceMessage => new M\SendDice(...[
@@ -178,6 +183,13 @@ final readonly class SendMethodFactory
             'replyParameters' => $options->replyTo === null ? null : $this->replyParameters($options->replyTo),
             'replyMarkup' => $markup === null ? null : $this->invoiceKeyboard($markup),
         ]);
+    }
+
+    private function gameKeyboard(ReplyMarkup $markup): W\InlineKeyboardMarkup
+    {
+        return $markup instanceof InlineKeyboard
+            ? $this->keyboards->inlineKeyboard($markup)
+            : throw new InvalidArgumentException('A game can only have an inline keyboard.');
     }
 
     /**

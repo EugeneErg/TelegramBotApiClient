@@ -134,6 +134,7 @@ final class Telegram
                 new Gateway\ForumAdapter($this->client, $mappers->outUsers(), $mappers->files()),
                 new Gateway\BusinessAdapter($this->client, $mappers->business(), $mappers->outFiles()),
                 new Gateway\StickerAdapter($this->client, $mappers->files(), $mappers->outFiles()),
+                new Gateway\GameAdapter($this->client, $mappers->messages(), $mappers->users()),
             );
         }
 

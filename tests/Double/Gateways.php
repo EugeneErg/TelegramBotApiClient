@@ -38,6 +38,7 @@ final class Gateways
             new Gateway\ForumAdapter($client, $mappers->outUsers(), $mappers->files()),
             new Gateway\BusinessAdapter($client, $mappers->business(), $mappers->outFiles()),
             new Gateway\StickerAdapter($client, $mappers->files(), $mappers->outFiles()),
+            new Gateway\GameAdapter($client, $mappers->messages(), $mappers->users()),
         );
     }
 }
