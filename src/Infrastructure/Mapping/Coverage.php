@@ -1533,6 +1533,20 @@ final class Coverage
             'premium_subscription' => 'mapped',
             'gifts_from_channels' => 'mapped',
         ],
+        'StickerSet' => [
+            'name' => 'mapped',
+            'title' => 'mapped',
+            'sticker_type' => 'mapped',
+            'stickers' => 'mapped',
+            'thumbnail' => 'mapped',
+        ],
+        'InputSticker' => [
+            'sticker' => 'mapped',
+            'format' => 'mapped',
+            'emoji_list' => 'mapped',
+            'mask_position' => 'mapped',
+            'keywords' => 'mapped',
+        ],
     ];
 
     /** @var array<string, array<string, string>> */
@@ -2431,6 +2445,72 @@ final class Coverage
         'transferBusinessAccountStars' => [
             'business_connection_id' => 'mapped',
             'star_count' => 'mapped',
+        ],
+        'getStickerSet' => [
+            'name' => 'mapped',
+        ],
+        'getCustomEmojiStickers' => [
+            'custom_emoji_ids' => 'mapped',
+        ],
+        'uploadStickerFile' => [
+            'user_id' => 'mapped',
+            'sticker' => 'mapped',
+            'sticker_format' => 'mapped',
+        ],
+        'createNewStickerSet' => [
+            'user_id' => 'mapped',
+            'name' => 'mapped',
+            'title' => 'mapped',
+            'stickers' => 'mapped',
+            'sticker_type' => 'mapped',
+            'needs_repainting' => 'mapped',
+        ],
+        'addStickerToSet' => [
+            'user_id' => 'mapped',
+            'name' => 'mapped',
+            'sticker' => 'mapped',
+        ],
+        'setStickerPositionInSet' => [
+            'sticker' => 'mapped',
+            'position' => 'mapped',
+        ],
+        'deleteStickerFromSet' => [
+            'sticker' => 'mapped',
+        ],
+        'replaceStickerInSet' => [
+            'user_id' => 'mapped',
+            'name' => 'mapped',
+            'old_sticker' => 'mapped',
+            'sticker' => 'mapped',
+        ],
+        'setStickerEmojiList' => [
+            'sticker' => 'mapped',
+            'emoji_list' => 'mapped',
+        ],
+        'setStickerKeywords' => [
+            'sticker' => 'mapped',
+            'keywords' => 'mapped',
+        ],
+        'setStickerMaskPosition' => [
+            'sticker' => 'mapped',
+            'mask_position' => 'mapped',
+        ],
+        'setStickerSetTitle' => [
+            'name' => 'mapped',
+            'title' => 'mapped',
+        ],
+        'setStickerSetThumbnail' => [
+            'name' => 'mapped',
+            'user_id' => 'mapped',
+            'thumbnail' => 'mapped',
+            'format' => 'mapped',
+        ],
+        'setCustomEmojiStickerSetThumbnail' => [
+            'name' => 'mapped',
+            'custom_emoji_id' => 'mapped',
+        ],
+        'deleteStickerSet' => [
+            'name' => 'mapped',
         ],
     ];
 }

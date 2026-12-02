@@ -16,6 +16,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\InlineGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MemberGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\PaymentGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\StickerGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\WebhookGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Business\BusinessConnection;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQuery;
@@ -103,6 +104,7 @@ final readonly class Bot
         private BotSettingsGateway $settings,
         private ForumGateway $forum,
         private BusinessGateway $business,
+        private StickerGateway $stickers,
     ) {}
 
     /**
@@ -142,6 +144,14 @@ final readonly class Bot
     public function chat(Chat|ChatReference|int $chat): ChatActions
     {
         return new ChatActions($chat instanceof Chat ? $chat->id : self::chatReference($chat), $this->chats, $this->members, $this->forum);
+    }
+
+    /**
+     * Sticker sets: create, edit and read them.
+     */
+    public function stickers(): StickerSets
+    {
+        return new StickerSets($this->stickers);
     }
 
     /**

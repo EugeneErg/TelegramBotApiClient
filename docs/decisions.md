@@ -156,3 +156,9 @@ Value object обязателен, если строку можно прочит
 - `BusinessConnection::allows()` учитывает `enabled`: право выключенного подключения бесполезно.
 - Баланс — `StarBalance` (звёзды и миллиардные доли), а не `Money`: у `XTR` нет дробных единиц.
 - Подарки бизнес-аккаунта (`getBusinessAccountGifts`, `convertGiftToStars`, `upgradeGift`, `transferGift`, `deleteBusinessAccountGift`) — вместе с подарками в 3e.
+
+## 2026-12-02. Наборы стикеров (3e)
+
+- `$bot->stickers()` → `StickerSets`. Имя набора — `StickerSetName` (формат проверяется; суффикс `_by_<bot>` — нет: имя бота известно только после `getMe`), строка принимается — её нельзя прочитать иначе. Стикер в наборе — `StickerFile` или `FileId`, не строка.
+- `NewSticker` проверяет лимиты (1–20 эмодзи, ключевые слова до 64 символов) и не даёт сочетать ключевые слова с позицией маски.
+- Удаление миниатюры — отдельный `removeThumbnail()`: в Bot API это вызов `setStickerSetThumbnail` без файла, но с обязательным форматом.

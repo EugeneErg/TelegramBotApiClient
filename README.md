@@ -267,6 +267,21 @@ $balance = $bot->business($connectionId)->starBalance();
 
 Права, выданные боту, — `BusinessConnection::$rights`; `$connection->allows(BusinessRight::Reply)` учитывает и то, что подключение может быть выключено.
 
+## Наборы стикеров
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Sticker\NewSticker;
+use EugeneErg\TelegramBotApiClient\Domain\File\StickerFormat;
+
+$stickers = $bot->stickers();
+$stickers->create($owner, 'cats_by_my_bot', 'Котики', [
+    new NewSticker(LocalFile::fromPath('cat.webp'), StickerFormat::Static, ['🐱'], ['кот']),
+]);
+$stickers->add($owner, 'cats_by_my_bot', new NewSticker(new FileId($id), StickerFormat::Static, ['😺']));
+$set = $stickers->get('cats_by_my_bot');
+$stickers->move($set->stickers[1], 0);
+```
+
 ## Модель
 
 | Понятие | Типы |
@@ -288,7 +303,7 @@ $balance = $bot->business($connectionId)->starBalance();
 
 ## Что ещё не покрыто доменом
 
-Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Из **вертикали 3** готовы управление чатами (3a), настройки бота (3b), операции с сообщениями (3c: реакции, правка медиа, живая геопозиция, пачки, темы форумов, служебные события, кнопки выбора пользователя и чата) и бизнес-аккаунты (3d); дальше редкое (3e).
+Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Из **вертикали 3** готовы управление чатами (3a), настройки бота (3b), операции с сообщениями (3c: реакции, правка медиа, живая геопозиция, пачки, темы форумов, служебные события, кнопки выбора пользователя и чата) бизнес-аккаунты (3d) и наборы стикеров (3e); дальше игры, подарки и звёзды, истории и прочее редкое.
 
 Точное состояние — в реестре `Infrastructure\Mapping\Coverage`. Всё, чего нет в домене, доступно через низкоуровневый API, сгенерированный 1:1 из спецификации Bot API 10.5:
 
