@@ -24,6 +24,7 @@ final readonly class UpdateMapper
         private MessageMapper $messages,
         private PollMapper $polls,
         private PaymentMapper $payments,
+        private InlineMapper $inline,
         private Normalizer $normalizer,
     ) {}
 
@@ -86,6 +87,8 @@ final readonly class UpdateMapper
             $update->pollAnswer !== null => new Update\PollAnswered($this->polls->answer($update->pollAnswer)),
             $update->shippingQuery !== null => new Update\ShippingQueryReceived($this->payments->shippingQuery($update->shippingQuery)),
             $update->preCheckoutQuery !== null => new Update\PreCheckoutQueryReceived($this->payments->preCheckoutQuery($update->preCheckoutQuery)),
+            $update->inlineQuery !== null => new Update\InlineQueryReceived($this->inline->query($update->inlineQuery)),
+            $update->chosenInlineResult !== null => new Update\InlineResultChosen($this->inline->chosenResult($update->chosenInlineResult)),
             default => $this->unsupported($update),
         };
     }

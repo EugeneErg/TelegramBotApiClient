@@ -272,10 +272,10 @@ final class InboundMappingTest extends TestCase
         $edited = $mapper->update(Wire::hydrate(['update_id' => 2, 'edited_channel_post' => Fixtures::message(1, ['text' => 'x'])], W\Update::class));
         self::assertInstanceOf(Update\ChannelPostEdited::class, $edited->event);
 
-        $inline = $mapper->update(Wire::hydrate(['update_id' => 3, 'inline_query' => ['id' => 'q', 'from' => Fixtures::user(), 'query' => 'cats', 'offset' => '']], W\Update::class));
-        self::assertInstanceOf(Update\UnsupportedUpdate::class, $inline->event);
-        self::assertSame(Update\UpdateType::InlineQuery, $inline->event->updateType());
-        self::assertSame(3, $inline->event->data['update_id']);
+        $unsupported = $mapper->update(Wire::hydrate(['update_id' => 3, 'purchased_paid_media' => ['from' => Fixtures::user(), 'paid_media_payload' => 'p']], W\Update::class));
+        self::assertInstanceOf(Update\UnsupportedUpdate::class, $unsupported->event);
+        self::assertSame(Update\UpdateType::PurchasedPaidMedia, $unsupported->event->updateType());
+        self::assertSame(3, $unsupported->event->data['update_id']);
     }
 
     public function testCallbackQueries(): void

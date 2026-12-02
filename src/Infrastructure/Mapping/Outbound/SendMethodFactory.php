@@ -446,7 +446,7 @@ final readonly class SendMethodFactory
     /**
      * @return array{foursquareId: ?string, foursquareType: ?string, googlePlaceId: ?string, googlePlaceType: ?string}
      */
-    private function places(Outgoing\VenueMessage $venue): array
+    public function places(Outgoing\VenueMessage $venue): array
     {
         $foursquare = null;
         $google = null;

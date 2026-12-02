@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 
+use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineMessageContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
-final readonly class TextMessage implements OutgoingContent
+final readonly class TextMessage implements InlineMessageContent, OutgoingContent
 {
     public MessageText $text;
 

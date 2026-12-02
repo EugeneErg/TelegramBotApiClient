@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Payment;
 
+use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineMessageContent;
 use Money\Currency;
 use Money\Money;
 
@@ -11,7 +12,7 @@ use Money\Money;
  * What to bill: {@see StarsInvoice} for digital goods in Telegram Stars,
  * {@see ProviderInvoice} for payments through a payment provider.
  */
-interface Invoice
+interface Invoice extends InlineMessageContent
 {
     public function title(): string;
 

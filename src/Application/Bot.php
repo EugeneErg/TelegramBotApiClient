@@ -8,6 +8,7 @@ use EugeneErg\TelegramBotApiClient\Application\Exception\FileDownloadException;
 use EugeneErg\TelegramBotApiClient\Application\Port\BotGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\CallbackGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\FileGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\InlineGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\PaymentGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\WebhookGateway;
@@ -20,6 +21,12 @@ use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileInfo;
 use EugeneErg\TelegramBotApiClient\Domain\File\StoredFile;
+use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineAnswer;
+use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineQuery;
+use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineQueryId;
+use EugeneErg\TelegramBotApiClient\Domain\Inline\PreparedInlineMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Inline\Result\InlineResult;
+use EugeneErg\TelegramBotApiClient\Domain\Inline\WebAppQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
@@ -72,6 +79,7 @@ final readonly class Bot
         private FileGateway $files,
         private WebhookGateway $webhooks,
         private PaymentGateway $payments,
+        private InlineGateway $inline,
     ) {}
 
     /**
@@ -332,14 +340,52 @@ final readonly class Bot
      */
     public function refundStarPayment(User|UserId|int $user, SuccessfulPayment|TelegramPaymentChargeId $payment): void
     {
-        $this->payments->refundStarPayment(
-            match (true) {
-                $user instanceof User => $user->id,
-                is_int($user) => new UserId($user),
-                default => $user,
-            },
-            $payment instanceof SuccessfulPayment ? $payment->telegramChargeId : $payment,
-        );
+        $this->payments->refundStarPayment(self::user($user), $payment instanceof SuccessfulPayment ? $payment->telegramChargeId : $payment);
+    }
+
+    /**
+     * Shows the results of an inline query, e.g. answerInlineQuery($query, InlineAnswer::of($article)->personal()).
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function answerInlineQuery(InlineQuery|InlineQueryId $query, InlineAnswer $answer): void
+    {
+        $this->inline->answerInlineQuery($query instanceof InlineQuery ? $query->id : $query, $answer);
+    }
+
+    /**
+     * Sends the result to the chat the Web App was opened from, on behalf of the user.
+     *
+     * @param WebAppQueryId|string $query query_id from Telegram.WebApp.initData
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return ?InlineMessageId identifier of the sent message, if Telegram reports it
+     */
+    public function answerWebAppQuery(WebAppQueryId|string $query, InlineResult $result): ?InlineMessageId
+    {
+        return $this->inline->answerWebAppQuery(is_string($query) ? new WebAppQueryId($query) : $query, $result);
+    }
+
+    /**
+     * Stores a message the user can share from a Mini App with Telegram.WebApp.shareMessage(),
+     * to chats of the allowed kinds.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function savePreparedInlineMessage(
+        User|UserId|int $user,
+        InlineResult $result,
+        bool $allowUsers = false,
+        bool $allowBots = false,
+        bool $allowGroups = false,
+        bool $allowChannels = false,
+    ): PreparedInlineMessage {
+        if (!$allowUsers && !$allowBots && !$allowGroups && !$allowChannels) {
+            throw new InvalidArgumentException('Allow sharing to at least one kind of chat.');
+        }
+
+        return $this->inline->savePreparedInlineMessage(self::user($user), $result, $allowUsers, $allowBots, $allowGroups, $allowChannels);
     }
 
     /**
@@ -428,6 +474,15 @@ final readonly class Bot
     private static function chat(ChatReference|int $chat): ChatReference
     {
         return is_int($chat) ? new ChatId($chat) : $chat;
+    }
+
+    private static function user(User|UserId|int $user): UserId
+    {
+        return match (true) {
+            $user instanceof User => $user->id,
+            is_int($user) => new UserId($user),
+            default => $user,
+        };
     }
 
     private static function reason(string $reason): string
