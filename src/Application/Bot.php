@@ -53,6 +53,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AnimationMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AudioMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ChecklistMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\LiveLocationUpdate;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
@@ -370,6 +371,21 @@ final readonly class Bot
         ?InlineKeyboard $keyboard = null,
     ): ?Message {
         return $this->messages->editMedia(self::target($target), $media, $keyboard, self::businessConnectionOf($target));
+    }
+
+    /**
+     * Replaces the title and tasks of a checklist sent on behalf of a business account.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function editChecklist(Message $message, ChecklistMessage $checklist, ?InlineKeyboard $keyboard = null): Message
+    {
+        return $this->messages->editChecklist(
+            self::address($message),
+            $checklist,
+            $keyboard,
+            $message->businessConnectionId ?? throw new InvalidArgumentException('Only checklists of business accounts can be edited.'),
+        );
     }
 
     /**
