@@ -1,0 +1,61 @@
+[← Оглавление](../../README.md#документация)
+
+# Модель, ошибки, архитектура
+
+## Модель
+
+| Понятие | Типы |
+|---|---|
+| Бот | `BotCommand`, `CommandScope`, `MenuButton` (`CommandsMenuButton`, `WebAppMenuButton`, `DefaultMenuButton`), `BotSettingsChange` |
+| Чаты | `Chat` → `PrivateChat`, `Group`, `Supergroup`, `Channel`; адрес — `ChatReference` = `ChatId` \| `ChatUsername` |
+| Сообщение | `Message` (конверт) + `MessageContent`: `Text`, `Photo`, `Video`, `Animation`, `Audio`, `Document`, `Voice`, `VideoNote`, `Sticker`, `Location`, `Venue`, `Contact`, `Dice`, `ServiceEvent`…, `UnsupportedContent` |
+| Отправитель, пересылка, ответ | `UserSender` \| `ChatSender`; `Forward` с `UserOrigin`, `HiddenUserOrigin`, `ChatOrigin`, `ChannelOrigin`; `Reply` с `Quote` |
+| Текст | `FormattedText` (входящий, корректные смещения UTF-16), `MessageText` (исходящий: HTML, MarkdownV2 или entities), 22 вида `MessageEntity` |
+| Файлы | источник `FileSource` = `FileId` \| `RemoteFile` \| `LocalFile`; полученные — `PhotoSizes`, `VideoFile`, `AudioFile`… |
+| Клавиатуры | `InlineKeyboard` из `UrlButton`, `CallbackButton`, `WebAppButton`, `LoginButton`, `SwitchInlineQueryButton`, `CopyTextButton`, `GameButton`, `PayButton`…; `ReplyKeyboard`, `RemoveKeyboard`, `ForceReply` |
+| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `PollUpdated`, `PollAnswered`, `ShippingQueryReceived`, `PreCheckoutQueryReceived`, `InlineQueryReceived`, `InlineResultChosen`, `BotMembershipChanged`, `MembershipChanged`, `JoinRequestReceived`, `ReactionChanged`, `ReactionCountsChanged`, `BusinessConnectionChanged`, `BusinessMessageReceived`, `BusinessMessageEdited`, `BusinessMessagesDeleted`, `ChatBoosted`, `ChatBoostRemoved`, `PaidMediaPurchased`, `UnsupportedUpdate` |
+| Опросы | `Poll`, `PollOption` (устойчивый `PollOptionId`), `PollAnswer`; отправка — `PollMessage`, `PollChoice` |
+| Управление чатом | `ChatInfo`, `ChatPhoto`; участники — `ChatMember` и наследники, `ChatPermissions`, `AdministratorRights`, `MembershipChange`; приглашения — `InviteLink`, `NewInviteLink`, `JoinRequest` |
+| Inline-режим | `InlineQuery`, `ChosenInlineResult`, `InlineAnswer`, `InlineResultsButton`, результаты в `Domain\Inline\Result` |
+| Платежи | `StarsInvoice`, `ProviderInvoice`, `LabeledPrice`, `ShippingOption`; полученные — `InvoiceContent`, `SuccessfulPayment`, `RefundedPayment`, `ShippingQuery`, `PreCheckoutQuery` |
+| Служебные события | `MembersJoined`, `MemberLeft`, `TitleChanged`, `MessagePinned`, `TopicCreated`, `TopicEdited`, `AutoDeleteTimerChanged`, `VideoChatStarted`, `WebAppDataReceived`, `UsersShared`, `ChatShared`, `WriteAccessAllowed`… — все реализуют `ServiceEvent` |
+| Значения | `Duration`, `Url`, `GeoPoint`, идентификаторы-value objects (`MessageId`, `UserId`, `FileId`, …) |
+
+## Покрытие Bot API
+
+Почти весь Bot API 10.5 доступен через модель предметной области. Что ещё не перенесено (черновики и rich-сообщения, эфемерные сообщения, виджеты, предложенные посты, управляемые боты, гостевые сообщения, живые фото, Passport и несколько мелких методов), точно перечислено в реестре `Infrastructure\Mapping\Coverage`. Всё это доступно через низкоуровневый API, сгенерированный 1:1 из спецификации:
+
+```php
+$telegram->raw()->sendMessageDraft(chatId: 42, draftId: 1, text: 'Думаю…');
+```
+
+## Ошибки
+
+Все исключения реализуют `Domain\Exception\TelegramExceptionInterface`; временные (их можно повторить) — ещё и `RetryableExceptionInterface`.
+
+| Исключение | Когда |
+|---|---|
+| `BadRequestException`, `UnauthorizedException`, `ForbiddenException`, `NotFoundException`, `ConflictException` | API вернул ошибку с соответствующим кодом |
+| `TooManyRequestsException` | флуд-контроль, `getRetryAfter(): DateInterval` |
+| `ChatMigratedException` | группа стала супергруппой, `getMigrateToChatId(): ChatId` |
+| `ServerErrorException`, `TransportException` | 5xx, сеть, таймаут |
+| `MappingException`, `HydrationException` | ответ не соответствует модели |
+
+## Архитектура
+
+```
+src/
+├── Domain/           модель предметной области; ни от чего не зависит
+├── Application/      Bot (фасад), LongPolling, WebhookRequestParser, UpdateDispatcher, порты
+├── Infrastructure/
+│   ├── Raw/          типы и методы Bot API 1:1 со спецификацией   [генерируется]
+│   ├── Mapping/      антикоррупционный слой: Inbound, Outbound, реестр покрытия
+│   ├── Gateway/      адаптеры портов Application (по одному на порт)
+│   ├── Api/          HTTP-клиент Bot API, повторы, скачивание файлов
+│   ├── Http/         PSR-18 клиент на cURL, multipart
+│   ├── Serialization/ гидратор и нормализатор по сгенерированной схеме
+│   └── Event/        минимальная реализация PSR-14
+└── Telegram.php      composition root
+```
+
+Правило зависимостей (Domain ← Application ← Infrastructure) проверяется тестом. Решения и отвергнутые альтернативы — в [`docs/decisions.md`](docs/decisions.md).
