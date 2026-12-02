@@ -18,6 +18,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatMember;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatPermissions;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
+use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use InvalidArgumentException;
@@ -180,6 +181,28 @@ final readonly class ChatActions
     public function unbanSenderChat(Chat|ChatId|int $sender): void
     {
         $this->members->unbanSenderChat($this->chat, self::chatId($sender));
+    }
+
+    /**
+     * Removes a reaction from a message; needs the right to delete messages.
+     *
+     * @param User|UserId|Chat|ChatId $by whose reaction: a user, or a chat for reactions on behalf of a chat
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function deleteReaction(MessageId|int $message, User|UserId|Chat|ChatId $by): void
+    {
+        $this->members->deleteReaction($this->chat, is_int($message) ? new MessageId($message) : $message, self::actor($by));
+    }
+
+    /**
+     * Removes up to 10000 recent reactions of a user or chat; needs the right to delete messages.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function deleteAllReactionsOf(User|UserId|Chat|ChatId $by): void
+    {
+        $this->members->deleteAllReactions($this->chat, self::actor($by));
     }
 
     /**
@@ -361,6 +384,15 @@ final readonly class ChatActions
             $user instanceof User => $user->id,
             is_int($user) => new UserId($user),
             default => $user,
+        };
+    }
+
+    private static function actor(User|UserId|Chat|ChatId $actor): UserId|ChatId
+    {
+        return match (true) {
+            $actor instanceof User => $actor->id,
+            $actor instanceof Chat => $actor->id,
+            default => $actor,
         };
     }
 

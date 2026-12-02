@@ -17,8 +17,15 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AnimationMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AudioMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\LiveLocationUpdate;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VideoMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\Reaction;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
@@ -26,6 +33,7 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\MessageMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\PollMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\Flag;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\KeyboardMapper;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\ReactionMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\SendMethodFactory;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\TextMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\UserMapper;
@@ -45,6 +53,7 @@ final readonly class MessageAdapter implements MessageGateway
         private TextMapper $texts,
         private KeyboardMapper $keyboards,
         private PollMapper $polls,
+        private ReactionMapper $reactions,
     ) {}
 
     public function send(OutgoingContent $content, ChatReference $to, ?ReplyMarkup $markup, SendOptions $options): Message
@@ -67,6 +76,80 @@ final readonly class MessageAdapter implements MessageGateway
     public function copy(ChatMessage $message, ChatReference $to, ?MessageText $caption, ?ReplyMarkup $markup, SendOptions $options): MessageId
     {
         return new MessageId($this->client->call($this->sendMethods->copy($message, $to, $caption, $markup, $options))->messageId);
+    }
+
+    public function forwardMany(ChatReference $from, array $messages, ChatReference $to, SendOptions $options): array
+    {
+        return self::ids($this->client->call(new M\ForwardMessages(
+            chatId: $this->users->chat($to),
+            fromChatId: $this->users->chat($from),
+            messageIds: self::sorted($messages),
+            messageThreadId: $options->threadId?->value,
+            disableNotification: Flag::orNull($options->silent),
+            protectContent: Flag::orNull($options->protectContent),
+        )));
+    }
+
+    public function copyMany(ChatReference $from, array $messages, ChatReference $to, bool $removeCaptions, SendOptions $options): array
+    {
+        return self::ids($this->client->call(new M\CopyMessages(
+            chatId: $this->users->chat($to),
+            fromChatId: $this->users->chat($from),
+            messageIds: self::sorted($messages),
+            messageThreadId: $options->threadId?->value,
+            disableNotification: Flag::orNull($options->silent),
+            protectContent: Flag::orNull($options->protectContent),
+            removeCaption: Flag::orNull($removeCaptions),
+        )));
+    }
+
+    public function editMedia(
+        ChatMessage|InlineMessageId $target,
+        PhotoMessage|VideoMessage|AnimationMessage|AudioMessage|DocumentMessage $media,
+        ?InlineKeyboard $keyboard,
+        ?BusinessConnectionId $businessConnectionId,
+    ): ?Message {
+        return $this->edited($target, $this->client->call(new M\EditMessageMedia(...[
+            'businessConnectionId' => $businessConnectionId?->value,
+            'media' => $this->sendMethods->media($media),
+            'replyMarkup' => $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
+            ...$this->target($target),
+        ])));
+    }
+
+    public function editLiveLocation(ChatMessage|InlineMessageId $target, LiveLocationUpdate $location, ?InlineKeyboard $keyboard, ?BusinessConnectionId $businessConnectionId): ?Message
+    {
+        return $this->edited($target, $this->client->call(new M\EditMessageLiveLocation(...[
+            'businessConnectionId' => $businessConnectionId?->value,
+            'latitude' => $location->point->latitude,
+            'longitude' => $location->point->longitude,
+            'livePeriod' => $location->livePeriod?->seconds,
+            'horizontalAccuracy' => $location->horizontalAccuracy,
+            'heading' => $location->heading,
+            'proximityAlertRadius' => $location->proximityAlertRadius,
+            'replyMarkup' => $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
+            ...$this->target($target),
+        ])));
+    }
+
+    public function stopLiveLocation(ChatMessage|InlineMessageId $target, ?InlineKeyboard $keyboard, ?BusinessConnectionId $businessConnectionId): ?Message
+    {
+        return $this->edited($target, $this->client->call(new M\StopMessageLiveLocation(...[
+            'businessConnectionId' => $businessConnectionId?->value,
+            'replyMarkup' => $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
+            ...$this->target($target),
+        ])));
+    }
+
+    public function react(ChatMessage $message, ?Reaction $reaction, bool $big): void
+    {
+        $this->client->call(new M\SetMessageReaction(
+            $this->users->chat($message->chat),
+            $message->messageId->value,
+            // An empty list removes the bot's reaction.
+            $reaction === null ? [] : [$this->reactions->reaction($reaction)],
+            Flag::orNull($big),
+        ));
     }
 
     public function editText(
@@ -153,6 +236,31 @@ final readonly class MessageAdapter implements MessageGateway
     public function showAction(ChatReference $chat, ChatAction $action, ?MessageThreadId $threadId, ?BusinessConnectionId $businessConnectionId): void
     {
         $this->client->call(new M\SendChatAction($this->users->chat($chat), $action->value, $businessConnectionId?->value, $threadId?->value));
+    }
+
+    /**
+     * Telegram requires the identifiers in strictly increasing order.
+     *
+     * @param list<MessageId> $messages
+     *
+     * @return list<int>
+     */
+    private static function sorted(array $messages): array
+    {
+        $ids = array_values(array_unique(array_map(static fn(MessageId $id): int => $id->value, $messages)));
+        sort($ids);
+
+        return $ids;
+    }
+
+    /**
+     * @param list<W\MessageId> $ids
+     *
+     * @return list<MessageId>
+     */
+    private static function ids(array $ids): array
+    {
+        return array_map(static fn(W\MessageId $id): MessageId => new MessageId($id->messageId), $ids);
     }
 
     /**

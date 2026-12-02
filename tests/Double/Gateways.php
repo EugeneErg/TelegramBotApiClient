@@ -22,7 +22,7 @@ final class Gateways
 
         return new Bot(
             new Gateway\BotAdapter($client, $mappers->users()),
-            new Gateway\MessageAdapter($client, $mappers->messages(), $mappers->sendMethods(), $mappers->outUsers(), $mappers->outTexts(), $mappers->outKeyboards(), $mappers->polls()),
+            new Gateway\MessageAdapter($client, $mappers->messages(), $mappers->sendMethods(), $mappers->outUsers(), $mappers->outTexts(), $mappers->outKeyboards(), $mappers->polls(), $mappers->outReactions()),
             new Gateway\CallbackAdapter($client),
             new Gateway\FileAdapter(
                 $client,

@@ -264,6 +264,14 @@ final readonly class SendMethodFactory
         ], static fn(mixed $value): bool => $value !== null);
     }
 
+    /**
+     * New media of a message (editMessageMedia).
+     */
+    public function media(Outgoing\PhotoMessage|Outgoing\VideoMessage|Outgoing\AnimationMessage|Outgoing\AudioMessage|Outgoing\DocumentMessage $media): W\InputMediaPhoto|W\InputMediaVideo|W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument
+    {
+        return $media instanceof Outgoing\AnimationMessage ? $this->animation($media) : $this->albumItem($media);
+    }
+
     private function albumItem(Outgoing\PhotoMessage|Outgoing\VideoMessage|Outgoing\AudioMessage|Outgoing\DocumentMessage $item): W\InputMediaPhoto|W\InputMediaVideo|W\InputMediaAudio|W\InputMediaDocument
     {
         return match (true) {

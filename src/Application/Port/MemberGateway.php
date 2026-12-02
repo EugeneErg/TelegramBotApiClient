@@ -11,6 +11,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\AdministratorRights;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatMember;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatPermissions;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
+use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 
 /**
@@ -45,6 +46,10 @@ interface MemberGateway
     public function banSenderChat(ChatReference $chat, ChatId $sender): void;
 
     public function unbanSenderChat(ChatReference $chat, ChatId $sender): void;
+
+    public function deleteReaction(ChatReference $chat, MessageId $message, UserId|ChatId $by): void;
+
+    public function deleteAllReactions(ChatReference $chat, UserId|ChatId $by): void;
 
     public function approveJoinRequest(ChatReference $chat, UserId $user): void;
 

@@ -11,6 +11,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\AdministratorRights;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatMember;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatPermissions;
+use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
@@ -88,6 +89,25 @@ final readonly class MemberAdapter implements MemberGateway
     public function unbanSenderChat(ChatReference $chat, ChatId $sender): void
     {
         $this->client->call(new M\UnbanChatSenderChat($this->users->chat($chat), $sender->value));
+    }
+
+    public function deleteReaction(ChatReference $chat, MessageId $message, UserId|ChatId $by): void
+    {
+        $this->client->call(new M\DeleteMessageReaction(
+            chatId: $this->users->chat($chat),
+            messageId: $message->value,
+            userId: $by instanceof UserId ? $by->value : null,
+            actorChatId: $by instanceof ChatId ? $by->value : null,
+        ));
+    }
+
+    public function deleteAllReactions(ChatReference $chat, UserId|ChatId $by): void
+    {
+        $this->client->call(new M\DeleteAllMessageReactions(
+            chatId: $this->users->chat($chat),
+            userId: $by instanceof UserId ? $by->value : null,
+            actorChatId: $by instanceof ChatId ? $by->value : null,
+        ));
     }
 
     public function approveJoinRequest(ChatReference $chat, UserId $user): void
