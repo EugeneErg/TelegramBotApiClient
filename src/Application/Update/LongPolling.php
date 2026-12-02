@@ -4,66 +4,68 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Application\Update;
 
-use Closure;
-use EugeneErg\TelegramBotApiClient\Application\Port\ApiClientInterface;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ServerErrorException;
+use EugeneErg\TelegramBotApiClient\Application\Port\Sleeper;
+use EugeneErg\TelegramBotApiClient\Application\Port\UpdateGateway;
+use EugeneErg\TelegramBotApiClient\Domain\Exception\RetryableExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TooManyRequestsException;
-use EugeneErg\TelegramBotApiClient\Domain\Method\GetUpdates;
-use EugeneErg\TelegramBotApiClient\Domain\Type\Update;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Update\Update;
+use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateId;
+use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
 use Generator;
 use InvalidArgumentException;
 
 /**
- * Receives updates with getUpdates and keeps track of the offset, so every update is confirmed exactly once.
+ * Receives updates with getUpdates and keeps track of the offset.
  *
- * An update is confirmed (and will not be returned again by Telegram) only after the consumer
- * has finished handling it, so a crash while handling leads to redelivery rather than loss.
+ * An update is confirmed only after the consumer has handled it, so a crash while handling
+ * leads to redelivery rather than loss. Getting updates is read-only, so temporary failures
+ * (flood control, server and network errors) are waited out and retried.
  */
 final class LongPolling
 {
-    private ?int $offset;
+    /** Shorter than the default HTTP timeout of the bundled cURL client (60 s). */
+    public const DEFAULT_TIMEOUT = 25;
 
-    /** @var Closure(int): void */
-    private readonly Closure $sleep;
+    private ?UpdateId $offset;
+
+    private readonly Duration $timeout;
+
+    private readonly Duration $retryDelay;
 
     /**
-     * @param int<0, max> $timeout long polling timeout in seconds
+     * @param ?Duration $timeout how long Telegram holds the request open; {@see DEFAULT_TIMEOUT} seconds by default.
+     *                           The HTTP client timeout must be longer.
      * @param int<1, 100> $limit
-     * @param list<string> $allowedUpdates see {@see \EugeneErg\TelegramBotApiClient\Domain\Enum\UpdateType}
-     * @param (callable(int): void)|null $sleep used to wait between retries, sleep() by default
+     * @param list<UpdateType> $allowedUpdates empty keeps the previous setting
+     * @param ?Duration $retryDelay pause after a server or network error, 1 second by default
      */
     public function __construct(
-        private readonly ApiClientInterface $client,
-        private readonly int $timeout = 30,
+        private readonly UpdateGateway $updates,
+        private readonly Sleeper $sleeper,
+        ?Duration $timeout = null,
         private readonly int $limit = 100,
         private readonly array $allowedUpdates = [],
-        ?int $offset = null,
-        ?callable $sleep = null,
+        ?UpdateId $offset = null,
+        ?Duration $retryDelay = null,
     ) {
-        if ($timeout < 0) {
-            throw new InvalidArgumentException('Timeout must not be negative.');
-        }
-
         if ($limit < 1 || $limit > 100) {
             throw new InvalidArgumentException('Limit must be between 1 and 100.');
         }
 
         $this->offset = $offset;
-        $this->sleep = $sleep !== null
-            ? Closure::fromCallable($sleep)
-            : static function (int $seconds): void {
-                sleep($seconds);
-            };
+        $this->timeout = $timeout ?? Duration::seconds(self::DEFAULT_TIMEOUT);
+        $this->retryDelay = $retryDelay ?? Duration::seconds(1);
     }
 
-    public function getOffset(): ?int
+    public function offset(): ?UpdateId
     {
         return $this->offset;
     }
 
     /**
-     * Fetches one batch of updates and confirms all of them at once.
+     * Fetches one batch and confirms all of it.
      *
      *
      * @throws TelegramExceptionInterface
@@ -72,7 +74,7 @@ final class LongPolling
      */
     public function poll(): array
     {
-        $updates = $this->fetch();
+        $updates = $this->updates->fetch($this->offset, $this->limit, $this->timeout, $this->allowedUpdates);
 
         foreach ($updates as $update) {
             $this->confirm($update);
@@ -82,11 +84,10 @@ final class LongPolling
     }
 
     /**
-     * Endless stream of updates. Rate limits and Telegram server errors are waited out;
-     * any other error is rethrown. Stop by breaking out of the foreach loop.
+     * Endless stream of updates. Break out of the foreach loop to stop.
      *
      *
-     * @throws TelegramExceptionInterface
+     * @throws TelegramExceptionInterface on non-temporary errors, e.g. an invalid token or an active webhook
      *
      * @return Generator<int, Update, mixed, never>
      */
@@ -94,39 +95,30 @@ final class LongPolling
     {
         while (true) {
             try {
-                $updates = $this->fetch();
+                $updates = $this->updates->fetch($this->offset, $this->limit, $this->timeout, $this->allowedUpdates);
             } catch (TooManyRequestsException $exception) {
-                ($this->sleep)($exception->getRetryAfter());
+                $this->sleeper->sleep($exception->getRetryAfter());
 
                 continue;
-            } catch (ServerErrorException) {
-                ($this->sleep)(1);
+            } catch (RetryableExceptionInterface) {
+                $this->sleeper->sleep($this->retryDelay->toInterval());
 
                 continue;
             }
 
             foreach ($updates as $update) {
-                yield $update->updateId => $update;
+                yield $update->id->value => $update;
                 $this->confirm($update);
             }
         }
     }
 
-    /**
-     * @return list<Update>
-     */
-    private function fetch(): array
-    {
-        return $this->client->call(new GetUpdates(
-            offset: $this->offset,
-            limit: $this->limit,
-            timeout: $this->timeout,
-            allowedUpdates: $this->allowedUpdates === [] ? null : $this->allowedUpdates,
-        ));
-    }
-
     private function confirm(Update $update): void
     {
-        $this->offset = max($this->offset ?? 0, $update->updateId + 1);
+        $next = $update->id->value + 1;
+
+        if ($this->offset === null || $next > $this->offset->value) {
+            $this->offset = new UpdateId($next);
+        }
     }
 }

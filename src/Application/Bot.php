@@ -5,74 +5,323 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Application;
 
 use EugeneErg\TelegramBotApiClient\Application\Exception\FileDownloadException;
-use EugeneErg\TelegramBotApiClient\Application\Port\ApiClientInterface;
-use EugeneErg\TelegramBotApiClient\Application\Port\FileDownloaderInterface;
+use EugeneErg\TelegramBotApiClient\Application\Port\BotGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\CallbackGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\FileGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\WebhookGateway;
+use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQuery;
+use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
-use EugeneErg\TelegramBotApiClient\Domain\Method\MethodInterface;
-use EugeneErg\TelegramBotApiClient\Domain\Type\File;
+use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
+use EugeneErg\TelegramBotApiClient\Domain\File\FileInfo;
+use EugeneErg\TelegramBotApiClient\Domain\File\StoredFile;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
+use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
+use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ReplyTo;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
+use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
+use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
+use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookStatus;
+use EugeneErg\TelegramBotApiClient\Domain\User\BotProfile;
 
 /**
- * Entry point of the library: one typed method per Bot API method (see {@see BotMethods})
- * plus helpers that combine several calls.
+ * The bot: what it can do, expressed in the domain model.
+ *
+ * Methods that address an existing message accept the received {@see Message} itself;
+ * then the business connection and the forum topic of that message are used automatically.
  */
-final class Bot implements ApiClientInterface
+final readonly class Bot
 {
-    use BotMethods;
-
     public function __construct(
-        private readonly ApiClientInterface $client,
-        private readonly FileDownloaderInterface $fileDownloader,
+        private BotGateway $bots,
+        private MessageGateway $messages,
+        private CallbackGateway $callbacks,
+        private FileGateway $files,
+        private WebhookGateway $webhooks,
     ) {}
 
     /**
-     * Executes any method object, e.g. one built ahead of time or queued.
-     *
-     * @template TResult
-     *
-     * @param MethodInterface<TResult> $method
-     *
      * @throws TelegramExceptionInterface
-     *
-     * @return TResult
      */
-    public function call(MethodInterface $method): mixed
+    public function me(): BotProfile
     {
-        return $this->client->call($method);
+        return $this->bots->me();
     }
 
     /**
-     * Downloads file contents. Accepts a file_id, or a File returned by getFile.
-     *
      * @throws TelegramExceptionInterface
      */
-    public function downloadFile(File|string $file): string
-    {
-        if (is_string($file)) {
-            $file = $this->getFile($file);
-        }
-
-        if ($file->filePath === null) {
-            $file = $this->getFile($file->fileId);
-        }
-
-        if ($file->filePath === null) {
-            throw FileDownloadException::notAvailable($file->fileId);
-        }
-
-        return $this->fileDownloader->download($file->filePath);
+    public function send(
+        OutgoingContent $content,
+        ChatReference $to,
+        ?ReplyMarkup $markup = null,
+        SendOptions $options = new SendOptions(),
+    ): Message {
+        return $this->messages->send($content, $to, $markup, $options);
     }
 
     /**
-     * Downloads a file and saves it to the given local path.
+     * Replies to a message in its chat and forum topic.
      *
      * @throws TelegramExceptionInterface
      */
-    public function downloadFileTo(File|string $file, string $destination): void
+    public function reply(
+        Message $to,
+        OutgoingContent $content,
+        ?ReplyMarkup $markup = null,
+        SendOptions $options = new SendOptions(),
+    ): Message {
+        return $this->messages->send($content, $to->chat->id, $markup, $this->replyOptions($to, $options));
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     *
+     * @return non-empty-list<Message>
+     */
+    public function sendAlbum(Album $album, ChatReference $to, SendOptions $options = new SendOptions()): array
     {
-        $contents = $this->downloadFile($file);
+        return $this->messages->sendAlbum($album, $to, $options);
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function forward(ChatMessage|Message $message, ChatReference $to, SendOptions $options = new SendOptions()): Message
+    {
+        return $this->messages->forward(self::address($message), $to, $options);
+    }
+
+    /**
+     * Sends a copy of a message without a link to the original.
+     *
+     * @param ?MessageText $caption new caption for media; the original one is kept when null
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function copy(
+        ChatMessage|Message $message,
+        ChatReference $to,
+        ?MessageText $caption = null,
+        ?ReplyMarkup $markup = null,
+        SendOptions $options = new SendOptions(),
+    ): MessageId {
+        return $this->messages->copy(self::address($message), $to, $caption, $markup, $options);
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     *
+     * @return ($target is InlineMessageId ? null : Message)
+     */
+    public function editText(
+        ChatMessage|Message|InlineMessageId $target,
+        MessageText $text,
+        ?InlineKeyboard $keyboard = null,
+        ?LinkPreviewOptions $linkPreview = null,
+    ): ?Message {
+        return $this->messages->editText(self::target($target), $text, $linkPreview, $keyboard, self::business($target));
+    }
+
+    /**
+     * @param ?MessageText $caption null removes the caption
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return ($target is InlineMessageId ? null : Message)
+     */
+    public function editCaption(
+        ChatMessage|Message|InlineMessageId $target,
+        ?MessageText $caption,
+        ?InlineKeyboard $keyboard = null,
+        bool $captionAboveMedia = false,
+    ): ?Message {
+        return $this->messages->editCaption(self::target($target), $caption, $captionAboveMedia, $keyboard, self::business($target));
+    }
+
+    /**
+     * @param ?InlineKeyboard $keyboard null removes the keyboard
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return ($target is InlineMessageId ? null : Message)
+     */
+    public function editKeyboard(ChatMessage|Message|InlineMessageId $target, ?InlineKeyboard $keyboard): ?Message
+    {
+        return $this->messages->editKeyboard(self::target($target), $keyboard, self::business($target));
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function delete(ChatMessage|Message $message): void
+    {
+        $address = self::address($message);
+        $this->messages->delete($address->chat, [$address->messageId]);
+    }
+
+    /**
+     * Deletes several messages of one chat; any number, sent in batches of 100.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function deleteMany(ChatReference $chat, MessageId $first, MessageId ...$others): void
+    {
+        $this->messages->delete($chat, [$first, ...array_values($others)]);
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function pin(ChatMessage|Message $message, bool $silent = false): void
+    {
+        $this->messages->pin(self::address($message), $silent, self::business($message));
+    }
+
+    /**
+     * Unpins the message, or the most recently pinned message when null.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function unpin(ChatReference $chat, ?MessageId $message = null): void
+    {
+        $this->messages->unpin($chat, $message, null);
+    }
+
+    /**
+     * Shows "typing…" or another action in the chat for 5 seconds or until a message is sent.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function showAction(ChatReference $chat, ChatAction $action = ChatAction::Typing, ?MessageThreadId $threadId = null): void
+    {
+        $this->messages->showAction($chat, $action, $threadId, null);
+    }
+
+    /**
+     * Every callback query must be answered, even without a text, or the button keeps spinning.
+     *
+     * @param ?string $text notification text, 0-200 characters
+     * @param bool $alert show an alert instead of a notification at the top of the chat
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function answerCallback(
+        CallbackQuery|CallbackQueryId $query,
+        ?string $text = null,
+        bool $alert = false,
+        ?Url $url = null,
+        ?Duration $cacheTime = null,
+    ): void {
+        $this->callbacks->answer($query instanceof CallbackQuery ? $query->id : $query, $text, $alert, $url, $cacheTime);
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function prepareFile(FileId|FileInfo $file): StoredFile
+    {
+        return $this->files->prepare($file instanceof FileInfo ? $file->id : $file);
+    }
+
+    /**
+     * Downloads file contents (files up to 20 MB).
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function download(FileId|FileInfo|StoredFile $file): string
+    {
+        $stored = $file instanceof StoredFile && $file->isDownloadable() ? $file : $this->prepareFile(match (true) {
+            $file instanceof StoredFile => $file->file,
+            default => $file,
+        });
+
+        if ($stored->path === null) {
+            throw FileDownloadException::notAvailable($stored->file->id->value);
+        }
+
+        return $this->files->download($stored->path);
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function downloadTo(FileId|FileInfo|StoredFile $file, string $destination): void
+    {
+        $contents = $this->download($file);
 
         if (@file_put_contents($destination, $contents) === false) {
             throw FileDownloadException::unableToWrite($destination);
         }
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function setWebhook(WebhookSettings $settings): void
+    {
+        $this->webhooks->register($settings);
+    }
+
+    /**
+     * Removes the webhook, e.g. to switch to long polling.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function deleteWebhook(bool $dropPendingUpdates = false): void
+    {
+        $this->webhooks->unregister($dropPendingUpdates);
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function webhookStatus(): WebhookStatus
+    {
+        return $this->webhooks->status();
+    }
+
+    private function replyOptions(Message $to, SendOptions $options): SendOptions
+    {
+        $options = $options->withReplyTo($options->replyTo ?? new ReplyTo($to->id));
+
+        if ($options->threadId === null && $to->isTopicMessage && $to->threadId !== null) {
+            $options = $options->inThread($to->threadId);
+        }
+
+        if ($options->businessConnectionId === null && $to->businessConnectionId !== null) {
+            $options = $options->forBusinessConnection($to->businessConnectionId);
+        }
+
+        return $options;
+    }
+
+    private static function address(ChatMessage|Message $message): ChatMessage
+    {
+        return $message instanceof Message ? $message->reference() : $message;
+    }
+
+    private static function target(ChatMessage|Message|InlineMessageId $target): ChatMessage|InlineMessageId
+    {
+        return $target instanceof Message ? $target->reference() : $target;
+    }
+
+    private static function business(ChatMessage|Message|InlineMessageId $target): ?BusinessConnectionId
+    {
+        return $target instanceof Message ? $target->businessConnectionId : null;
     }
 }

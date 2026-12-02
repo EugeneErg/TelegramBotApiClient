@@ -29,7 +29,7 @@ final class GeneratedCodeIsUpToDateTest extends TestCase
             }
         }
 
-        foreach (['Domain/Type', 'Domain/Method'] as $directory) {
+        foreach ([Generator::TYPE_DIRECTORY, Generator::METHOD_DIRECTORY] as $directory) {
             $paths = glob($root . '/src/' . $directory . '/*.php');
 
             foreach ($paths === false ? [] : $paths as $path) {

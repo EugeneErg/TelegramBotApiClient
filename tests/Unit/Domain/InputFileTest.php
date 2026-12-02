@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Domain;
 
-use EugeneErg\TelegramBotApiClient\Domain\Type\InputFile;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 

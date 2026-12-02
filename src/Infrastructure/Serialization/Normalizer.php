@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Serialization;
 
 use BackedEnum;
-use EugeneErg\TelegramBotApiClient\Domain\Method\MethodInterface;
-use EugeneErg\TelegramBotApiClient\Domain\Type\InputFile;
-use EugeneErg\TelegramBotApiClient\Domain\Type\UnknownVariantInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\SerializationException;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\UnknownVariantInterface;
 
 /**
  * Converts method objects and domain objects into JSON-compatible arrays with Bot API field names.

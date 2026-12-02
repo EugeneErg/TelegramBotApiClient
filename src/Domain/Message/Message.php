@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EugeneErg\TelegramBotApiClient\Domain\Message;
+
+use DateTimeImmutable;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\MessageContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Forward\Forward;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\ChatSender;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\Sender;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\UserSender;
+use EugeneErg\TelegramBotApiClient\Domain\User\User;
+
+/**
+ * A message: the envelope (who, where, when, in reply to what) and exactly one {@see MessageContent}.
+ */
+final readonly class Message implements MaybeInaccessibleMessage
+{
+    /**
+     * @param ?Sender $sender absent only for some channel posts
+     * @param ?User $viaBot the bot through which the message was sent in inline mode
+     * @param ?InlineKeyboard $keyboard inline keyboard attached to the message
+     */
+    public function __construct(
+        public MessageId $id,
+        public Chat $chat,
+        public DateTimeImmutable $date,
+        public MessageContent $content,
+        public ?Sender $sender = null,
+        public ?Forward $forward = null,
+        public ?Reply $reply = null,
+        public ?DateTimeImmutable $editedAt = null,
+        public ?MessageThreadId $threadId = null,
+        public bool $isTopicMessage = false,
+        public ?User $viaBot = null,
+        public ?MediaGroupId $mediaGroupId = null,
+        public ?MessageEffectId $effectId = null,
+        public ?BusinessConnectionId $businessConnectionId = null,
+        public bool $hasProtectedContent = false,
+        public bool $isFromOffline = false,
+        public ?InlineKeyboard $keyboard = null,
+    ) {}
+
+    public function chat(): Chat
+    {
+        return $this->chat;
+    }
+
+    public function id(): MessageId
+    {
+        return $this->id;
+    }
+
+    public function reference(): ChatMessage
+    {
+        return new ChatMessage($this->chat->id, $this->id);
+    }
+
+    /**
+     * The user who wrote the message, if it was not sent on behalf of a chat.
+     */
+    public function author(): ?User
+    {
+        return $this->sender instanceof UserSender ? $this->sender->user : null;
+    }
+
+    public function isSentOnBehalfOfChat(): bool
+    {
+        return $this->sender instanceof ChatSender;
+    }
+
+    public function isEdited(): bool
+    {
+        return $this->editedAt !== null;
+    }
+
+    public function isForwarded(): bool
+    {
+        return $this->forward !== null;
+    }
+}

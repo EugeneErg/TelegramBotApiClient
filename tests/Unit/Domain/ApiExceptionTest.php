@@ -13,7 +13,6 @@ use EugeneErg\TelegramBotApiClient\Domain\Exception\NotFoundException;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\ServerErrorException;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TooManyRequestsException;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\UnauthorizedException;
-use EugeneErg\TelegramBotApiClient\Domain\Type\ResponseParameters;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -52,10 +51,11 @@ final class ApiExceptionTest extends TestCase
 
     public function testRetryAfterTakesPrecedence(): void
     {
-        $exception = ApiException::fromResponse('sendMessage', 400, 'Flood', new ResponseParameters(retryAfter: 17));
+        $exception = ApiException::fromResponse('sendMessage', 400, 'Flood', retryAfter: 17);
 
         self::assertInstanceOf(TooManyRequestsException::class, $exception);
-        self::assertSame(17, $exception->getRetryAfter());
+        self::assertSame(17, $exception->getRetryAfterSeconds());
+        self::assertSame(17, $exception->getRetryAfter()->s);
     }
 
     public function testRetryAfterDefaultsToOneSecond(): void
@@ -63,14 +63,14 @@ final class ApiExceptionTest extends TestCase
         $exception = ApiException::fromResponse('sendMessage', 429, 'Flood');
 
         self::assertInstanceOf(TooManyRequestsException::class, $exception);
-        self::assertSame(1, $exception->getRetryAfter());
+        self::assertSame(1, $exception->getRetryAfterSeconds());
     }
 
     public function testChatMigration(): void
     {
-        $exception = ApiException::fromResponse('sendMessage', 400, 'Migrated', new ResponseParameters(migrateToChatId: -1001234567890));
+        $exception = ApiException::fromResponse('sendMessage', 400, 'Migrated', migrateToChatId: -1001234567890);
 
         self::assertInstanceOf(ChatMigratedException::class, $exception);
-        self::assertSame(-1001234567890, $exception->getMigrateToChatId());
+        self::assertSame(-1001234567890, $exception->getMigrateToChatId()->value);
     }
 }

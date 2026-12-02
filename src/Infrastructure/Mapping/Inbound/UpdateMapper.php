@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
+
+use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackData;
+use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQuery;
+use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
+use EugeneErg\TelegramBotApiClient\Domain\Callback\GameRequest;
+use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
+use EugeneErg\TelegramBotApiClient\Domain\Update;
+use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookStatus;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
+use InvalidArgumentException;
+
+final readonly class UpdateMapper
+{
+    public function __construct(
+        private UserMapper $users,
+        private MessageMapper $messages,
+        private Normalizer $normalizer,
+    ) {}
+
+    public function update(W\Update $update): Update\Update
+    {
+        return new Update\Update(new Update\UpdateId($update->updateId), $this->event($update));
+    }
+
+    public function callbackQuery(W\CallbackQuery $query): CallbackQuery
+    {
+        $origin = match (true) {
+            $query->message !== null => $this->messages->maybeInaccessible($query->message),
+            $query->inlineMessageId !== null => new InlineMessageId($query->inlineMessageId),
+            default => throw MappingException::because('Callback query has neither a message nor an inline message id.'),
+        };
+
+        try {
+            $payload = match (true) {
+                $query->data !== null && $query->data !== '' => new CallbackData($query->data),
+                $query->gameShortName !== null => new GameRequest($query->gameShortName),
+                default => null,
+            };
+        } catch (InvalidArgumentException $exception) {
+            throw MappingException::because('Invalid callback data.', $exception);
+        }
+
+        return new CallbackQuery(
+            new CallbackQueryId($query->id),
+            $this->users->user($query->from),
+            $origin,
+            $query->chatInstance,
+            $payload,
+        );
+    }
+
+    public function webhookStatus(W\WebhookInfo $info): WebhookStatus
+    {
+        return new WebhookStatus(
+            $info->url === '' ? null : new Url($info->url),
+            $info->hasCustomCertificate,
+            $info->pendingUpdateCount,
+            $info->ipAddress,
+            $info->lastErrorDate === null ? null : UserMapper::date($info->lastErrorDate),
+            $info->lastErrorMessage,
+            $info->lastSynchronizationErrorDate === null ? null : UserMapper::date($info->lastSynchronizationErrorDate),
+            $info->maxConnections,
+            array_values(array_filter(array_map(Update\UpdateType::tryFrom(...), $info->allowedUpdates ?? []))),
+        );
+    }
+
+    private function event(W\Update $update): Update\UpdateEvent
+    {
+        return match (true) {
+            $update->message !== null => new Update\MessageReceived($this->messages->message($update->message)),
+            $update->editedMessage !== null => new Update\MessageEdited($this->messages->message($update->editedMessage)),
+            $update->channelPost !== null => new Update\ChannelPostPublished($this->messages->message($update->channelPost)),
+            $update->editedChannelPost !== null => new Update\ChannelPostEdited($this->messages->message($update->editedChannelPost)),
+            $update->callbackQuery !== null => new Update\CallbackQueryReceived($this->callbackQuery($update->callbackQuery)),
+            default => $this->unsupported($update),
+        };
+    }
+
+    private function unsupported(W\Update $update): Update\UnsupportedUpdate
+    {
+        /** @var array<string, mixed> $data */
+        $data = $this->normalizer->normalize($update, null);
+        $type = 'unknown';
+
+        foreach (array_keys($data) as $field) {
+            if ($field !== 'update_id') {
+                $type = $field;
+
+                break;
+            }
+        }
+
+        return new Update\UnsupportedUpdate($type, $data);
+    }
+}

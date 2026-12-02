@@ -3,10 +3,22 @@
     "description": "Fully typed Telegram Bot API client generated from the official API specification",
     "type": "library",
     "license": "proprietary",
-    "keywords": ["telegram", "bot", "api", "client"],
+    "keywords": [
+        "telegram",
+        "bot",
+        "api",
+        "client"
+    ],
     "require": {
         "php": "^8.2",
-        "ext-json": "*"
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "php-http/discovery": "^1.19",
+        "psr/event-dispatcher": "^1.0",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.1",
+        "psr/http-message": "^1.1 || ^2.0",
+        "psr/log": "^2.0 || ^3.0"
     },
     "require-dev": {
         "ext-curl": "*",
@@ -15,14 +27,11 @@
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-phpunit": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
-        "phpunit/phpunit": "^11.5",
-        "psr/http-client": "^1.0",
-        "psr/http-factory": "^1.1"
+        "phpunit/phpunit": "^11.5"
     },
     "suggest": {
-        "ext-curl": "Required for the default CurlHttpTransport",
-        "psr/http-client": "Required for Psr18HttpTransport",
-        "psr/http-factory": "Required for Psr18HttpTransport"
+        "ext-curl": "Enables the built-in CurlHttpClient (recommended for long polling)",
+        "nyholm/psr7": "Lightweight PSR-7/PSR-17 implementation, found automatically by php-http/discovery"
     },
     "autoload": {
         "psr-4": {
@@ -39,6 +48,9 @@
         "sort-packages": true,
         "platform": {
             "php": "8.2.0"
+        },
+        "allow-plugins": {
+            "php-http/discovery": true
         }
     },
     "scripts": {

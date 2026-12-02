@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Http;
 
-use EugeneErg\TelegramBotApiClient\Domain\Type\InputFile;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
 
 /**
  * multipart/form-data body (RFC 7578).

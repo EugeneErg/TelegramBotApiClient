@@ -44,6 +44,22 @@ final class Fixtures
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public static function supergroup(int $id = -1001234567890): array
+    {
+        return ['id' => $id, 'type' => 'supergroup', 'title' => 'Team', 'username' => 'team_chat', 'is_forum' => true];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function photoSize(string $id, int $width): array
+    {
+        return ['file_id' => $id, 'file_unique_id' => 'u' . $id, 'width' => $width, 'height' => $width, 'file_size' => $width * 10];
+    }
+
+    /**
      * @param array<string, mixed> $extra
      *
      * @return array<string, mixed>
