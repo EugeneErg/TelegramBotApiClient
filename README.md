@@ -160,8 +160,36 @@ $listeners
 ```
 
 - `StarsInvoice` и `ProviderInvoice` — разные типы: у счёта в звёздах нет запроса контактов, доставки, чаевых и гибкой цены, потому что Telegram их для звёзд игнорирует.
+- Пересланная копия `InvoiceMessage` сохраняет кнопку оплаты. Чтобы вместо неё была ссылка на бота и каждый получал свой счёт, — `new DeepLinkedInvoiceMessage($invoice, 'shirt-42')`; такой счёт отправляется только в чат, не через inline-режим.
 - Ответ на запрос — пара методов `answer…/reject…`, `approve…/reject…`: отказать без причины или согласиться без вариантов доставки нельзя.
 - Оплата — служебное событие `PaymentSucceeded` в сообщении; рекуррентная подписка — `$payment->subscription`. Возврат звёзд — `$bot->refundStarPayment($user, $payment)`.
+
+## Inline-режим
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Inline\{InlineAnswer, InlineResultsButton};
+use EugeneErg\TelegramBotApiClient\Domain\Inline\Result\{Article, Photo};
+use EugeneErg\TelegramBotApiClient\Domain\Update\InlineQueryReceived;
+
+$listeners->listen(InlineQueryReceived::class, function (InlineQueryReceived $e) use ($bot, $catalog) {
+    $page = $catalog->search($e->query->query, offset: (int) $e->query->offset);
+
+    $answer = InlineAnswer::of(...array_map(fn($item) => $item->photoFileId !== null
+        ? Photo::cached($item->id, $item->photoFileId, caption: $item->name)
+        : new Article($item->id, $item->name, TextMessage::html($item->html), description: $item->summary),
+        $page->items,
+    ))->personal();
+
+    $bot->answerInlineQuery($e->query, $page->hasMore ? $answer->nextPage((string) $page->next) : $answer);
+});
+```
+
+- Вид результата — отдельный класс: `Article`, `Photo`, `Gif`, `Mpeg4Gif`, `Video`, `Audio`, `Voice`, `Document`, `Sticker`, `Location`, `Venue`, `Contact`, `Game`.
+- Откуда файл, видно по фабрике: `Photo::fromUrl(...)` — Telegram скачает по ссылке, `Photo::cached($fileId)` — файл уже на серверах Telegram. У каждой фабрики только свои параметры: у загрузки по ссылке обязательна миниатюра, у `Document::fromUrl()` — формат (Telegram принимает по ссылке только PDF и ZIP), `Video::embedded()` (страница с плеером) требует контент, который отправится вместо видео.
+- Что отправится при выборе — тот же тип, что и для `send()`: `TextMessage`, `LocationMessage`, `VenueMessage`, `ContactMessage` или `InvoiceMessage`. Остальное (`PhotoMessage` и т. п.) сюда не передать: это проверяет тип параметра.
+- `InlineAnswer` проверяет лимиты Telegram: не больше 50 результатов, уникальные id, смещение 1–64 байта.
+- Выбранный результат — событие `InlineResultChosen` (нужно включить inline feedback в @BotFather).
+- Mini Apps: `$bot->answerWebAppQuery($queryId, $result)` и `$bot->savePreparedInlineMessage($user, $result, allowUsers: true)`.
 
 ## Модель
 
@@ -173,14 +201,15 @@ $listeners
 | Текст | `FormattedText` (входящий, корректные смещения UTF-16), `MessageText` (исходящий: HTML, MarkdownV2 или entities), 22 вида `MessageEntity` |
 | Файлы | источник `FileSource` = `FileId` \| `RemoteFile` \| `LocalFile`; полученные — `PhotoSizes`, `VideoFile`, `AudioFile`… |
 | Клавиатуры | `InlineKeyboard` из `UrlButton`, `CallbackButton`, `WebAppButton`, `LoginButton`, `SwitchInlineQueryButton`, `CopyTextButton`, `GameButton`, `PayButton`…; `ReplyKeyboard`, `RemoveKeyboard`, `ForceReply` |
-| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `PollUpdated`, `PollAnswered`, `ShippingQueryReceived`, `PreCheckoutQueryReceived`, `UnsupportedUpdate` |
+| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `PollUpdated`, `PollAnswered`, `ShippingQueryReceived`, `PreCheckoutQueryReceived`, `InlineQueryReceived`, `InlineResultChosen`, `UnsupportedUpdate` |
 | Опросы | `Poll`, `PollOption` (устойчивый `PollOptionId`), `PollAnswer`; отправка — `PollMessage`, `PollChoice` |
+| Inline-режим | `InlineQuery`, `ChosenInlineResult`, `InlineAnswer`, `InlineResultsButton`, результаты в `Domain\Inline\Result` |
 | Платежи | `StarsInvoice`, `ProviderInvoice`, `LabeledPrice`, `ShippingOption`; полученные — `InvoiceContent`, `SuccessfulPayment`, `RefundedPayment`, `ShippingQuery`, `PreCheckoutQuery` |
 | Значения | `Duration`, `Url`, `GeoPoint`, идентификаторы-value objects (`MessageId`, `UserId`, `FileId`, …) |
 
 ## Что ещё не покрыто доменом
 
-Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — **опросы** и **платежи** из вертикали 2. Дальше: inline-режим; затем **3** — остальное.
+Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Дальше **3** — остальное.
 
 Точное состояние — в реестре `Infrastructure\Mapping\Coverage`. Всё, чего нет в домене, доступно через низкоуровневый API, сгенерированный 1:1 из спецификации Bot API 10.5:
 

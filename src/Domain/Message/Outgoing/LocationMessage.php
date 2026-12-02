@@ -8,7 +8,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
 use InvalidArgumentException;
 
-final readonly class LocationMessage implements OutgoingContent, PollMedia, PollChoiceMedia
+final readonly class LocationMessage implements InlineMessageContent, OutgoingContent, PollMedia, PollChoiceMedia
 {
     /** Live location that can be edited indefinitely. */
     public const LIVE_FOREVER = 0x7FFFFFFF;

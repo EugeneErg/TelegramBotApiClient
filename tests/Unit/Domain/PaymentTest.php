@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Domain;
 
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DeepLinkedInvoiceMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\InvoicePayload;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\InvoicePhoto;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\LabeledPrice;
@@ -131,5 +132,12 @@ final class PaymentTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         new ShippingOption('x', '', new LabeledPrice('Delivery', Money::EUR(500)));
+    }
+
+    public function testDeepLinkNeedsValidStartParameter(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new DeepLinkedInvoiceMessage(StarsInvoice::create('P', 'D', 'p', 1), 'with space');
     }
 }

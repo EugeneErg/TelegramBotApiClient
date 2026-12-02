@@ -27,6 +27,10 @@ final class Mappers
 
     private ?Outbound\InvoiceMapper $invoices = null;
 
+    private ?Inbound\InlineMapper $inline = null;
+
+    private ?Outbound\InlineMapper $outInline = null;
+
     private ?Inbound\MessageMapper $messages = null;
 
     private ?Inbound\UpdateMapper $updates = null;
@@ -83,6 +87,16 @@ final class Mappers
         return $this->invoices ??= new Outbound\InvoiceMapper();
     }
 
+    public function inline(): Inbound\InlineMapper
+    {
+        return $this->inline ??= new Inbound\InlineMapper($this->users());
+    }
+
+    public function outInline(): Outbound\InlineMapper
+    {
+        return $this->outInline ??= new Outbound\InlineMapper($this->sendMethods(), $this->outTexts(), $this->outKeyboards(), $this->invoices());
+    }
+
     public function messages(): Inbound\MessageMapper
     {
         return $this->messages ??= new Inbound\MessageMapper(
@@ -99,7 +113,7 @@ final class Mappers
 
     public function updates(): Inbound\UpdateMapper
     {
-        return $this->updates ??= new Inbound\UpdateMapper($this->users(), $this->messages(), $this->polls(), $this->payments(), $this->normalizer);
+        return $this->updates ??= new Inbound\UpdateMapper($this->users(), $this->messages(), $this->polls(), $this->payments(), $this->inline(), $this->normalizer);
     }
 
     public function outUsers(): Outbound\UserMapper
