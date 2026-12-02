@@ -6,6 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Application;
 
 use EugeneErg\TelegramBotApiClient\Application\Exception\FileDownloadException;
 use EugeneErg\TelegramBotApiClient\Application\Port\BotGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\BotSettingsGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\CallbackGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\ChatGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\FileGateway;
@@ -85,7 +86,38 @@ final readonly class Bot
         private InlineGateway $inline,
         private ChatGateway $chats,
         private MemberGateway $members,
+        private BotSettingsGateway $settings,
     ) {}
+
+    /**
+     * How the bot presents itself: commands, name, descriptions, menu button, photo, @BotFather settings.
+     */
+    public function settings(): BotSettings
+    {
+        return new BotSettings($this->settings);
+    }
+
+    /**
+     * Logs the bot out of the cloud Bot API server, before moving it to a local one.
+     * The bot cannot log in again for 10 minutes.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function logOut(): void
+    {
+        $this->bots->logOut();
+    }
+
+    /**
+     * Closes the bot instance before moving it from one local server to another.
+     * Delete the webhook first; the method cannot be called for 10 minutes after the bot is launched.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function closeInstance(): void
+    {
+        $this->bots->close();
+    }
 
     /**
      * Administration of a chat: members, bans, permissions, settings, invite links.

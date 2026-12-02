@@ -1286,6 +1286,85 @@ final class Coverage
             'ton_wallet_card' => 'pending:3',
             'share_theme' => 'pending:3',
         ],
+        'BotCommand' => [
+            'command' => 'mapped',
+            'description' => 'mapped',
+            'is_ephemeral' => 'mapped',
+        ],
+        'BotCommandScopeDefault' => [
+            'type' => 'mapped',
+        ],
+        'BotCommandScopeAllPrivateChats' => [
+            'type' => 'mapped',
+        ],
+        'BotCommandScopeAllGroupChats' => [
+            'type' => 'mapped',
+        ],
+        'BotCommandScopeAllChatAdministrators' => [
+            'type' => 'mapped',
+        ],
+        'BotCommandScopeChat' => [
+            'type' => 'mapped',
+            'chat_id' => 'mapped',
+        ],
+        'BotCommandScopeChatAdministrators' => [
+            'type' => 'mapped',
+            'chat_id' => 'mapped',
+        ],
+        'BotCommandScopeChatMember' => [
+            'type' => 'mapped',
+            'chat_id' => 'mapped',
+            'user_id' => 'mapped',
+        ],
+        'BotName' => [
+            'name' => 'mapped',
+        ],
+        'BotDescription' => [
+            'description' => 'mapped',
+        ],
+        'BotShortDescription' => [
+            'short_description' => 'mapped',
+        ],
+        'MenuButtonCommands' => [
+            'type' => 'mapped',
+        ],
+        'MenuButtonWebApp' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'web_app' => 'mapped',
+        ],
+        'MenuButtonDefault' => [
+            'type' => 'mapped',
+        ],
+        'ChatAdministratorRights' => [
+            'is_anonymous' => 'mapped',
+            'can_manage_chat' => 'mapped',
+            'can_delete_messages' => 'mapped',
+            'can_manage_video_chats' => 'mapped',
+            'can_restrict_members' => 'mapped',
+            'can_promote_members' => 'mapped',
+            'can_change_info' => 'mapped',
+            'can_invite_users' => 'mapped',
+            'can_post_stories' => 'mapped',
+            'can_edit_stories' => 'mapped',
+            'can_delete_stories' => 'mapped',
+            'can_post_messages' => 'mapped',
+            'can_edit_messages' => 'mapped',
+            'can_pin_messages' => 'mapped',
+            'can_manage_topics' => 'mapped',
+            'can_manage_direct_messages' => 'mapped',
+            'can_manage_tags' => 'mapped',
+            'can_send_welcome_messages' => 'mapped',
+        ],
+        'InputProfilePhotoStatic' => [
+            'type' => 'mapped',
+            'photo' => 'mapped',
+        ],
+        'InputProfilePhotoAnimated' => [
+            'type' => 'mapped',
+            'animation' => 'mapped',
+            'main_frame_timestamp' => 'mapped',
+        ],
     ];
 
     /** @var array<string, array<string, string>> */
@@ -1956,5 +2035,76 @@ final class Coverage
         'deleteChatStickerSet' => [
             'chat_id' => 'mapped',
         ],
+        'setMyCommands' => [
+            'commands' => 'mapped',
+            'scope' => 'mapped',
+            'language_code' => 'mapped',
+        ],
+        'deleteMyCommands' => [
+            'scope' => 'mapped',
+            'language_code' => 'mapped',
+        ],
+        'getMyCommands' => [
+            'scope' => 'mapped',
+            'language_code' => 'mapped',
+        ],
+        'setMyName' => [
+            'name' => 'mapped',
+            'language_code' => 'mapped',
+        ],
+        'getMyName' => [
+            'language_code' => 'mapped',
+        ],
+        'setMyDescription' => [
+            'description' => 'mapped',
+            'language_code' => 'mapped',
+        ],
+        'getMyDescription' => [
+            'language_code' => 'mapped',
+        ],
+        'setMyShortDescription' => [
+            'short_description' => 'mapped',
+            'language_code' => 'mapped',
+        ],
+        'getMyShortDescription' => [
+            'language_code' => 'mapped',
+        ],
+        'setChatMenuButton' => [
+            'chat_id' => 'mapped',
+            'menu_button' => 'mapped',
+        ],
+        'getChatMenuButton' => [
+            'chat_id' => 'mapped',
+        ],
+        'setMyDefaultAdministratorRights' => [
+            'rights' => 'mapped',
+            'for_channels' => 'mapped',
+        ],
+        'getMyDefaultAdministratorRights' => [
+            'for_channels' => 'mapped',
+        ],
+        'setMyProfilePhoto' => [
+            'photo' => 'mapped',
+        ],
+        'removeMyProfilePhoto' => [],
+        'setMySettings' => [
+            'supports_inline_queries' => 'mapped',
+            'inline_query_placeholder' => 'mapped',
+            'needs_inline_query_location' => 'mapped',
+            'inline_feedback_share_denominator' => 'mapped',
+            'can_join_groups' => 'mapped',
+            'can_read_all_group_messages' => 'mapped',
+            'can_connect_to_business' => 'mapped',
+            'can_manage_bots' => 'mapped',
+            'supports_guest_queries' => 'mapped',
+            'supports_join_request_queries' => 'mapped',
+            'has_topics_enabled' => 'mapped',
+            'allows_users_to_create_topics' => 'mapped',
+            'has_topic_sidebar' => 'mapped',
+            'can_communicate_with_bots' => 'mapped',
+            'callback_query_mode' => 'mapped',
+        ],
+        'logOut' => [],
+        'close' => [],
     ];
 }
