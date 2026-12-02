@@ -78,7 +78,7 @@ final class Coverage
             'checklist' => 'pending:3',
             'contact' => 'mapped',
             'dice' => 'mapped',
-            'game' => 'pending:2',
+            'game' => 'mapped',
             'poll' => 'mapped',
             'venue' => 'mapped',
             'location' => 'mapped',
@@ -1547,6 +1547,19 @@ final class Coverage
             'mask_position' => 'mapped',
             'keywords' => 'mapped',
         ],
+        'Game' => [
+            'title' => 'mapped',
+            'description' => 'mapped',
+            'photo' => 'mapped',
+            'text' => 'mapped',
+            'text_entities' => 'mapped',
+            'animation' => 'mapped',
+        ],
+        'GameHighScore' => [
+            'position' => 'mapped',
+            'user' => 'mapped',
+            'score' => 'mapped',
+        ],
     ];
 
     /** @var array<string, array<string, string>> */
@@ -2511,6 +2524,33 @@ final class Coverage
         ],
         'deleteStickerSet' => [
             'name' => 'mapped',
+        ],
+        'sendGame' => [
+            'business_connection_id' => 'mapped',
+            'chat_id' => 'mapped',
+            'message_thread_id' => 'mapped',
+            'game_short_name' => 'mapped',
+            'disable_notification' => 'mapped',
+            'protect_content' => 'mapped',
+            'allow_paid_broadcast' => 'mapped',
+            'message_effect_id' => 'mapped',
+            'reply_parameters' => 'mapped',
+            'reply_markup' => 'mapped',
+        ],
+        'setGameScore' => [
+            'user_id' => 'mapped',
+            'score' => 'mapped',
+            'force' => 'mapped',
+            'disable_edit_message' => 'mapped',
+            'chat_id' => 'mapped',
+            'message_id' => 'mapped',
+            'inline_message_id' => 'mapped',
+        ],
+        'getGameHighScores' => [
+            'user_id' => 'mapped',
+            'chat_id' => 'mapped',
+            'message_id' => 'mapped',
+            'inline_message_id' => 'mapped',
         ],
     ];
 }

@@ -204,6 +204,13 @@ final readonly class MessageMapper
             $message->location !== null => $this->media->location($message->location),
             $message->poll !== null => new Content\PollContent($this->polls->poll($message->poll)),
             $message->invoice !== null => $this->payments->invoice($message->invoice),
+            $message->game !== null => new Content\Game(
+                $message->game->title,
+                $message->game->description,
+                $this->files->photoSizes($message->game->photo),
+                $this->text->optional($message->game->text, $message->game->textEntities),
+                $message->game->animation === null ? null : $this->files->animation($message->game->animation),
+            ),
             $message->contact !== null => new Content\Contact(
                 $message->contact->phoneNumber,
                 $message->contact->firstName,
