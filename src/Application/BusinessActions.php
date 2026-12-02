@@ -21,6 +21,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Story\NewStory;
 use EugeneErg\TelegramBotApiClient\Domain\Story\Story;
 use EugeneErg\TelegramBotApiClient\Domain\Story\StoryId;
@@ -66,6 +67,8 @@ final readonly class BusinessActions
      */
     public function deleteMessages(array $messages): void
     {
+        Elements::check($messages, 'Messages', MessageId::class, 'int');
+
         if ($messages === [] || count($messages) > 100) {
             throw new InvalidArgumentException('Pass 1-100 messages.');
         }

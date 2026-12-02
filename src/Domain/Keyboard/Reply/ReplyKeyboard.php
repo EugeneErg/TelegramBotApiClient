@@ -6,6 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply;
 
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\InputFieldPlaceholder;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use InvalidArgumentException;
 
 /**
@@ -33,7 +34,11 @@ final readonly class ReplyKeyboard implements ReplyMarkup
     ) {
         $normalized = [];
 
-        foreach ($rows as $row) {
+        Elements::check($rows, 'Keyboard rows', 'array');
+
+        foreach ($rows as $index => $row) {
+            Elements::check($row, sprintf('Keyboard row %s', $index), KeyboardButton::class);
+
             if ($row === []) {
                 throw new InvalidArgumentException('Keyboard rows must not be empty.');
             }

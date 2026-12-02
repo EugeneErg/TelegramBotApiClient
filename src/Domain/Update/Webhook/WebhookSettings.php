@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Domain\Update\Webhook;
 
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
 use InvalidArgumentException;
@@ -42,6 +43,7 @@ final readonly class WebhookSettings
             throw new InvalidArgumentException('Max connections must be 1-100.');
         }
 
+        Elements::check($allowedUpdates, 'Allowed updates', UpdateType::class);
         $this->allowedUpdates = array_values($allowedUpdates);
     }
 }

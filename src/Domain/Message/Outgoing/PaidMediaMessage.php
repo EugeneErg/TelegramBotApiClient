@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use InvalidArgumentException;
 
@@ -32,6 +33,8 @@ final readonly class PaidMediaMessage implements OutgoingContent
         if ($stars < 1 || $stars > 25000) {
             throw new InvalidArgumentException('Paid media costs 1-25000 Telegram Stars.');
         }
+
+        Elements::check($items, 'Paid media', PaidMediaFile::class);
 
         if ($items === [] || count($items) > 10) {
             throw new InvalidArgumentException('Paid media has 1-10 items.');

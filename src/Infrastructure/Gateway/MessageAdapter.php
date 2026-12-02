@@ -37,6 +37,7 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\KeyboardMappe
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\ReactionMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\SendMethodFactory;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\TextMapper;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\UnsupportedOptions;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\UserMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
@@ -45,6 +46,13 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 final readonly class MessageAdapter implements MessageGateway
 {
     private const DELETE_BATCH = 100;
+
+    private const BATCH_UNSUPPORTED = [
+        UnsupportedOptions::REPLY_TO,
+        UnsupportedOptions::PAID_BROADCAST,
+        UnsupportedOptions::EFFECT,
+        UnsupportedOptions::BUSINESS_CONNECTION,
+    ];
 
     public function __construct(
         private RawClientInterface $client,
@@ -81,6 +89,8 @@ final readonly class MessageAdapter implements MessageGateway
 
     public function forwardMany(ChatReference $from, array $messages, ChatReference $to, SendOptions $options): array
     {
+        UnsupportedOptions::reject($options, 'Forwarded messages', ...self::BATCH_UNSUPPORTED);
+
         return self::ids($this->client->call(new M\ForwardMessages(
             chatId: $this->users->chat($to),
             fromChatId: $this->users->chat($from),
@@ -93,6 +103,8 @@ final readonly class MessageAdapter implements MessageGateway
 
     public function copyMany(ChatReference $from, array $messages, ChatReference $to, bool $removeCaptions, SendOptions $options): array
     {
+        UnsupportedOptions::reject($options, 'Copied messages', ...self::BATCH_UNSUPPORTED);
+
         return self::ids($this->client->call(new M\CopyMessages(
             chatId: $this->users->chat($to),
             fromChatId: $this->users->chat($from),

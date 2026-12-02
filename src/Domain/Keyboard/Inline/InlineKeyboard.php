@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline;
 
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use InvalidArgumentException;
 
 /**
@@ -23,6 +24,8 @@ final readonly class InlineKeyboard implements ReplyMarkup
         $normalized = [];
 
         foreach (array_values($rows) as $rowIndex => $row) {
+            Elements::check($row, sprintf('Keyboard row %d', $rowIndex), InlineButton::class);
+
             if ($row === []) {
                 throw new InvalidArgumentException('Keyboard rows must not be empty.');
             }

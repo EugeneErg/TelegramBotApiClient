@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Story;
 
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Story\Area\StoryArea;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use InvalidArgumentException;
@@ -33,6 +34,7 @@ final readonly class NewStory
             throw new InvalidArgumentException('Story caption must be at most 2048 characters.');
         }
 
+        Elements::check($areas, 'Story areas', StoryArea::class);
         $this->areas = array_values($areas);
     }
 }

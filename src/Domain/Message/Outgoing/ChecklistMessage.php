@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use InvalidArgumentException;
 
@@ -32,6 +33,8 @@ final readonly class ChecklistMessage implements OutgoingContent
         if ($this->title->text === '' || mb_strlen($this->title->text) > 255) {
             throw new InvalidArgumentException('Checklist title must be 1-255 characters.');
         }
+
+        Elements::check($tasks, 'Checklist tasks', ChecklistItem::class);
 
         if ($tasks === [] || count($tasks) > 30) {
             throw new InvalidArgumentException('A checklist has 1-30 tasks.');
