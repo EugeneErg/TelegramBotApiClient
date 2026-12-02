@@ -18,6 +18,7 @@ final readonly class StarMapper
     public function __construct(
         private UserMapper $users,
         private GiftMapper $gifts,
+        private MediaMapper $media,
     ) {}
 
     public function balance(W\StarAmount $amount): StarBalance
@@ -48,6 +49,7 @@ final readonly class StarMapper
                     $partner->paidMediaPayload,
                     $partner->gift === null ? null : $this->gifts->gift($partner->gift),
                     $partner->premiumSubscriptionDuration,
+                    array_values(array_filter(array_map($this->media->paidMediaItem(...), $partner->paidMedia ?? []))),
                 ),
                 $partner instanceof W\TransactionPartnerChat => new T\ChatPartner(
                     $this->users->chat($partner->chat),

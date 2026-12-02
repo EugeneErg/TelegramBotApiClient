@@ -204,6 +204,14 @@ final readonly class MessageMapper
             $message->venue !== null => $this->media->venue($message->venue),
             $message->location !== null => $this->media->location($message->location),
             $message->poll !== null => new Content\PollContent($this->polls->poll($message->poll)),
+            $message->paidMedia !== null => ($items = array_values(array_filter(array_map($this->media->paidMediaItem(...), $message->paidMedia->paidMedia)))) === []
+                ? null
+                : new Content\PaidMedia(
+                    $message->paidMedia->starCount,
+                    $items,
+                    $this->text->optional($message->caption, $message->captionEntities),
+                    $message->showCaptionAboveMedia ?? false,
+                ),
             $message->invoice !== null => $this->payments->invoice($message->invoice),
             $message->game !== null => new Content\Game(
                 $message->game->title,

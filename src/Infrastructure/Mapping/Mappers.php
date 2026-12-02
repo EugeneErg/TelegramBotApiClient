@@ -125,7 +125,7 @@ final class Mappers
 
     public function stars(): Inbound\StarMapper
     {
-        return $this->stars ??= new Inbound\StarMapper($this->users(), $this->gifts());
+        return $this->stars ??= new Inbound\StarMapper($this->users(), $this->gifts(), $this->media());
     }
 
     public function business(): Inbound\BusinessMapper

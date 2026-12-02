@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Domain\Payment\Transaction;
 
 use EugeneErg\TelegramBotApiClient\Domain\Gift\Gift;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PaidMediaItem;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\InvoicePayload;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
@@ -21,6 +22,7 @@ final readonly class UserPartner implements TransactionPartner
      * @param ?string $paidMediaPayload of bought paid media
      * @param ?Gift $gift sent by the bot
      * @param ?int $premiumMonths of a Telegram Premium subscription gifted by the bot
+     * @param list<PaidMediaItem> $paidMedia bought by the user
      */
     public function __construct(
         public User $user,
@@ -30,5 +32,6 @@ final readonly class UserPartner implements TransactionPartner
         public ?string $paidMediaPayload = null,
         public ?Gift $gift = null,
         public ?int $premiumMonths = null,
+        public array $paidMedia = [],
     ) {}
 }
