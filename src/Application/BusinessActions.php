@@ -7,8 +7,15 @@ namespace EugeneErg\TelegramBotApiClient\Application;
 use EugeneErg\TelegramBotApiClient\Application\Port\BusinessGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Business\AcceptedGifts;
 use EugeneErg\TelegramBotApiClient\Domain\Business\BusinessConnection;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\GiftQuery;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\OwnedGift;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\OwnedGiftId;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\OwnedGifts;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\SavedFilter;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
@@ -141,6 +148,57 @@ final readonly class BusinessActions
     }
 
     /**
+     * Gifts received by the business account.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function gifts(GiftQuery $query = new GiftQuery(), SavedFilter $saved = SavedFilter::All): OwnedGifts
+    {
+        return $this->business->gifts($this->connection, $query, $saved);
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function convertGiftToStars(OwnedGift|OwnedGiftId $gift): void
+    {
+        $this->business->convertGiftToStars($this->connection, self::gift($gift));
+    }
+
+    /**
+     * Upgrades a regular gift to a unique one.
+     *
+     * @param bool $keepOriginalDetails keep the text, sender and receiver of the original gift
+     * @param ?int $stars stars paid from the account's balance; 0 when the upgrade is prepaid
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function upgradeGift(OwnedGift|OwnedGiftId $gift, bool $keepOriginalDetails = false, ?int $stars = null): void
+    {
+        $this->business->upgradeGift($this->connection, self::gift($gift), $keepOriginalDetails, $stars);
+    }
+
+    /**
+     * Transfers a unique gift to a chat active in the last 24 hours.
+     *
+     * @param ?int $stars transfer price paid from the account's balance
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function transferGift(OwnedGift|OwnedGiftId $gift, Chat|ChatId $newOwner, ?int $stars = null): void
+    {
+        $this->business->transferGift($this->connection, self::gift($gift), $newOwner instanceof Chat ? $newOwner->id : $newOwner, $stars);
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function deleteGift(OwnedGift|OwnedGiftId $gift): void
+    {
+        $this->business->deleteGift($this->connection, self::gift($gift));
+    }
+
+    /**
      * @throws TelegramExceptionInterface
      */
     public function starBalance(): StarBalance
@@ -162,6 +220,13 @@ final readonly class BusinessActions
         }
 
         $this->business->transferStars($this->connection, $stars);
+    }
+
+    private static function gift(OwnedGift|OwnedGiftId $gift): OwnedGiftId
+    {
+        return $gift instanceof OwnedGift
+            ? $gift->id() ?? throw new InvalidArgumentException('Only gifts of business accounts the bot manages have an id.')
+            : $gift;
     }
 
     private static function maxLength(string $value, int $max, string $what): void

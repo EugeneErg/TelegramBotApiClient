@@ -9,6 +9,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Business\BusinessConnection;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\GiftQuery;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\OwnedGiftId;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\OwnedGifts;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\SavedFilter;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
@@ -43,6 +47,16 @@ interface BusinessGateway
     public function removeProfilePhoto(BusinessConnectionId $connection, bool $public): void;
 
     public function setGiftSettings(BusinessConnectionId $connection, bool $showGiftButton, AcceptedGifts $accepted): void;
+
+    public function gifts(BusinessConnectionId $connection, GiftQuery $query, SavedFilter $saved): OwnedGifts;
+
+    public function convertGiftToStars(BusinessConnectionId $connection, OwnedGiftId $gift): void;
+
+    public function upgradeGift(BusinessConnectionId $connection, OwnedGiftId $gift, bool $keepOriginalDetails, ?int $stars): void;
+
+    public function transferGift(BusinessConnectionId $connection, OwnedGiftId $gift, ChatId $newOwner, ?int $stars): void;
+
+    public function deleteGift(BusinessConnectionId $connection, OwnedGiftId $gift): void;
 
     public function starBalance(BusinessConnectionId $connection): StarBalance;
 

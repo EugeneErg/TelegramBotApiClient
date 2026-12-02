@@ -58,6 +58,7 @@ final readonly class MessageMapper
         private MediaMapper $media,
         private PollMapper $polls,
         private PaymentMapper $payments,
+        private GiftMapper $gifts,
         private Normalizer $normalizer,
     ) {}
 
@@ -304,6 +305,9 @@ final readonly class MessageMapper
                     $user->photo === null ? null : $this->files->photoSizes($user->photo),
                 ), $message->usersShared->users),
             ),
+            $message->gift !== null => $this->gifts->received($message->gift, false),
+            $message->giftUpgradeSent !== null => $this->gifts->received($message->giftUpgradeSent, true),
+            $message->uniqueGift !== null => $this->gifts->uniqueReceived($message->uniqueGift),
             $message->chatShared !== null => new Service\ChatShared($message->chatShared->requestId, new Service\SharedChat(
                 new ChatId($message->chatShared->chatId),
                 $message->chatShared->title,

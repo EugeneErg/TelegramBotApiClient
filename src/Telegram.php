@@ -132,9 +132,10 @@ final class Telegram
                 new Gateway\MemberAdapter($this->client, $mappers->chats(), $mappers->outChats(), $mappers->outUsers()),
                 new Gateway\BotSettingsAdapter($this->client, $mappers->outChats(), $mappers->outUsers(), $mappers->outFiles()),
                 new Gateway\ForumAdapter($this->client, $mappers->outUsers(), $mappers->files()),
-                new Gateway\BusinessAdapter($this->client, $mappers->business(), $mappers->outFiles()),
+                new Gateway\BusinessAdapter($this->client, $mappers->business(), $mappers->outFiles(), $mappers->gifts()),
                 new Gateway\StickerAdapter($this->client, $mappers->files(), $mappers->outFiles()),
                 new Gateway\GameAdapter($this->client, $mappers->messages(), $mappers->users()),
+                new Gateway\GiftAdapter($this->client, $mappers->gifts(), $mappers->outUsers(), $mappers->outTexts()),
             );
         }
 

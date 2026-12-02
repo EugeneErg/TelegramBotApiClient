@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
+
+use EugeneErg\TelegramBotApiClient\Domain\Gift;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
+
+final readonly class GiftMapper
+{
+    public function __construct(
+        private UserMapper $users,
+        private FileMapper $files,
+        private TextMapper $texts,
+    ) {}
+
+    public function gift(W\Gift $gift): Gift\Gift
+    {
+        return new Gift\Gift(
+            new Gift\GiftId($gift->id),
+            $this->files->sticker($gift->sticker),
+            $gift->starCount,
+            $gift->upgradeStarCount,
+            $gift->isPremium ?? false,
+            $gift->totalCount === null || $gift->remainingCount === null ? null : new Gift\GiftLimit($gift->totalCount, $gift->remainingCount),
+            $gift->personalTotalCount === null || $gift->personalRemainingCount === null ? null : new Gift\GiftLimit($gift->personalTotalCount, $gift->personalRemainingCount),
+            $gift->publisherChat === null ? null : $this->users->chat($gift->publisherChat),
+        );
+    }
+
+    public function unique(W\UniqueGift $gift): Gift\UniqueGift
+    {
+        return new Gift\UniqueGift(
+            new Gift\GiftId($gift->giftId),
+            $gift->baseName,
+            $gift->name,
+            $gift->number,
+            new Gift\UniqueGiftPart($gift->model->name, $gift->model->rarityPerMille, $this->files->sticker($gift->model->sticker)),
+            new Gift\UniqueGiftPart($gift->symbol->name, $gift->symbol->rarityPerMille, $this->files->sticker($gift->symbol->sticker)),
+            new Gift\UniqueGiftPart($gift->backdrop->name, $gift->backdrop->rarityPerMille),
+            $gift->isPremium ?? false,
+            $gift->isBurned ?? false,
+            $gift->isFromBlockchain ?? false,
+            $gift->publisherChat === null ? null : $this->users->chat($gift->publisherChat),
+        );
+    }
+
+    public function owned(W\OwnedGift $gift): Gift\OwnedGift
+    {
+        return match (true) {
+            $gift instanceof W\OwnedGiftRegular => new Gift\OwnedRegularGift(
+                $this->gift($gift->gift),
+                UserMapper::date($gift->sendDate),
+                self::ownedId($gift->ownedGiftId),
+                $gift->senderUser === null ? null : $this->users->user($gift->senderUser),
+                $this->texts->optional($gift->text, $gift->entities),
+                $gift->isPrivate ?? false,
+                $gift->isSaved ?? false,
+                $gift->canBeUpgraded ?? false,
+                $gift->wasRefunded ?? false,
+                $gift->convertStarCount,
+                $gift->prepaidUpgradeStarCount,
+                $gift->isUpgradeSeparate ?? false,
+                $gift->uniqueGiftNumber,
+            ),
+            $gift instanceof W\OwnedGiftUnique => new Gift\OwnedUniqueGift(
+                $this->unique($gift->gift),
+                UserMapper::date($gift->sendDate),
+                self::ownedId($gift->ownedGiftId),
+                $gift->senderUser === null ? null : $this->users->user($gift->senderUser),
+                $gift->isSaved ?? false,
+                $gift->canBeTransferred ?? false,
+                $gift->transferStarCount,
+                $gift->nextTransferDate === null ? null : UserMapper::date($gift->nextTransferDate),
+            ),
+            default => throw MappingException::because(sprintf('Unknown owned gift %s.', $gift::class)),
+        };
+    }
+
+    public function ownedGifts(W\OwnedGifts $gifts): Gift\OwnedGifts
+    {
+        return new Gift\OwnedGifts($gifts->totalCount, array_map($this->owned(...), $gifts->gifts), $gifts->nextOffset === '' ? null : $gifts->nextOffset);
+    }
+
+    public function received(W\GiftInfo $info, bool $upgradePurchased): Service\GiftReceived
+    {
+        return new Service\GiftReceived(
+            $this->gift($info->gift),
+            self::ownedId($info->ownedGiftId),
+            $this->texts->optional($info->text, $info->entities),
+            $info->isPrivate ?? false,
+            $info->canBeUpgraded ?? false,
+            $info->convertStarCount,
+            $info->prepaidUpgradeStarCount,
+            $info->isUpgradeSeparate ?? false,
+            $info->uniqueGiftNumber,
+            $upgradePurchased,
+        );
+    }
+
+    public function uniqueReceived(W\UniqueGiftInfo $info): Service\UniqueGiftReceived
+    {
+        return new Service\UniqueGiftReceived(
+            $this->unique($info->gift),
+            $info->origin,
+            self::ownedId($info->ownedGiftId),
+            $this->texts->optional($info->text, $info->entities),
+            $info->isPrivate ?? false,
+            $info->transferStarCount,
+            $info->nextTransferDate === null ? null : UserMapper::date($info->nextTransferDate),
+        );
+    }
+
+    private static function ownedId(?string $id): ?Gift\OwnedGiftId
+    {
+        return $id === null || $id === '' ? null : new Gift\OwnedGiftId($id);
+    }
+}
