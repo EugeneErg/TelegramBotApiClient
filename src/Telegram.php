@@ -127,6 +127,8 @@ final class Telegram
                 new Gateway\WebhookAdapter($this->client, $mappers->updates(), $mappers->outFiles()),
                 new Gateway\PaymentAdapter($this->client, $mappers->invoices()),
                 new Gateway\InlineAdapter($this->client, $mappers->outInline(), $mappers->inline()),
+                new Gateway\ChatAdapter($this->client, $mappers->chats(), $mappers->outChats(), $mappers->outUsers(), $mappers->outFiles()),
+                new Gateway\MemberAdapter($this->client, $mappers->chats(), $mappers->outChats(), $mappers->outUsers()),
             );
         }
 

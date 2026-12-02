@@ -32,6 +32,8 @@ final class Gateways
             new Gateway\WebhookAdapter($client, $mappers->updates(), $mappers->outFiles()),
             new Gateway\PaymentAdapter($client, $mappers->invoices()),
             new Gateway\InlineAdapter($client, $mappers->outInline(), $mappers->inline()),
+            new Gateway\ChatAdapter($client, $mappers->chats(), $mappers->outChats(), $mappers->outUsers(), $mappers->outFiles()),
+            new Gateway\MemberAdapter($client, $mappers->chats(), $mappers->outChats(), $mappers->outUsers()),
         );
     }
 }

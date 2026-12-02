@@ -191,6 +191,34 @@ $listeners->listen(InlineQueryReceived::class, function (InlineQueryReceived $e)
 - Выбранный результат — событие `InlineResultChosen` (нужно включить inline feedback в @BotFather).
 - Mini Apps: `$bot->answerWebAppQuery($queryId, $result)` и `$bot->savePreparedInlineMessage($user, $result, allowUsers: true)`.
 
+## Управление чатом
+
+Всё, что касается одного чата, — через `$bot->chat($chat)`: принимает `Chat` из сообщения, `ChatId`, `ChatUsername` или id.
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\{ChatPermissions, ChatPermission, AdministratorRights, AdminRight};
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\NewInviteLink;
+
+$chat = $bot->chat($message->chat);
+
+$chat->restrict($message->from, ChatPermissions::of(ChatPermission::SendMessages), until: new DateTimeImmutable('+1 hour'));
+$chat->ban($spammer);                 // навсегда, сообщения удаляются
+$chat->kick($user);                   // удалить без бана: сможет вернуться
+$chat->promote($user, AdministratorRights::of(AdminRight::DeleteMessages, AdminRight::PinMessages));
+$chat->demote($user);
+
+$link = $chat->createInviteLink(NewInviteLink::requiringApproval('Команда'));
+
+$listeners
+    ->listen(JoinRequestReceived::class, fn($e) => $bot->chat($e->request->chat)->approveJoinRequest($e->request->from))
+    ->listen(MembershipChanged::class, fn($e) => $e->change->joined() ? $bot->send(new TextMessage('Привет!'), $e->change->chat->id) : null);
+```
+
+- Права и разрешения — множества: что не перечислено, то запрещено. `ChatPermissions` отправляются в режиме независимых разрешений, поэтому `SendOtherMessages` не включает молча `SendMessages`.
+- Статус участника — отдельный класс: `Owner`, `Administrator`, `RegularMember`, `RestrictedMember`, `LeftMember`, `BannedMember`; `isPresent()` говорит, в чате ли он. `null` в сроке бана или ограничения — навсегда.
+- События: `BotMembershipChanged` (бота добавили, удалили, заблокировали), `MembershipChanged` (статус участника; нужен `chat_member` в allowed updates), `JoinRequestReceived`.
+- Полная информация о чате — `$bot->chat($id)->info()`.
+
 ## Модель
 
 | Понятие | Типы |
@@ -201,15 +229,16 @@ $listeners->listen(InlineQueryReceived::class, function (InlineQueryReceived $e)
 | Текст | `FormattedText` (входящий, корректные смещения UTF-16), `MessageText` (исходящий: HTML, MarkdownV2 или entities), 22 вида `MessageEntity` |
 | Файлы | источник `FileSource` = `FileId` \| `RemoteFile` \| `LocalFile`; полученные — `PhotoSizes`, `VideoFile`, `AudioFile`… |
 | Клавиатуры | `InlineKeyboard` из `UrlButton`, `CallbackButton`, `WebAppButton`, `LoginButton`, `SwitchInlineQueryButton`, `CopyTextButton`, `GameButton`, `PayButton`…; `ReplyKeyboard`, `RemoveKeyboard`, `ForceReply` |
-| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `PollUpdated`, `PollAnswered`, `ShippingQueryReceived`, `PreCheckoutQueryReceived`, `InlineQueryReceived`, `InlineResultChosen`, `UnsupportedUpdate` |
+| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `PollUpdated`, `PollAnswered`, `ShippingQueryReceived`, `PreCheckoutQueryReceived`, `InlineQueryReceived`, `InlineResultChosen`, `BotMembershipChanged`, `MembershipChanged`, `JoinRequestReceived`, `UnsupportedUpdate` |
 | Опросы | `Poll`, `PollOption` (устойчивый `PollOptionId`), `PollAnswer`; отправка — `PollMessage`, `PollChoice` |
+| Чаты | `ChatInfo`, `ChatPhoto`; участники — `ChatMember` и наследники, `ChatPermissions`, `AdministratorRights`, `MembershipChange`; приглашения — `InviteLink`, `NewInviteLink`, `JoinRequest` |
 | Inline-режим | `InlineQuery`, `ChosenInlineResult`, `InlineAnswer`, `InlineResultsButton`, результаты в `Domain\Inline\Result` |
 | Платежи | `StarsInvoice`, `ProviderInvoice`, `LabeledPrice`, `ShippingOption`; полученные — `InvoiceContent`, `SuccessfulPayment`, `RefundedPayment`, `ShippingQuery`, `PreCheckoutQuery` |
 | Значения | `Duration`, `Url`, `GeoPoint`, идентификаторы-value objects (`MessageId`, `UserId`, `FileId`, …) |
 
 ## Что ещё не покрыто доменом
 
-Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Дальше **3** — остальное.
+Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Из **вертикали 3** готово управление чатами (3a); дальше настройки бота, операции с сообщениями, бизнес-аккаунты и редкое.
 
 Точное состояние — в реестре `Infrastructure\Mapping\Coverage`. Всё, чего нет в домене, доступно через низкоуровневый API, сгенерированный 1:1 из спецификации Bot API 10.5:
 

@@ -7,13 +7,16 @@ namespace EugeneErg\TelegramBotApiClient\Application;
 use EugeneErg\TelegramBotApiClient\Application\Exception\FileDownloadException;
 use EugeneErg\TelegramBotApiClient\Application\Port\BotGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\CallbackGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\ChatGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\FileGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\InlineGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\MemberGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\PaymentGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\WebhookGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
@@ -80,7 +83,18 @@ final readonly class Bot
         private WebhookGateway $webhooks,
         private PaymentGateway $payments,
         private InlineGateway $inline,
+        private ChatGateway $chats,
+        private MemberGateway $members,
     ) {}
+
+    /**
+     * Administration of a chat: members, bans, permissions, settings, invite links.
+     * E.g. $bot->chat($message->chat)->ban($message->from).
+     */
+    public function chat(Chat|ChatReference|int $chat): ChatActions
+    {
+        return new ChatActions($chat instanceof Chat ? $chat->id : self::chatReference($chat), $this->chats, $this->members);
+    }
 
     /**
      * @throws TelegramExceptionInterface
@@ -99,7 +113,7 @@ final readonly class Bot
         ?ReplyMarkup $markup = null,
         SendOptions $options = new SendOptions(),
     ): Message {
-        return $this->messages->send($content, self::chat($to), $markup, $options);
+        return $this->messages->send($content, self::chatReference($to), $markup, $options);
     }
 
     /**
@@ -123,7 +137,7 @@ final readonly class Bot
      */
     public function sendAlbum(Album $album, ChatReference|int $to, SendOptions $options = new SendOptions()): array
     {
-        return $this->messages->sendAlbum($album, self::chat($to), $options);
+        return $this->messages->sendAlbum($album, self::chatReference($to), $options);
     }
 
     /**
@@ -131,7 +145,7 @@ final readonly class Bot
      */
     public function forward(ChatMessage|Message $message, ChatReference|int $to, SendOptions $options = new SendOptions()): Message
     {
-        return $this->messages->forward(self::address($message), self::chat($to), $options);
+        return $this->messages->forward(self::address($message), self::chatReference($to), $options);
     }
 
     /**
@@ -148,7 +162,7 @@ final readonly class Bot
         ?ReplyMarkup $markup = null,
         SendOptions $options = new SendOptions(),
     ): MessageId {
-        return $this->messages->copy(self::address($message), self::chat($to), $caption === null ? null : MessageText::of($caption), $markup, $options);
+        return $this->messages->copy(self::address($message), self::chatReference($to), $caption === null ? null : MessageText::of($caption), $markup, $options);
     }
 
     /**
@@ -219,7 +233,7 @@ final readonly class Bot
      */
     public function deleteMany(ChatReference|int $chat, MessageId|int $first, MessageId|int ...$others): void
     {
-        $this->messages->delete(self::chat($chat), array_map(
+        $this->messages->delete(self::chatReference($chat), array_map(
             static fn(MessageId|int $id): MessageId => is_int($id) ? new MessageId($id) : $id,
             [$first, ...array_values($others)],
         ));
@@ -240,7 +254,7 @@ final readonly class Bot
      */
     public function unpin(ChatReference|int $chat, MessageId|int|null $message = null): void
     {
-        $this->messages->unpin(self::chat($chat), is_int($message) ? new MessageId($message) : $message, null);
+        $this->messages->unpin(self::chatReference($chat), is_int($message) ? new MessageId($message) : $message, null);
     }
 
     /**
@@ -250,7 +264,7 @@ final readonly class Bot
      */
     public function showAction(ChatReference|int $chat, ChatAction $action = ChatAction::Typing, ?MessageThreadId $threadId = null): void
     {
-        $this->messages->showAction(self::chat($chat), $action, $threadId, null);
+        $this->messages->showAction(self::chatReference($chat), $action, $threadId, null);
     }
 
     /**
@@ -471,7 +485,7 @@ final readonly class Bot
     /**
      * An integer can only be a chat id; usernames must be given explicitly as ChatUsername.
      */
-    private static function chat(ChatReference|int $chat): ChatReference
+    private static function chatReference(ChatReference|int $chat): ChatReference
     {
         return is_int($chat) ? new ChatId($chat) : $chat;
     }
