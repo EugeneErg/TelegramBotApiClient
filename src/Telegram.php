@@ -121,6 +121,7 @@ final class Telegram
                     $mappers->outTexts(),
                     $mappers->outKeyboards(),
                     $mappers->polls(),
+                    $mappers->outReactions(),
                 ),
                 new Gateway\CallbackAdapter($this->client),
                 new Gateway\FileAdapter($this->client, $this->downloader, $mappers->files()),

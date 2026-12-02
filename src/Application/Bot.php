@@ -41,9 +41,18 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AnimationMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AudioMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\LiveLocationUpdate;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ReplyTo;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VideoMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\EmojiReaction;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\PaidReaction;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\Reaction;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Invoice;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\PreCheckoutQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\PreCheckoutQueryId;
@@ -55,6 +64,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Payment\SuccessfulPayment;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\TelegramPaymentChargeId;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
@@ -237,6 +247,110 @@ final readonly class Bot
     public function editKeyboard(ChatMessage|Message|InlineMessageId $target, ?InlineKeyboard $keyboard): ?Message
     {
         return $this->messages->editKeyboard(self::target($target), $keyboard, self::business($target));
+    }
+
+    /**
+     * Replaces the photo, video, animation, audio or document of a message. An album item can only be replaced
+     * by media of the same kind; a document by a document or audio by audio.
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return ($target is InlineMessageId ? null : Message)
+     */
+    public function editMedia(
+        ChatMessage|Message|InlineMessageId $target,
+        PhotoMessage|VideoMessage|AnimationMessage|AudioMessage|DocumentMessage $media,
+        ?InlineKeyboard $keyboard = null,
+    ): ?Message {
+        return $this->messages->editMedia(self::target($target), $media, $keyboard, self::business($target));
+    }
+
+    /**
+     * Moves a live location sent by the bot.
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return ($target is InlineMessageId ? null : Message)
+     */
+    public function updateLiveLocation(ChatMessage|Message|InlineMessageId $target, LiveLocationUpdate|GeoPoint $location, ?InlineKeyboard $keyboard = null): ?Message
+    {
+        return $this->messages->editLiveLocation(
+            self::target($target),
+            $location instanceof GeoPoint ? new LiveLocationUpdate($location) : $location,
+            $keyboard,
+            self::business($target),
+        );
+    }
+
+    /**
+     * Stops updating a live location before its period ends.
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return ($target is InlineMessageId ? null : Message)
+     */
+    public function stopLiveLocation(ChatMessage|Message|InlineMessageId $target, ?InlineKeyboard $keyboard = null): ?Message
+    {
+        return $this->messages->stopLiveLocation(self::target($target), $keyboard, self::business($target));
+    }
+
+    /**
+     * Sets the bot's reaction; bots can set one reaction per message. A string is an emoji.
+     *
+     * @param bool $big show the reaction with a big animation
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function react(ChatMessage|Message $message, Reaction|string $reaction, bool $big = false): void
+    {
+        if ($reaction instanceof PaidReaction) {
+            throw new InvalidArgumentException('Bots cannot set paid reactions.');
+        }
+
+        $this->messages->react(self::address($message), is_string($reaction) ? new EmojiReaction($reaction) : $reaction, $big);
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function removeReaction(ChatMessage|Message $message): void
+    {
+        $this->messages->react(self::address($message), null, false);
+    }
+
+    /**
+     * Forwards up to 100 messages of one chat at once; albums stay albums. Messages that cannot be found
+     * or forwarded are skipped.
+     *
+     * @param non-empty-list<MessageId|int> $messages
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return list<MessageId> identifiers of the sent messages
+     */
+    public function forwardMany(ChatReference|int $from, array $messages, ChatReference|int $to, SendOptions $options = new SendOptions()): array
+    {
+        return $this->messages->forwardMany(self::chatReference($from), self::messageIds($messages), self::chatReference($to), $options);
+    }
+
+    /**
+     * Copies up to 100 messages of one chat at once, without a link to the originals; albums stay albums.
+     * Messages that cannot be found or copied are skipped.
+     *
+     * @param non-empty-list<MessageId|int> $messages
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return list<MessageId> identifiers of the sent messages
+     */
+    public function copyMany(
+        ChatReference|int $from,
+        array $messages,
+        ChatReference|int $to,
+        bool $removeCaptions = false,
+        SendOptions $options = new SendOptions(),
+    ): array {
+        return $this->messages->copyMany(self::chatReference($from), self::messageIds($messages), self::chatReference($to), $removeCaptions, $options);
     }
 
     /**
@@ -529,6 +643,20 @@ final readonly class Bot
             is_int($user) => new UserId($user),
             default => $user,
         };
+    }
+
+    /**
+     * @param array<MessageId|int> $messages
+     *
+     * @return list<MessageId>
+     */
+    private static function messageIds(array $messages): array
+    {
+        if ($messages === [] || count($messages) > 100) {
+            throw new InvalidArgumentException('Pass 1-100 messages.');
+        }
+
+        return array_values(array_map(static fn(MessageId|int $id): MessageId => is_int($id) ? new MessageId($id) : $id, $messages));
     }
 
     private static function reason(string $reason): string

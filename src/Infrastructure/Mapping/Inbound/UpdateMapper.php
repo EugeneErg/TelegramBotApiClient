@@ -26,6 +26,7 @@ final readonly class UpdateMapper
         private PaymentMapper $payments,
         private InlineMapper $inline,
         private ChatMapper $chats,
+        private ReactionMapper $reactions,
         private Normalizer $normalizer,
     ) {}
 
@@ -93,6 +94,8 @@ final readonly class UpdateMapper
             $update->myChatMember !== null => new Update\BotMembershipChanged($this->chats->membershipChange($update->myChatMember)),
             $update->chatMember !== null => new Update\MembershipChanged($this->chats->membershipChange($update->chatMember)),
             $update->chatJoinRequest !== null => new Update\JoinRequestReceived($this->chats->joinRequest($update->chatJoinRequest)),
+            $update->messageReaction !== null => new Update\ReactionChanged($this->reactions->change($update->messageReaction)),
+            $update->messageReactionCount !== null => new Update\ReactionCountsChanged($this->reactions->counts($update->messageReactionCount)),
             default => $this->unsupported($update),
         };
     }

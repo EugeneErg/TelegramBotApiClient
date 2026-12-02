@@ -17,8 +17,15 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AnimationMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AudioMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\LiveLocationUpdate;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VideoMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\Reaction;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
@@ -102,6 +109,49 @@ interface MessageGateway
      *
      * @throws TelegramExceptionInterface
      */
+    /**
+     * @param list<MessageId> $messages
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return list<MessageId>
+     */
+    public function forwardMany(ChatReference $from, array $messages, ChatReference $to, SendOptions $options): array;
+
+    /**
+     * @param list<MessageId> $messages
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return list<MessageId>
+     */
+    public function copyMany(ChatReference $from, array $messages, ChatReference $to, bool $removeCaptions, SendOptions $options): array;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function editMedia(
+        ChatMessage|InlineMessageId $target,
+        PhotoMessage|VideoMessage|AnimationMessage|AudioMessage|DocumentMessage $media,
+        ?InlineKeyboard $keyboard,
+        ?BusinessConnectionId $businessConnectionId,
+    ): ?Message;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function editLiveLocation(ChatMessage|InlineMessageId $target, LiveLocationUpdate $location, ?InlineKeyboard $keyboard, ?BusinessConnectionId $businessConnectionId): ?Message;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function stopLiveLocation(ChatMessage|InlineMessageId $target, ?InlineKeyboard $keyboard, ?BusinessConnectionId $businessConnectionId): ?Message;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function react(ChatMessage $message, ?Reaction $reaction, bool $big): void;
+
     public function stopPoll(ChatMessage $message, ?InlineKeyboard $keyboard, ?BusinessConnectionId $businessConnectionId): Poll;
 
     /**
