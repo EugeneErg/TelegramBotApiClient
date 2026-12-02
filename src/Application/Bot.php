@@ -9,6 +9,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\BotGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\CallbackGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\FileGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\PaymentGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\WebhookGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
@@ -32,6 +33,15 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ReplyTo;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Invoice;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\PreCheckoutQuery;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\PreCheckoutQueryId;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\ShippingOption;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\ShippingQuery;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\ShippingQueryId;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\StarsInvoice;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\SuccessfulPayment;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\TelegramPaymentChargeId;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
@@ -39,6 +49,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookStatus;
 use EugeneErg\TelegramBotApiClient\Domain\User\BotProfile;
+use EugeneErg\TelegramBotApiClient\Domain\User\User;
+use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use InvalidArgumentException;
 
 /**
  * The bot: what it can do, expressed in the domain model.
@@ -58,6 +71,7 @@ final readonly class Bot
         private CallbackGateway $callbacks,
         private FileGateway $files,
         private WebhookGateway $webhooks,
+        private PaymentGateway $payments,
     ) {}
 
     /**
@@ -250,6 +264,85 @@ final readonly class Bot
     }
 
     /**
+     * A link to pay the invoice, e.g. to put on a website or in a Web App.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function createInvoiceLink(Invoice $invoice): Url
+    {
+        return $this->payments->createInvoiceLink($invoice, null, false);
+    }
+
+    /**
+     * A link to subscribe for Telegram Stars, charged again every 30 days (the only period Telegram supports).
+     *
+     * @param ?BusinessConnectionId $businessConnectionId create the link on behalf of a business account
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function createSubscriptionLink(StarsInvoice $invoice, ?BusinessConnectionId $businessConnectionId = null): Url
+    {
+        return $this->payments->createInvoiceLink($invoice, $businessConnectionId, true);
+    }
+
+    /**
+     * Delivery to the address is possible; offers the shipping options.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function answerShippingQuery(ShippingQuery|ShippingQueryId $query, ShippingOption $first, ShippingOption ...$others): void
+    {
+        $this->payments->answerShippingQuery($query instanceof ShippingQuery ? $query->id : $query, [$first, ...array_values($others)]);
+    }
+
+    /**
+     * Delivery to the address is not possible; Telegram shows the reason to the user.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function rejectShippingQuery(ShippingQuery|ShippingQueryId $query, string $reason): void
+    {
+        $this->payments->rejectShippingQuery($query instanceof ShippingQuery ? $query->id : $query, self::reason($reason));
+    }
+
+    /**
+     * Confirms that the order can be fulfilled; must be called within 10 seconds of the query.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function approveCheckout(PreCheckoutQuery|PreCheckoutQueryId $query): void
+    {
+        $this->payments->approveCheckout($query instanceof PreCheckoutQuery ? $query->id : $query);
+    }
+
+    /**
+     * Cancels the payment, e.g. when the goods are out of stock; Telegram shows the reason to the user.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function rejectCheckout(PreCheckoutQuery|PreCheckoutQueryId $query, string $reason): void
+    {
+        $this->payments->rejectCheckout($query instanceof PreCheckoutQuery ? $query->id : $query, self::reason($reason));
+    }
+
+    /**
+     * Returns Telegram Stars paid by the user.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function refundStarPayment(User|UserId|int $user, SuccessfulPayment|TelegramPaymentChargeId $payment): void
+    {
+        $this->payments->refundStarPayment(
+            match (true) {
+                $user instanceof User => $user->id,
+                is_int($user) => new UserId($user),
+                default => $user,
+            },
+            $payment instanceof SuccessfulPayment ? $payment->telegramChargeId : $payment,
+        );
+    }
+
+    /**
      * @throws TelegramExceptionInterface
      */
     public function prepareFile(FileId|FileInfo $file): StoredFile
@@ -335,6 +428,11 @@ final readonly class Bot
     private static function chat(ChatReference|int $chat): ChatReference
     {
         return is_int($chat) ? new ChatId($chat) : $chat;
+    }
+
+    private static function reason(string $reason): string
+    {
+        return trim($reason) !== '' ? $reason : throw new InvalidArgumentException('The reason is shown to the user and must not be empty.');
     }
 
     private static function address(ChatMessage|Message $message): ChatMessage

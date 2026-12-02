@@ -125,6 +125,7 @@ final class Telegram
                 new Gateway\CallbackAdapter($this->client),
                 new Gateway\FileAdapter($this->client, $this->downloader, $mappers->files()),
                 new Gateway\WebhookAdapter($this->client, $mappers->updates(), $mappers->outFiles()),
+                new Gateway\PaymentAdapter($this->client, $mappers->invoices()),
             );
         }
 

@@ -30,6 +30,7 @@ final class Gateways
                 $mappers->files(),
             ),
             new Gateway\WebhookAdapter($client, $mappers->updates(), $mappers->outFiles()),
+            new Gateway\PaymentAdapter($client, $mappers->invoices()),
         );
     }
 }
