@@ -1,0 +1,7 @@
+/tests export-ignore
+/tools export-ignore
+/.github export-ignore
+/.php-cs-fixer.dist.php export-ignore
+/phpstan.neon.dist export-ignore
+/phpunit.xml.dist export-ignore
+/.editorconfig export-ignore

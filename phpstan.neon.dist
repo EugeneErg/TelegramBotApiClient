@@ -1,0 +1,16 @@
+includes:
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+        - tools
+    excludePaths:
+        # standalone HTTP server script used by integration tests
+        - tests/Integration/Fixture
+    tmpDir: var/phpstan
+    treatPhpDocTypesAsCertain: false
