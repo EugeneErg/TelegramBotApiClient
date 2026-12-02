@@ -232,6 +232,7 @@ $listeners
 - Статус участника — отдельный класс: `Owner`, `Administrator`, `RegularMember`, `RestrictedMember`, `LeftMember`, `BannedMember`; `isPresent()` говорит, в чате ли он. `null` в сроке бана или ограничения — навсегда.
 - События: `BotMembershipChanged` (бота добавили, удалили, заблокировали), `MembershipChanged` (статус участника; нужен `chat_member` в allowed updates), `JoinRequestReceived`.
 - Полная информация о чате — `$bot->chat($id)->info()`.
+- Темы форумов: `createTopic('Новости', TopicIconColor::Blue)`, `renameTopic()`, `setTopicIcon()`, `closeTopic()`, `reopenTopic()`, `deleteTopic()`; `null` вместо темы — тема General. Писать в тему — `SendOptions::inThread($topic->id)`.
 
 ## Настройки бота
 
@@ -266,11 +267,12 @@ $settings->change(new BotSettingsChange(supportsInlineQueries: true, canReadAllG
 | Чаты | `ChatInfo`, `ChatPhoto`; участники — `ChatMember` и наследники, `ChatPermissions`, `AdministratorRights`, `MembershipChange`; приглашения — `InviteLink`, `NewInviteLink`, `JoinRequest` |
 | Inline-режим | `InlineQuery`, `ChosenInlineResult`, `InlineAnswer`, `InlineResultsButton`, результаты в `Domain\Inline\Result` |
 | Платежи | `StarsInvoice`, `ProviderInvoice`, `LabeledPrice`, `ShippingOption`; полученные — `InvoiceContent`, `SuccessfulPayment`, `RefundedPayment`, `ShippingQuery`, `PreCheckoutQuery` |
+| Служебные события | `MembersJoined`, `MemberLeft`, `TitleChanged`, `MessagePinned`, `TopicCreated`, `TopicEdited`, `AutoDeleteTimerChanged`, `VideoChatStarted`, `WebAppDataReceived`, `UsersShared`, `ChatShared`, `WriteAccessAllowed`… — все реализуют `ServiceEvent` |
 | Значения | `Duration`, `Url`, `GeoPoint`, идентификаторы-value objects (`MessageId`, `UserId`, `FileId`, …) |
 
 ## Что ещё не покрыто доменом
 
-Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Из **вертикали 3** готовы управление чатами (3a) настройки бота (3b) и операции с сообщениями (3c: реакции, правка медиа, живая геопозиция, пачки); дальше темы форумов, служебные события, кнопки выбора пользователя и чата, бизнес-аккаунты и редкое.
+Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Из **вертикали 3** готовы управление чатами (3a) настройки бота (3b) операции с сообщениями (3c: реакции, правка медиа, живая геопозиция, пачки, темы форумов, служебные события, кнопки выбора пользователя и чата); дальше бизнес-аккаунты и редкое.
 
 Точное состояние — в реестре `Infrastructure\Mapping\Coverage`. Всё, чего нет в домене, доступно через низкоуровневый API, сгенерированный 1:1 из спецификации Bot API 10.5:
 

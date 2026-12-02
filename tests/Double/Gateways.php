@@ -35,6 +35,7 @@ final class Gateways
             new Gateway\ChatAdapter($client, $mappers->chats(), $mappers->outChats(), $mappers->outUsers(), $mappers->outFiles()),
             new Gateway\MemberAdapter($client, $mappers->chats(), $mappers->outChats(), $mappers->outUsers()),
             new Gateway\BotSettingsAdapter($client, $mappers->outChats(), $mappers->outUsers(), $mappers->outFiles()),
+            new Gateway\ForumAdapter($client, $mappers->outUsers(), $mappers->files()),
         );
     }
 }

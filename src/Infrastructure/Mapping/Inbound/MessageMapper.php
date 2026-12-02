@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Forum\TopicIconColor;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service;
@@ -21,7 +22,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Quote;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reply;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\PollOptionId;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
+use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
@@ -243,8 +246,70 @@ final readonly class MessageMapper
                 $this->text->formatted($message->pollOptionDeleted->optionText, $message->pollOptionDeleted->optionTextEntities),
                 $message->pollOptionDeleted->pollMessage === null ? null : $this->maybeInaccessible($message->pollOptionDeleted->pollMessage),
             ),
+            $message->forumTopicCreated !== null => new Service\TopicCreated(
+                $message->forumTopicCreated->name,
+                TopicIconColor::tryFrom($message->forumTopicCreated->iconColor),
+                self::emoji($message->forumTopicCreated->iconCustomEmojiId),
+                $message->forumTopicCreated->isNameImplicit ?? false,
+            ),
+            $message->forumTopicEdited !== null => new Service\TopicEdited(
+                $message->forumTopicEdited->name,
+                $message->forumTopicEdited->iconCustomEmojiId !== null,
+                self::emoji($message->forumTopicEdited->iconCustomEmojiId),
+            ),
+            $message->forumTopicClosed !== null => new Service\TopicClosed(),
+            $message->forumTopicReopened !== null => new Service\TopicReopened(),
+            $message->generalForumTopicHidden !== null => new Service\GeneralTopicHidden(),
+            $message->generalForumTopicUnhidden !== null => new Service\GeneralTopicUnhidden(),
+            $message->messageAutoDeleteTimerChanged !== null => new Service\AutoDeleteTimerChanged(
+                $message->messageAutoDeleteTimerChanged->messageAutoDeleteTime === 0 ? null : Duration::seconds($message->messageAutoDeleteTimerChanged->messageAutoDeleteTime),
+            ),
+            $message->boostAdded !== null => new Service\BoostAdded($message->boostAdded->boostCount),
+            $message->proximityAlertTriggered !== null => new Service\ProximityAlertTriggered(
+                $this->users->user($message->proximityAlertTriggered->traveler),
+                $this->users->user($message->proximityAlertTriggered->watcher),
+                $message->proximityAlertTriggered->distance,
+            ),
+            $message->videoChatScheduled !== null => new Service\VideoChatScheduled(UserMapper::date($message->videoChatScheduled->startDate)),
+            $message->videoChatStarted !== null => new Service\VideoChatStarted(),
+            $message->videoChatEnded !== null => new Service\VideoChatEnded(Duration::seconds($message->videoChatEnded->duration)),
+            $message->videoChatParticipantsInvited !== null => new Service\VideoChatParticipantsInvited(
+                array_map($this->users->user(...), $message->videoChatParticipantsInvited->users),
+            ),
+            $message->webAppData !== null => new Service\WebAppDataReceived($message->webAppData->data, $message->webAppData->buttonText),
+            $message->writeAccessAllowed !== null => new Service\WriteAccessAllowed(
+                $message->writeAccessAllowed->fromRequest ?? false,
+                $message->writeAccessAllowed->webAppName,
+                $message->writeAccessAllowed->fromAttachmentMenu ?? false,
+                $message->writeAccessAllowed->inviter === null ? null : $this->users->user($message->writeAccessAllowed->inviter),
+            ),
+            $message->chatOwnerLeft !== null => new Service\ChatOwnerLeft(
+                $message->chatOwnerLeft->newOwner === null ? null : $this->users->user($message->chatOwnerLeft->newOwner),
+            ),
+            $message->chatOwnerChanged !== null => new Service\ChatOwnerChanged($this->users->user($message->chatOwnerChanged->newOwner)),
+            $message->usersShared !== null && $message->usersShared->users !== [] => new Service\UsersShared(
+                $message->usersShared->requestId,
+                array_map(fn(W\SharedUser $user): Service\SharedUser => new Service\SharedUser(
+                    new UserId($user->userId),
+                    $user->firstName,
+                    $user->lastName,
+                    UserMapper::username($user->username),
+                    $user->photo === null ? null : $this->files->photoSizes($user->photo),
+                ), $message->usersShared->users),
+            ),
+            $message->chatShared !== null => new Service\ChatShared($message->chatShared->requestId, new Service\SharedChat(
+                new ChatId($message->chatShared->chatId),
+                $message->chatShared->title,
+                UserMapper::username($message->chatShared->username),
+                $message->chatShared->photo === null ? null : $this->files->photoSizes($message->chatShared->photo),
+            )),
             default => null,
         };
+    }
+
+    private static function emoji(?string $id): ?CustomEmojiId
+    {
+        return $id === null || $id === '' ? null : new CustomEmojiId($id);
     }
 
 

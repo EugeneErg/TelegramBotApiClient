@@ -83,7 +83,7 @@ final readonly class UserMapper
         return new DateTimeImmutable('@' . $timestamp);
     }
 
-    private static function username(?string $username): ?ChatUsername
+    public static function username(?string $username): ?ChatUsername
     {
         if ($username === null) {
             return null;

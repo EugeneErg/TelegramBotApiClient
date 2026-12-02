@@ -10,6 +10,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\BotSettingsGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\CallbackGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\ChatGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\FileGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\ForumGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\InlineGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MemberGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
@@ -24,6 +25,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileInfo;
+use EugeneErg\TelegramBotApiClient\Domain\File\StickerFile;
 use EugeneErg\TelegramBotApiClient\Domain\File\StoredFile;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineAnswer;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineQuery;
@@ -97,6 +99,7 @@ final readonly class Bot
         private ChatGateway $chats,
         private MemberGateway $members,
         private BotSettingsGateway $settings,
+        private ForumGateway $forum,
     ) {}
 
     /**
@@ -135,7 +138,20 @@ final readonly class Bot
      */
     public function chat(Chat|ChatReference|int $chat): ChatActions
     {
-        return new ChatActions($chat instanceof Chat ? $chat->id : self::chatReference($chat), $this->chats, $this->members);
+        return new ChatActions($chat instanceof Chat ? $chat->id : self::chatReference($chat), $this->chats, $this->members, $this->forum);
+    }
+
+    /**
+     * Stickers that can be used as forum topic icons; pass their custom emoji id to ChatActions::createTopic().
+     *
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return list<StickerFile>
+     */
+    public function forumTopicIconStickers(): array
+    {
+        return $this->forum->iconStickers();
     }
 
     /**

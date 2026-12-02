@@ -6,11 +6,14 @@ namespace EugeneErg\TelegramBotApiClient\Application;
 
 use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Application\Port\ChatGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\ForumGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MemberGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatInfo;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Forum\ForumTopic;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Forum\TopicIconColor;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\InviteLink;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\NewInviteLink;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\AdministratorRights;
@@ -19,6 +22,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatPermissions;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
+use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use InvalidArgumentException;
@@ -35,6 +40,7 @@ final readonly class ChatActions
         public ChatReference $chat,
         private ChatGateway $chats,
         private MemberGateway $members,
+        private ForumGateway $forum,
     ) {}
 
     /**
@@ -376,6 +382,124 @@ final readonly class ChatActions
     public function revokeInviteLink(InviteLink|string $link): InviteLink
     {
         return $this->chats->revokeInviteLink($this->chat, self::link($link));
+    }
+
+    /**
+     * Forum supergroups only; needs the right to manage topics.
+     *
+     * @param string $name 1-128 characters
+     * @param ?CustomEmojiId $icon one of Bot::forumTopicIconStickers()
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function createTopic(string $name, ?TopicIconColor $color = null, ?CustomEmojiId $icon = null): ForumTopic
+    {
+        return $this->forum->create($this->chat, self::topicName($name), $color, $icon);
+    }
+
+    /**
+     * @param ForumTopic|MessageThreadId|int|null $topic null for the General topic
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function renameTopic(ForumTopic|MessageThreadId|int|null $topic, string $name): void
+    {
+        $this->forum->rename($this->chat, self::topic($topic), self::topicName($name));
+    }
+
+    /**
+     * @param ?CustomEmojiId $icon null removes the icon
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function setTopicIcon(ForumTopic|MessageThreadId|int $topic, ?CustomEmojiId $icon): void
+    {
+        $this->forum->setIcon($this->chat, self::requiredTopic($topic), $icon);
+    }
+
+    /**
+     * Only administrators can write in a closed topic.
+     *
+     * @param ForumTopic|MessageThreadId|int|null $topic null for the General topic
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function closeTopic(ForumTopic|MessageThreadId|int|null $topic): void
+    {
+        $this->forum->close($this->chat, self::topic($topic));
+    }
+
+    /**
+     * @param ForumTopic|MessageThreadId|int|null $topic null for the General topic
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function reopenTopic(ForumTopic|MessageThreadId|int|null $topic): void
+    {
+        $this->forum->reopen($this->chat, self::topic($topic));
+    }
+
+    /**
+     * Deletes the topic with all its messages; the General topic cannot be deleted.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function deleteTopic(ForumTopic|MessageThreadId|int $topic): void
+    {
+        $this->forum->delete($this->chat, self::requiredTopic($topic));
+    }
+
+    /**
+     * @param ForumTopic|MessageThreadId|int|null $topic null for the General topic
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function unpinAllTopicMessages(ForumTopic|MessageThreadId|int|null $topic): void
+    {
+        $this->forum->unpinAll($this->chat, self::topic($topic));
+    }
+
+    /**
+     * Hides the General topic; it is closed too if open.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function hideGeneralTopic(): void
+    {
+        $this->forum->hideGeneral($this->chat);
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function unhideGeneralTopic(): void
+    {
+        $this->forum->unhideGeneral($this->chat);
+    }
+
+    private static function topic(ForumTopic|MessageThreadId|int|null $topic): ?MessageThreadId
+    {
+        return $topic === null ? null : self::requiredTopic($topic);
+    }
+
+    private static function requiredTopic(ForumTopic|MessageThreadId|int $topic): MessageThreadId
+    {
+        return match (true) {
+            $topic instanceof ForumTopic => $topic->id,
+            is_int($topic) => new MessageThreadId($topic),
+            default => $topic,
+        };
+    }
+
+    private static function topicName(string $name): string
+    {
+        if ($name === '') {
+            throw new InvalidArgumentException('Topic name must not be empty.');
+        }
+
+        self::maxLength($name, 128, 'Topic name');
+
+        return $name;
     }
 
     private static function user(User|UserId|int $user): UserId

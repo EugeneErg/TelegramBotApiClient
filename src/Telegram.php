@@ -131,6 +131,7 @@ final class Telegram
                 new Gateway\ChatAdapter($this->client, $mappers->chats(), $mappers->outChats(), $mappers->outUsers(), $mappers->outFiles()),
                 new Gateway\MemberAdapter($this->client, $mappers->chats(), $mappers->outChats(), $mappers->outUsers()),
                 new Gateway\BotSettingsAdapter($this->client, $mappers->outChats(), $mappers->outUsers(), $mappers->outFiles()),
+                new Gateway\ForumAdapter($this->client, $mappers->outUsers(), $mappers->files()),
             );
         }
 
