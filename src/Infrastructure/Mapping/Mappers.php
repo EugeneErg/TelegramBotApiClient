@@ -33,6 +33,8 @@ final class Mappers
 
     private ?Inbound\BusinessMapper $business = null;
 
+    private ?Inbound\GiftMapper $gifts = null;
+
     private ?Inbound\ChatMapper $chats = null;
 
     private ?Outbound\ChatMapper $outChats = null;
@@ -107,6 +109,11 @@ final class Mappers
         return $this->outReactions ??= new Outbound\ReactionMapper();
     }
 
+    public function gifts(): Inbound\GiftMapper
+    {
+        return $this->gifts ??= new Inbound\GiftMapper($this->users(), $this->files(), $this->texts());
+    }
+
     public function business(): Inbound\BusinessMapper
     {
         return $this->business ??= new Inbound\BusinessMapper($this->users());
@@ -142,6 +149,7 @@ final class Mappers
             $this->media(),
             $this->polls(),
             $this->payments(),
+            $this->gifts(),
             $this->normalizer,
         );
     }

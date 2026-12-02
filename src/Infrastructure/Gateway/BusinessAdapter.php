@@ -9,11 +9,16 @@ use EugeneErg\TelegramBotApiClient\Domain\Business\AcceptedGifts;
 use EugeneErg\TelegramBotApiClient\Domain\Business\BusinessConnection;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\GiftQuery;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\OwnedGiftId;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\OwnedGifts;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\SavedFilter;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\BusinessMapper;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\GiftMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\FileMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\Flag;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
@@ -26,6 +31,7 @@ final readonly class BusinessAdapter implements BusinessGateway
         private RawClientInterface $client,
         private BusinessMapper $business,
         private FileMapper $files,
+        private GiftMapper $gifts,
     ) {}
 
     public function connection(BusinessConnectionId $connection): BusinessConnection
@@ -86,6 +92,35 @@ final readonly class BusinessAdapter implements BusinessGateway
             premiumSubscription: $accepted->premiumSubscription,
             giftsFromChannels: $accepted->fromChannels,
         )));
+    }
+
+    public function gifts(BusinessConnectionId $connection, GiftQuery $query, SavedFilter $saved): OwnedGifts
+    {
+        return $this->gifts->ownedGifts($this->client->call(new M\GetBusinessAccountGifts(...[
+            'businessConnectionId' => $connection->value,
+            ...GiftAdapter::saved($saved),
+            ...GiftAdapter::query($query),
+        ])));
+    }
+
+    public function convertGiftToStars(BusinessConnectionId $connection, OwnedGiftId $gift): void
+    {
+        $this->client->call(new M\ConvertGiftToStars($connection->value, $gift->value));
+    }
+
+    public function upgradeGift(BusinessConnectionId $connection, OwnedGiftId $gift, bool $keepOriginalDetails, ?int $stars): void
+    {
+        $this->client->call(new M\UpgradeGift($connection->value, $gift->value, Flag::orNull($keepOriginalDetails), $stars));
+    }
+
+    public function transferGift(BusinessConnectionId $connection, OwnedGiftId $gift, ChatId $newOwner, ?int $stars): void
+    {
+        $this->client->call(new M\TransferGift($connection->value, $gift->value, $newOwner->value, $stars));
+    }
+
+    public function deleteGift(BusinessConnectionId $connection, OwnedGiftId $gift): void
+    {
+        $this->client->call(new M\DeleteBusinessAccountGift($connection->value, $gift->value));
     }
 
     public function starBalance(BusinessConnectionId $connection): StarBalance

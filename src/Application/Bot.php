@@ -13,6 +13,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\ChatGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\FileGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\ForumGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\GameGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\GiftGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\InlineGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MemberGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
@@ -108,6 +109,7 @@ final readonly class Bot
         private BusinessGateway $business,
         private StickerGateway $stickers,
         private GameGateway $games,
+        private GiftGateway $gifts,
     ) {}
 
     /**
@@ -179,6 +181,14 @@ final readonly class Bot
     public function gameHighScores(ChatMessage|Message|InlineMessageId $game, User|UserId|int $user): array
     {
         return $this->games->highScores(self::target($game), self::user($user));
+    }
+
+    /**
+     * Gifts: the catalog, sending, gifts owned by users and chats.
+     */
+    public function gifts(): Gifts
+    {
+        return new Gifts($this->gifts);
     }
 
     /**

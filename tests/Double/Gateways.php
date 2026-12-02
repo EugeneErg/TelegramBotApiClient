@@ -36,9 +36,10 @@ final class Gateways
             new Gateway\MemberAdapter($client, $mappers->chats(), $mappers->outChats(), $mappers->outUsers()),
             new Gateway\BotSettingsAdapter($client, $mappers->outChats(), $mappers->outUsers(), $mappers->outFiles()),
             new Gateway\ForumAdapter($client, $mappers->outUsers(), $mappers->files()),
-            new Gateway\BusinessAdapter($client, $mappers->business(), $mappers->outFiles()),
+            new Gateway\BusinessAdapter($client, $mappers->business(), $mappers->outFiles(), $mappers->gifts()),
             new Gateway\StickerAdapter($client, $mappers->files(), $mappers->outFiles()),
             new Gateway\GameAdapter($client, $mappers->messages(), $mappers->users()),
+            new Gateway\GiftAdapter($client, $mappers->gifts(), $mappers->outUsers(), $mappers->outTexts()),
         );
     }
 }
