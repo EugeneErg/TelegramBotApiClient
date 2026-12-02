@@ -1,25 +1,61 @@
 {
-  "name": "ugeneerg/telegramapiclient",
-  "description": "",
-  "type": "library",
-  "require": {
-    "php": "^7.1",
-    "ext-curl": "*",
-    "ext-json": "*",
-    "moneyphp/money": "^3.3"
-  },
-  "license": "proprietary",
-  "autoload": {
-    "psr-4": {
-      "EugeneErg\\TelegramBotApiClient\\": "src/"
-    }
-  },
-  "minimum-stability": "dev",
-  "require-dev": {
-
-  },
-  "config": {
-    "sort-packages": true
-  },
-  "prefer-stable": true
+    "name": "eugeneerg/telegram-bot-api-client",
+    "description": "Fully typed Telegram Bot API client generated from the official API specification",
+    "type": "library",
+    "license": "proprietary",
+    "keywords": ["telegram", "bot", "api", "client"],
+    "require": {
+        "php": "^8.2",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "ext-curl": "*",
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "nyholm/psr7": "^1.8",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^11.5",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.1"
+    },
+    "suggest": {
+        "ext-curl": "Required for the default CurlHttpTransport",
+        "psr/http-client": "Required for Psr18HttpTransport",
+        "psr/http-factory": "Required for Psr18HttpTransport"
+    },
+    "autoload": {
+        "psr-4": {
+            "EugeneErg\\TelegramBotApiClient\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "EugeneErg\\TelegramBotApiClient\\Tests\\": "tests/",
+            "EugeneErg\\TelegramBotApiClient\\Tools\\": "tools/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.2.0"
+        }
+    },
+    "scripts": {
+        "generate": [
+            "@php tools/generate.php",
+            "@cs-fix"
+        ],
+        "cs-check": "php-cs-fixer check --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "phpstan": "phpstan analyse --memory-limit=2G",
+        "test": "phpunit",
+        "check": [
+            "@cs-check",
+            "@phpstan",
+            "@test"
+        ]
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
 }
