@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Serialization;
 
-use EugeneErg\TelegramBotApiClient\Application\Bot;
-use EugeneErg\TelegramBotApiClient\Domain\Method\MethodInterface;
-use EugeneErg\TelegramBotApiClient\Domain\Type\UnknownVariantInterface;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawApi;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\UnknownVariantInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\FieldDefinition;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Schema;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\ListType;
@@ -23,7 +23,7 @@ use ReflectionMethod;
  */
 final class GeneratedSchemaTest extends TestCase
 {
-    private const METHOD_NAMESPACE = 'EugeneErg\TelegramBotApiClient\Domain\Method\\';
+    private const METHOD_NAMESPACE = 'EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\\';
 
     private Schema $schema;
 
@@ -82,7 +82,7 @@ final class GeneratedSchemaTest extends TestCase
 
     public function testEveryMethodMatchesItsClassAndFacade(): void
     {
-        $facade = new ReflectionClass(Bot::class);
+        $facade = new ReflectionClass(RawApi::class);
 
         foreach ($this->schema->methodNames() as $name) {
             $class = self::METHOD_NAMESPACE . ucfirst($name);
@@ -95,11 +95,11 @@ final class GeneratedSchemaTest extends TestCase
             self::assertNotNull($result);
             $this->assertTypeResolvable($result, $name);
 
-            self::assertTrue($facade->hasMethod($name), 'Bot::' . $name . '() is missing');
+            self::assertTrue($facade->hasMethod($name), 'RawApi::' . $name . '() is missing');
             self::assertCount(
                 count($this->schema->methodParameters($name)),
                 $facade->getMethod($name)->getParameters(),
-                'Bot::' . $name . '() parameters',
+                'RawApi::' . $name . '() parameters',
             );
         }
     }

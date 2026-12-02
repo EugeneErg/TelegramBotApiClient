@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Api;
 
-use EugeneErg\TelegramBotApiClient\Domain\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\SerializationException;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
 use JsonException;
 

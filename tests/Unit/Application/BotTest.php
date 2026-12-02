@@ -4,99 +4,227 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Application;
 
-use EugeneErg\TelegramBotApiClient\Application\Bot;
 use EugeneErg\TelegramBotApiClient\Application\Exception\FileDownloadException;
-use EugeneErg\TelegramBotApiClient\Domain\Method\GetFile;
-use EugeneErg\TelegramBotApiClient\Domain\Method\MethodInterface;
-use EugeneErg\TelegramBotApiClient\Domain\Method\SendMessage;
-use EugeneErg\TelegramBotApiClient\Domain\Type\Chat;
-use EugeneErg\TelegramBotApiClient\Domain\Type\File;
-use EugeneErg\TelegramBotApiClient\Domain\Type\Message;
-use EugeneErg\TelegramBotApiClient\Tests\Double\FakeApiClient;
-use EugeneErg\TelegramBotApiClient\Tests\Double\FakeFileDownloader;
-use LogicException;
+use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackData;
+use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
+use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\CallbackButton;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
+use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Text;
+use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
+use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
+use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
+use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
+use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSecret;
+use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
+use EugeneErg\TelegramBotApiClient\Tests\Double\FakeHttpClient;
+use EugeneErg\TelegramBotApiClient\Tests\Double\FakeRawClient;
+use EugeneErg\TelegramBotApiClient\Tests\Double\Fixtures;
+use EugeneErg\TelegramBotApiClient\Tests\Double\Gateways;
+use EugeneErg\TelegramBotApiClient\Tests\Double\Mappers;
+use EugeneErg\TelegramBotApiClient\Tests\Double\Wire;
+use Nyholm\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
 final class BotTest extends TestCase
 {
-    public function testFacadeBuildsMethodObject(): void
+    public function testSendReturnsDomainMessage(): void
     {
-        $sent = new Message(1, 1_700_000_000, new Chat(42, 'private'), text: 'Hi');
-        $client = new FakeApiClient(static fn(MethodInterface $method): Message => $sent);
+        $client = (new FakeRawClient())->willReturn($this->wireMessage(5, ['text' => 'Hi']));
 
-        $result = (new Bot($client, new FakeFileDownloader()))->sendMessage(text: 'Hi', chatId: 42, protectContent: true);
+        $message = Gateways::bot($client)->send(TextMessage::plain('Hi'), new ChatId(42));
 
-        self::assertSame($sent, $result);
-        self::assertEquals([new SendMessage(text: 'Hi', chatId: 42, protectContent: true)], $client->calls);
+        self::assertInstanceOf(Text::class, $message->content);
+        self::assertEquals(new M\SendMessage(text: 'Hi', chatId: 42), $client->lastCall());
     }
 
-    public function testCallExecutesPreparedMethod(): void
+    public function testReplyKeepsTopicAndBusinessConnection(): void
     {
-        $client = new FakeApiClient(static fn(MethodInterface $method): bool => true);
-        $method = new GetFile('id');
+        $client = (new FakeRawClient())->willReturn($this->wireMessage(6, ['text' => 'ok']));
+        $incoming = $this->domainMessage(['message_thread_id' => 9, 'is_topic_message' => true, 'business_connection_id' => 'bc', 'text' => 'q']);
 
-        (new Bot($client, new FakeFileDownloader()))->call($method);
+        Gateways::bot($client)->reply($incoming, TextMessage::plain('ok'));
 
-        self::assertSame([$method], $client->calls);
+        $call = $client->lastCall();
+        self::assertInstanceOf(M\SendMessage::class, $call);
+        self::assertSame(42, $call->chatId);
+        self::assertSame(9, $call->messageThreadId);
+        self::assertSame('bc', $call->businessConnectionId);
+        self::assertSame(1, $call->replyParameters?->messageId);
     }
 
-    public function testDownloadsByFileId(): void
+    public function testAlbum(): void
     {
-        $client = new FakeApiClient(static fn(MethodInterface $method): File => $method instanceof GetFile
-            ? new File($method->fileId, 'unique', filePath: 'documents/file_1.pdf')
-            : throw new LogicException('Unexpected call'));
-        $downloader = new FakeFileDownloader(['documents/file_1.pdf' => 'PDF']);
+        $client = (new FakeRawClient())->willReturn([
+            $this->wireMessage(1, ['photo' => [Fixtures::photoSize('a', 10)]]),
+            $this->wireMessage(2, ['photo' => [Fixtures::photoSize('b', 10)]]),
+        ]);
 
-        self::assertSame('PDF', (new Bot($client, $downloader))->downloadFile('file-id'));
-        self::assertEquals([new GetFile('file-id')], $client->calls);
+        $messages = Gateways::bot($client)->sendAlbum(new Album(new PhotoMessage(new FileId('a')), new PhotoMessage(new FileId('b'))), new ChatId(1));
+
+        self::assertCount(2, $messages);
+        self::assertInstanceOf(M\SendMediaGroup::class, $client->lastCall());
     }
 
-    public function testDownloadsKnownFileWithoutExtraCall(): void
+    public function testEditingChatAndInlineMessages(): void
     {
-        $client = new FakeApiClient(static fn(): never => throw new LogicException('Unexpected call'));
-        $downloader = new FakeFileDownloader(['a.jpg' => 'JPEG']);
+        $client = (new FakeRawClient())->willReturn($this->wireMessage(1, ['text' => 'new']), true);
+        $bot = Gateways::bot($client);
+        $keyboard = InlineKeyboard::singleButton(new CallbackButton('Again', new CallbackData('again')));
 
-        self::assertSame('JPEG', (new Bot($client, $downloader))->downloadFile(new File('id', 'u', filePath: 'a.jpg')));
+        $edited = $bot->editText($this->domainMessage(['text' => 'old', 'business_connection_id' => 'bc']), MessageText::plain('new'), $keyboard);
+        $inline = $bot->editText(new InlineMessageId('im'), MessageText::plain('new'));
+
+        self::assertInstanceOf(Message::class, $edited);
+        self::assertNull($inline);
+        self::assertInstanceOf(M\EditMessageText::class, $client->calls[0]);
+        self::assertSame('bc', $client->calls[0]->businessConnectionId);
+        self::assertSame(42, $client->calls[0]->chatId);
+        self::assertNotNull($client->calls[0]->replyMarkup);
+        self::assertInstanceOf(M\EditMessageText::class, $client->calls[1]);
+        self::assertSame('im', $client->calls[1]->inlineMessageId);
     }
 
-    public function testRefreshesFileWithoutPath(): void
+    public function testEditCaptionAndKeyboard(): void
     {
-        $client = new FakeApiClient(static fn(): File => new File('id', 'u', filePath: 'b.jpg'));
+        $client = (new FakeRawClient())->willReturn($this->wireMessage(1, ['text' => 'x']), $this->wireMessage(1, ['text' => 'x']));
+        $target = new ChatMessage(new ChatId(1), new MessageId(1));
 
-        self::assertSame('B', (new Bot($client, new FakeFileDownloader(['b.jpg' => 'B'])))->downloadFile(new File('id', 'u')));
-        self::assertCount(1, $client->calls);
+        Gateways::bot($client)->editCaption($target, null);
+        Gateways::bot($client)->editKeyboard($target, null);
+
+        self::assertEquals(new M\EditMessageCaption(chatId: 1, messageId: 1), $client->calls[0]);
+        self::assertEquals(new M\EditMessageReplyMarkup(chatId: 1, messageId: 1), $client->calls[1]);
     }
 
-    public function testFailsWhenFileIsNotDownloadable(): void
+    public function testDeletesInBatches(): void
     {
-        $client = new FakeApiClient(static fn(): File => new File('id', 'u'));
+        $client = new FakeRawClient(static fn(): bool => true);
+        $ids = array_map(static fn(int $id): MessageId => new MessageId($id), range(1, 150));
+
+        Gateways::bot($client)->deleteMany(new ChatId(1), ...$ids);
+        Gateways::bot($client)->delete(new ChatMessage(new ChatId(1), new MessageId(7)));
+
+        self::assertCount(3, $client->calls);
+        self::assertInstanceOf(M\DeleteMessages::class, $client->calls[0]);
+        self::assertCount(100, $client->calls[0]->messageIds);
+        self::assertInstanceOf(M\DeleteMessages::class, $client->calls[1]);
+        self::assertCount(50, $client->calls[1]->messageIds);
+        self::assertEquals(new M\DeleteMessage(1, 7), $client->calls[2]);
+    }
+
+    public function testSmallOperations(): void
+    {
+        $client = new FakeRawClient(static fn(): bool => true);
+        $bot = Gateways::bot($client);
+
+        $bot->pin(new ChatMessage(new ChatId(1), new MessageId(2)), silent: true);
+        $bot->unpin(new ChatId(1));
+        $bot->showAction(new ChatId(1), ChatAction::UploadPhoto);
+        $bot->answerCallback(new CallbackQueryId('cb'), 'Done', alert: true, url: new Url('https://t.me/bot?start=x'), cacheTime: Duration::seconds(5));
+        $bot->deleteWebhook(true);
+
+        self::assertEquals([
+            new M\PinChatMessage(1, 2, disableNotification: true),
+            new M\UnpinChatMessage(1),
+            new M\SendChatAction(1, 'upload_photo'),
+            new M\AnswerCallbackQuery('cb', 'Done', true, 'https://t.me/bot?start=x', 5),
+            new M\DeleteWebhook(true),
+        ], $client->calls);
+    }
+
+    public function testForwardAndCopy(): void
+    {
+        $client = (new FakeRawClient())->willReturn($this->wireMessage(3, ['text' => 'x']), new W\MessageId(8));
+        $bot = Gateways::bot($client);
+
+        $bot->forward($this->domainMessage(['text' => 'x']), new ChatId(2));
+        $copy = $bot->copy(new ChatMessage(new ChatId(1), new MessageId(1)), new ChatId(2));
+
+        self::assertSame(8, $copy->value);
+        self::assertEquals(new M\ForwardMessage(chatId: 2, fromChatId: 42, messageId: 1), $client->calls[0]);
+    }
+
+    public function testWebhookSettings(): void
+    {
+        $client = new FakeRawClient(static fn(): bool => true);
+
+        Gateways::bot($client)->setWebhook(new WebhookSettings(
+            new Url('https://example.com/hook'),
+            new WebhookSecret('s3cret'),
+            maxConnections: 10,
+            allowedUpdates: [UpdateType::Message, UpdateType::CallbackQuery],
+        ));
+
+        self::assertEquals(
+            new M\SetWebhook('https://example.com/hook', maxConnections: 10, allowedUpdates: ['message', 'callback_query'], secretToken: 's3cret'),
+            $client->lastCall(),
+        );
+    }
+
+    public function testMe(): void
+    {
+        $client = (new FakeRawClient())->willReturn(Wire::hydrate(Fixtures::botInfo(), W\BotFullInfo::class));
+
+        self::assertSame('test_bot', Gateways::bot($client)->me()->username?->value);
+    }
+
+    public function testDownloadPreparesFileFirst(): void
+    {
+        $client = (new FakeRawClient())->willReturn(new W\File('f', 'u', 3, 'docs/a.txt'));
+        $http = (new FakeHttpClient())->willReturn(new Response(200, [], 'abc'));
+
+        self::assertSame('abc', Gateways::bot($client, $http)->download(new FileId('f')));
+        self::assertEquals(new M\GetFile('f'), $client->lastCall());
+    }
+
+    public function testDownloadUnavailableFile(): void
+    {
+        $client = (new FakeRawClient())->willReturn(new W\File('f', 'u'));
 
         $this->expectException(FileDownloadException::class);
-        $this->expectExceptionMessage('File "id" is not available for download.');
 
-        (new Bot($client, new FakeFileDownloader()))->downloadFile('id');
+        Gateways::bot($client)->download(new FileId('f'));
     }
 
-    public function testDownloadsToPath(): void
+    public function testDownloadToPath(): void
     {
-        $client = new FakeApiClient(static fn(): never => throw new LogicException('Unexpected call'));
-        $bot = new Bot($client, new FakeFileDownloader(['a.txt' => 'content']));
+        $client = (new FakeRawClient())->willReturn(new W\File('f', 'u', 3, 'a.txt'));
+        $http = (new FakeHttpClient())->willReturn(new Response(200, [], 'abc'));
         $path = sys_get_temp_dir() . '/tg-' . bin2hex(random_bytes(4));
 
         try {
-            $bot->downloadFileTo(new File('id', 'u', filePath: 'a.txt'), $path);
-            self::assertSame('content', file_get_contents($path));
+            Gateways::bot($client, $http)->downloadTo(new FileId('f'), $path);
+            self::assertSame('abc', file_get_contents($path));
         } finally {
             @unlink($path);
         }
     }
 
-    public function testDownloadToUnwritablePath(): void
+    /**
+     * @param array<string, mixed> $extra
+     */
+    private function wireMessage(int $id, array $extra): W\Message
     {
-        $client = new FakeApiClient(static fn(): never => throw new LogicException('Unexpected call'));
+        return Wire::hydrate(Fixtures::message($id, $extra), W\Message::class);
+    }
 
-        $this->expectException(FileDownloadException::class);
-
-        (new Bot($client, new FakeFileDownloader(['a.txt' => 'x'])))->downloadFileTo(new File('id', 'u', filePath: 'a.txt'), '/missing-dir/x/y');
+    /**
+     * @param array<string, mixed> $extra
+     */
+    private function domainMessage(array $extra): Message
+    {
+        return Mappers::messages()->message($this->wireMessage(1, $extra));
     }
 }

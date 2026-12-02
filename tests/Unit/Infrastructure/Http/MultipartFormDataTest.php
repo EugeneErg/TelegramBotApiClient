@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Http;
 
-use EugeneErg\TelegramBotApiClient\Domain\Type\InputFile;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Http\MultipartFormData;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
 use PHPUnit\Framework\TestCase;
 
 final class MultipartFormDataTest extends TestCase

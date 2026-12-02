@@ -8,11 +8,11 @@ use EugeneErg\TelegramBotApiClient\Tools\Generator\Spec\FieldSpec;
 use EugeneErg\TelegramBotApiClient\Tools\Generator\Spec\MethodSpec;
 
 /**
- * Renders the BotMethods trait: one typed method per Bot API method.
+ * Renders the RawApiMethods trait: one typed method per Bot API method.
  */
 final class FacadeRenderer extends PhpRenderer
 {
-    public const NAMESPACE = self::ROOT_NAMESPACE . '\Application';
+    public const NAMESPACE = self::ROOT_NAMESPACE . '\Infrastructure\Raw';
 
     public function render(): string
     {
@@ -27,7 +27,7 @@ final class FacadeRenderer extends PhpRenderer
         }
 
         $doc = [
-            'Typed shortcuts for every Bot API method.',
+            'Typed shortcuts for every Bot API method (wire-level, see RawApi).',
             '',
             $this->generatedNote(),
         ];
@@ -45,7 +45,7 @@ final class FacadeRenderer extends PhpRenderer
             . "     */\n"
             . "    abstract public function call(MethodInterface \$method): mixed;\n";
 
-        return $this->file(self::NAMESPACE, $uses, $this->docBlock($doc) . "trait BotMethods\n{\n" . $body . "}\n");
+        return $this->file(self::NAMESPACE, $uses, $this->docBlock($doc) . "trait RawApiMethods\n{\n" . $body . "}\n");
     }
 
     /**

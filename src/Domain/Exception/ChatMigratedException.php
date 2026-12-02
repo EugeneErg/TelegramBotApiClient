@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Exception;
 
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use LogicException;
 
 /**
@@ -11,9 +12,8 @@ use LogicException;
  */
 final class ChatMigratedException extends ApiException
 {
-    public function getMigrateToChatId(): int
+    public function getMigrateToChatId(): ChatId
     {
-        return $this->getParameters()->migrateToChatId
-            ?? throw new LogicException('Response parameters do not contain migrate_to_chat_id.');
+        return new ChatId($this->migrateToChatIdValue() ?? throw new LogicException('migrate_to_chat_id is missing.'));
     }
 }

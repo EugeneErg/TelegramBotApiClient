@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Exception;
 
-use EugeneErg\TelegramBotApiClient\Domain\Type\ResponseParameters;
 use RuntimeException;
 use Throwable;
 
@@ -17,7 +16,8 @@ class ApiException extends RuntimeException implements TelegramExceptionInterfac
         private readonly string $method,
         private readonly int $errorCode,
         private readonly string $description,
-        private readonly ?ResponseParameters $parameters = null,
+        private readonly ?int $retryAfter = null,
+        private readonly ?int $migrateToChatId = null,
         ?Throwable $previous = null,
     ) {
         parent::__construct(sprintf('Telegram method "%s" failed (%d): %s', $method, $errorCode, $description), $errorCode, $previous);
@@ -27,20 +27,22 @@ class ApiException extends RuntimeException implements TelegramExceptionInterfac
         string $method,
         int $errorCode,
         string $description,
-        ?ResponseParameters $parameters = null,
+        ?int $retryAfter = null,
+        ?int $migrateToChatId = null,
     ): self {
-        return match (true) {
-            $parameters?->retryAfter !== null => new TooManyRequestsException($method, $errorCode, $description, $parameters),
-            $parameters?->migrateToChatId !== null => new ChatMigratedException($method, $errorCode, $description, $parameters),
-            $errorCode === 400 => new BadRequestException($method, $errorCode, $description, $parameters),
-            $errorCode === 401 => new UnauthorizedException($method, $errorCode, $description, $parameters),
-            $errorCode === 403 => new ForbiddenException($method, $errorCode, $description, $parameters),
-            $errorCode === 404 => new NotFoundException($method, $errorCode, $description, $parameters),
-            $errorCode === 409 => new ConflictException($method, $errorCode, $description, $parameters),
-            $errorCode === 429 => new TooManyRequestsException($method, $errorCode, $description, $parameters),
-            $errorCode >= 500 => new ServerErrorException($method, $errorCode, $description, $parameters),
-            default => new self($method, $errorCode, $description, $parameters),
+        $class = match (true) {
+            $retryAfter !== null, $errorCode === 429 => TooManyRequestsException::class,
+            $migrateToChatId !== null => ChatMigratedException::class,
+            $errorCode === 400 => BadRequestException::class,
+            $errorCode === 401 => UnauthorizedException::class,
+            $errorCode === 403 => ForbiddenException::class,
+            $errorCode === 404 => NotFoundException::class,
+            $errorCode === 409 => ConflictException::class,
+            $errorCode >= 500 => ServerErrorException::class,
+            default => self::class,
         };
+
+        return new $class($method, $errorCode, $description, $retryAfter, $migrateToChatId);
     }
 
     public function getMethod(): string
@@ -58,8 +60,16 @@ class ApiException extends RuntimeException implements TelegramExceptionInterfac
         return $this->description;
     }
 
-    public function getParameters(): ?ResponseParameters
+    /**
+     * Seconds to wait before repeating the request (flood control).
+     */
+    protected function retryAfterSeconds(): ?int
     {
-        return $this->parameters;
+        return $this->retryAfter;
+    }
+
+    protected function migrateToChatIdValue(): ?int
+    {
+        return $this->migrateToChatId;
     }
 }

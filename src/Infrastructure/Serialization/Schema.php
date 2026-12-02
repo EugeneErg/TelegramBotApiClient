@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Serialization;
 
-use EugeneErg\TelegramBotApiClient\Domain\Type\InputFile;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\TypeParser;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\TypeRef;
 
@@ -17,7 +17,7 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\TypeRef;
  */
 final class Schema
 {
-    private const DOMAIN_TYPE_NAMESPACE = 'EugeneErg\TelegramBotApiClient\Domain\Type';
+    private const RAW_TYPE_NAMESPACE = 'EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type';
 
     private readonly TypeParser $parser;
 
@@ -38,7 +38,7 @@ final class Schema
         private readonly array $constants,
         private readonly array $unions,
         private readonly array $methods,
-        private readonly string $typeNamespace = self::DOMAIN_TYPE_NAMESPACE,
+        private readonly string $typeNamespace = self::RAW_TYPE_NAMESPACE,
     ) {
         $this->parser = new TypeParser();
     }

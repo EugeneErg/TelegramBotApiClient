@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Serialization;
 
-use EugeneErg\TelegramBotApiClient\Domain\Type\InputFile;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
 
 /**
  * Collects files that must be uploaded as separate multipart/form-data parts.

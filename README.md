@@ -1,18 +1,24 @@
 # Telegram Bot API Client
 
-Полностью типизированный PHP-клиент для [Telegram Bot API](https://core.telegram.org/bots/api).
-Все типы и методы API генерируются из машиночитаемой спецификации, поэтому покрытие полное
-(сейчас **Bot API 10.5**: 426 типов, 194 метода), а обновление на новую версию API — одна команда.
+PHP-клиент Telegram Bot API с моделью предметной области: правила API выражены в типах, а не в документации.
 
-- PHP 8.2+, неизменяемые `readonly`-объекты, именованные аргументы;
-- результат каждого метода типизирован (`sendMessage(): Message`, `getUpdates(): list<Update>`), PHPStan выводит типы и для `call()` через generics;
-- полиморфные типы (`ChatMember`, `MessageOrigin`, `ReactionType`, …) — интерфейсы с конкретными вариантами; неизвестные новой версии варианты не ломают разбор, а сохраняются как `Unknown*` с исходными данными;
-- загрузка файлов (`InputFile`), в том числе вложенных (`InputMedia*` через `attach://`);
-- long polling с корректным подтверждением offset, ожиданием flood-control и ошибок сервера;
-- webhook: проверка `secret_token`, разбор `Update`, ответ методом прямо в теле webhook;
-- типизированные исключения (`TooManyRequestsException::getRetryAfter()`, `ChatMigratedException::getMigrateToChatId()`, …);
-- транспорт на ext-curl (keep-alive) или любой PSR-18 клиент; поддержка собственного Bot API сервера и тестового окружения;
-- токен не попадает в сообщения об ошибках и в `var_dump`.
+```php
+$bot = Telegram::create($token)->bot();
+
+$bot->send(
+    new PhotoMessage(LocalFile::fromPath('/tmp/cat.jpg'), MessageText::html('<b>Кот</b>'), hasSpoiler: true),
+    to: new ChatId(42),
+    markup: InlineKeyboard::singleButton(new CallbackButton('Ещё', new CallbackData('more'))),
+);
+```
+
+- **Инварианты в типах.** Кнопка делает ровно одно действие; кнопки оплаты и игры — только первыми; callback-данные — 1–64 байта; видеосообщение нельзя отправить по URL (`FileId|LocalFile`); у альбома 2–10 элементов, аудио только с аудио; текст — либо разметка, либо entities, но не то и другое.
+- **Сообщение = конверт + содержимое.** `$message->content instanceof Text` гарантирует текст; служебные события — отдельные классы.
+- **Ничего не теряется.** То, что модель ещё не покрывает, приходит как `UnsupportedContent` / `UnsupportedUpdate` с исходными данными; варианты из новых версий API — как `Unknown*`.
+- **Полнота под контролем.** Реестр покрытия перечисляет каждое поле каждого используемого типа и метода Bot API со статусом; новое поле в API валит сборку, пока ему не назначат статус.
+- **PSR:** HTTP на PSR-18/17/7 (любой клиент; встроенный cURL-клиент по умолчанию), логирование PSR-3, события update'ов через PSR-14.
+- **Надёжность:** повтор 429 всегда, а 5xx и сетевых ошибок — только для читающих методов (отправка не дублируется); токен не попадает в логи и исключения.
+- PHP 8.2+, PHPStan level max + strict rules, PHP CS Fixer, 230+ тестов, включая сквозные с настоящим cURL.
 
 ## Установка
 
@@ -20,184 +26,159 @@
 composer require eugeneerg/telegram-bot-api-client
 ```
 
-## Быстрый старт
+Нужны ext-json и ext-mbstring. Для встроенного HTTP-клиента — ext-curl; иначе подойдёт любой PSR-18 клиент (Guzzle, Symfony HttpClient), его найдёт `php-http/discovery`.
+
+## Отправка
 
 ```php
-use EugeneErg\TelegramBotApiClient\Domain\Enum\ParseMode;
-use EugeneErg\TelegramBotApiClient\Domain\Type\InlineKeyboardButton;
-use EugeneErg\TelegramBotApiClient\Domain\Type\InlineKeyboardMarkup;
-use EugeneErg\TelegramBotApiClient\Domain\Type\InputFile;
-use EugeneErg\TelegramBotApiClient\Infrastructure\BotFactory;
+use EugeneErg\TelegramBotApiClient\Telegram;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\{ChatId, ChatUsername};
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\{TextMessage, Album, PhotoMessage, VideoMessage, SendOptions, ReplyTo};
+use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
-$bot = BotFactory::create('123456:ABC-DEF...');
+$bot = Telegram::create('123456:ABC-DEF...')->bot();
 
-$me = $bot->getMe();
+$bot->send(TextMessage::html('<b>Привет</b>, ' . MessageText::escapeHtml($name)), new ChatId(42));
+$bot->send(TextMessage::plain('В канал'), new ChatUsername('@my_channel'), options: (new SendOptions())->silently());
 
-$message = $bot->sendMessage(
-    text: '<b>Привет!</b>',
-    chatId: 42,
-    parseMode: ParseMode::Html->value,
-    replyMarkup: new InlineKeyboardMarkup([
-        [new InlineKeyboardButton('Документация', url: 'https://core.telegram.org/bots/api')],
-    ]),
-);
-
-$bot->sendPhoto(InputFile::fromPath('/tmp/cat.jpg'), chatId: 42, caption: 'Кот');
+$bot->sendAlbum(new Album(
+    new PhotoMessage(LocalFile::fromPath('/tmp/1.jpg'), MessageText::plain('Подпись')),
+    new VideoMessage(new FileId('BAACAgIAAxkBAAI...')),
+), new ChatId(42));
 ```
 
-Каждый метод API доступен и как объект — его можно собрать заранее, положить в очередь и выполнить позже:
+Ответ на полученное сообщение сохраняет тему форума и business-подключение автоматически:
 
 ```php
-use EugeneErg\TelegramBotApiClient\Domain\Method\SendMessage;
-
-$message = $bot->call(new SendMessage(text: 'Привет', chatId: 42)); // Message
+$bot->reply($message, TextMessage::plain('Принято'));
 ```
 
-### Альбомы и вложенные файлы
+Правка, удаление, пересылка — по самому сообщению или по адресу `ChatMessage`; для inline-сообщений — по `InlineMessageId` (тогда Telegram не возвращает сообщение, и тип результата это отражает):
 
 ```php
-use EugeneErg\TelegramBotApiClient\Domain\Type\InputMediaPhoto;
-
-$bot->sendMediaGroup(42, [
-    new InputMediaPhoto(InputFile::fromPath('/tmp/1.jpg'), caption: 'Новый файл'),
-    new InputMediaPhoto('AgACAgIAAxkBAAIB...'), // file_id или URL
-]);
-```
-
-### Скачивание файлов
-
-```php
-$contents = $bot->downloadFile($message->document->fileId); // getFile + загрузка
-$bot->downloadFileTo($message->document->fileId, '/tmp/document.pdf');
+$edited = $bot->editText($message, MessageText::plain('Новый текст'));   // Message
+$bot->editText(new InlineMessageId($id), MessageText::plain('...'));     // null
+$bot->deleteMany($chatId, ...$ids);  // любое количество, пачками по 100
 ```
 
 ## Получение обновлений
 
-### Long polling
+### Long polling и события (PSR-14)
 
 ```php
-use EugeneErg\TelegramBotApiClient\Application\Update\LongPolling;
-use EugeneErg\TelegramBotApiClient\Domain\Enum\UpdateType;
+use EugeneErg\TelegramBotApiClient\Application\Update\UpdateDispatcher;
+use EugeneErg\TelegramBotApiClient\Domain\Update\{MessageReceived, CallbackQueryReceived, MessageEvent};
+use EugeneErg\TelegramBotApiClient\Infrastructure\Event\{EventDispatcher, ListenerProvider};
 
-$polling = new LongPolling($bot, timeout: 30, allowedUpdates: [UpdateType::Message->value]);
+$telegram = Telegram::create($token);
+$bot = $telegram->bot();
 
-foreach ($polling->listen() as $update) {
-    // offset подтверждается только после обработки: при падении обновление придёт снова
-    if ($update->message?->text !== null) {
-        $bot->sendMessage(text: $update->message->text, chatId: $update->message->chat->id);
-    }
-}
+$listeners = (new ListenerProvider())
+    ->listen(MessageReceived::class, function (MessageReceived $event) use ($bot): void {
+        $message = $event->message;
+
+        if ($message->content instanceof Text && $message->content->text->leadingCommand() === '/start') {
+            $bot->reply($message, TextMessage::plain('Привет!'));
+        }
+    })
+    ->listen(CallbackQueryReceived::class, fn(CallbackQueryReceived $event) => $bot->answerCallback($event->query, 'Готово'));
+
+(new UpdateDispatcher(new EventDispatcher($listeners)))->dispatchAll($telegram->longPolling()->listen());
 ```
 
-`listen()` сам выжидает `retry_after` при флуд-контроле и повторяет запрос при 5xx; `poll()` возвращает одну пачку.
+Встроенные `ListenerProvider`/`EventDispatcher` — минимальная реализация PSR-14; в фреймворке передайте его диспетчер. Подписываться можно на интерфейсы: `MessageEvent` ловит и новые, и отредактированные сообщения и посты.
+
+`LongPolling::listen()` подтверждает update только после обработки (при падении он придёт снова), выжидает флуд-контроль и временные ошибки; `poll()` возвращает одну пачку.
 
 ### Webhook
 
 ```php
 use EugeneErg\TelegramBotApiClient\Application\Update\WebhookRequestParser;
+use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\{WebhookSecret, WebhookSettings};
 
-$bot->setWebhook('https://example.com/telegram', secretToken: 's3cret');
+$secret = WebhookSecret::generate();
+$bot->setWebhook(new WebhookSettings(new Url('https://example.com/telegram'), $secret));
 
-$parser = BotFactory::createWebhookRequestParser('s3cret');
-$update = $parser->parse(
+$update = $telegram->webhookParser($secret)->parse(
     file_get_contents('php://input'),
     $_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] ?? null,
 );
-
-// Можно ответить вызовом метода прямо в теле ответа webhook (без файлов):
-header('Content-Type: application/json');
-echo BotFactory::createWebhookReplyEncoder()->encode(new SendMessage(text: 'Принято', chatId: $update->message->chat->id));
 ```
 
-## Полиморфные типы
+## Модель
+
+| Понятие | Типы |
+|---|---|
+| Чаты | `Chat` → `PrivateChat`, `Group`, `Supergroup`, `Channel`; адрес — `ChatReference` = `ChatId` \| `ChatUsername` |
+| Сообщение | `Message` (конверт) + `MessageContent`: `Text`, `Photo`, `Video`, `Animation`, `Audio`, `Document`, `Voice`, `VideoNote`, `Sticker`, `Location`, `Venue`, `Contact`, `Dice`, `ServiceEvent`…, `UnsupportedContent` |
+| Отправитель, пересылка, ответ | `UserSender` \| `ChatSender`; `Forward` с `UserOrigin`, `HiddenUserOrigin`, `ChatOrigin`, `ChannelOrigin`; `Reply` с `Quote` |
+| Текст | `FormattedText` (входящий, корректные смещения UTF-16), `MessageText` (исходящий: HTML, MarkdownV2 или entities), 22 вида `MessageEntity` |
+| Файлы | источник `FileSource` = `FileId` \| `RemoteFile` \| `LocalFile`; полученные — `PhotoSizes`, `VideoFile`, `AudioFile`… |
+| Клавиатуры | `InlineKeyboard` из `UrlButton`, `CallbackButton`, `WebAppButton`, `LoginButton`, `SwitchInlineQueryButton`, `CopyTextButton`, `GameButton`, `PayButton`…; `ReplyKeyboard`, `RemoveKeyboard`, `ForceReply` |
+| Обновления | `Update` = `UpdateId` + `UpdateEvent`: `MessageReceived`, `MessageEdited`, `ChannelPostPublished`, `ChannelPostEdited`, `CallbackQueryReceived`, `UnsupportedUpdate` |
+| Значения | `Duration`, `Url`, `GeoPoint`, идентификаторы-value objects (`MessageId`, `UserId`, `FileId`, …) |
+
+## Что ещё не покрыто доменом
+
+Работа идёт вертикалями (см. `docs/decisions.md`). Сейчас готова **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling. Дальше: **2** — inline-режим, платежи, опросы; **3** — остальное.
+
+Точное состояние — в реестре `Infrastructure\Mapping\Coverage`. Всё, чего нет в домене, доступно через низкоуровневый API, сгенерированный 1:1 из спецификации Bot API 10.5:
 
 ```php
-use EugeneErg\TelegramBotApiClient\Domain\Type\ChatMemberAdministrator;
-use EugeneErg\TelegramBotApiClient\Domain\Type\UnknownVariantInterface;
-
-$member = $bot->getChatMember(chatId: -100123, userId: 42);
-
-match (true) {
-    $member instanceof ChatMemberAdministrator => ...,
-    $member instanceof UnknownVariantInterface => $member->getData(), // вариант из новой версии API
-    default => ...,
-};
+$telegram->raw()->sendPoll(question: 'Как дела?', options: [...], chatId: 42);
 ```
 
 ## Ошибки
 
-Все исключения библиотеки реализуют `Domain\Exception\TelegramExceptionInterface`.
+Все исключения реализуют `Domain\Exception\TelegramExceptionInterface`; временные (их можно повторить) — ещё и `RetryableExceptionInterface`.
 
 | Исключение | Когда |
 |---|---|
-| `BadRequestException`, `UnauthorizedException`, `ForbiddenException`, `NotFoundException`, `ConflictException`, `ServerErrorException` | API вернул `ok: false` с соответствующим кодом |
-| `TooManyRequestsException` | флуд-контроль, `getRetryAfter()` |
-| `ChatMigratedException` | группа стала супергруппой, `getMigrateToChatId()` |
-| `Infrastructure\Exception\TransportException` | сеть, таймаут, HTTP-ошибка при скачивании |
-| `Infrastructure\Exception\InvalidResponseException` | ответ не является JSON Bot API |
-| `Infrastructure\Exception\HydrationException` | данные не соответствуют схеме типа |
+| `BadRequestException`, `UnauthorizedException`, `ForbiddenException`, `NotFoundException`, `ConflictException` | API вернул ошибку с соответствующим кодом |
+| `TooManyRequestsException` | флуд-контроль, `getRetryAfter(): DateInterval` |
+| `ChatMigratedException` | группа стала супергруппой, `getMigrateToChatId(): ChatId` |
+| `ServerErrorException`, `TransportException` | 5xx, сеть, таймаут |
+| `MappingException`, `HydrationException` | ответ не соответствует модели |
 
 ## Настройка
 
 ```php
-use EugeneErg\TelegramBotApiClient\Infrastructure\Http\CurlHttpTransport;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Http\Psr18HttpTransport;
-
-// cURL с прокси и своими таймаутами
-$bot = BotFactory::create($token, new CurlHttpTransport(timeout: 60, connectTimeout: 5, options: [
-    CURLOPT_PROXY => 'socks5h://127.0.0.1:1080',
-]));
-
-// любой PSR-18 клиент
-$bot = BotFactory::create($token, new Psr18HttpTransport($client, $requestFactory, $streamFactory));
-
-// свой Bot API сервер (--local) и тестовое окружение
-$bot = BotFactory::create($token, baseUrl: 'http://localhost:8081', testEnvironment: true, allowLocalFiles: true);
+$telegram = Telegram::create(
+    $token,
+    httpClient: $anyPsr18Client,        // таймаут клиента должен быть больше таймаута long polling (25 с)
+    logger: $psr3Logger,
+    baseUrl: 'http://localhost:8081',   // свой Bot API сервер
+    testEnvironment: true,
+    allowLocalFiles: true,              // сервер запущен с --local
+    maxAttempts: 3,
+);
 ```
 
 ## Архитектура
 
-Слои по DDD, зависимости направлены только внутрь (проверяется `tests/Unit/ArchitectureTest.php`):
-
 ```
 src/
-├── Domain/                 модель Bot API, без зависимостей
-│   ├── Type/               426 типов (readonly VO) и интерфейсы полиморфных типов   [генерируется]
-│   ├── Method/             194 метода-запроса, MethodInterface<TResult>              [генерируется]
-│   ├── Enum/               ParseMode, ChatAction, UpdateType                          [UpdateType генерируется]
-│   ├── ValueObject/        BotToken
-│   └── Exception/          ApiException и его подтипы
-├── Application/            сценарии: Bot (фасад), LongPolling, WebhookRequestParser
-│   └── Port/               ApiClientInterface, FileDownloaderInterface, UpdateDeserializerInterface
-└── Infrastructure/         реализации портов
-    ├── Api/                HttpApiClient, RequestFactory, ResponseDecoder, HttpFileDownloader, webhook
-    ├── Http/               HttpTransportInterface, CurlHttpTransport, Psr18HttpTransport, multipart
-    ├── Serialization/      Schema (+ GeneratedSchema), Hydrator, Normalizer
-    └── BotFactory.php      composition root
+├── Domain/           модель предметной области; ни от чего не зависит
+├── Application/      Bot (фасад), LongPolling, WebhookRequestParser, UpdateDispatcher, порты
+├── Infrastructure/
+│   ├── Raw/          типы и методы Bot API 1:1 со спецификацией   [генерируется]
+│   ├── Mapping/      антикоррупционный слой: Inbound, Outbound, реестр покрытия
+│   ├── Gateway/      адаптеры портов Application (по одному на порт)
+│   ├── Api/          HTTP-клиент Bot API, повторы, скачивание файлов
+│   ├── Http/         PSR-18 клиент на cURL, multipart
+│   ├── Serialization/ гидратор и нормализатор по сгенерированной схеме
+│   └── Event/        минимальная реализация PSR-14
+└── Telegram.php      composition root
 ```
 
-Доменные объекты не знают о JSON: соответствие полей (`message_id` ↔ `$messageId`), типы полей и правила
-выбора варианта полиморфного типа описаны в сгенерированной схеме `GeneratedSchema`, по которой работают
-универсальные `Hydrator` и `Normalizer`. Каждая зависимость передаётся через конструктор и заменяема.
-
-## Генерация кода
-
-Спецификация лежит в `tools/spec/api.json` (формат [telegram-bot-api-spec](https://github.com/PaulSonOfLars/telegram-bot-api-spec)).
-
-```bash
-composer generate              # перегенерировать из tools/spec/api.json
-php tools/generate.php --update && composer cs-fix   # скачать свежую спецификацию и перегенерировать
-```
-
-Генератор перезаписывает и удаляет только файлы со своей пометкой; рукописные файлы (`InputFile`,
-`MethodInterface`, …) он не трогает. Тест `GeneratedCodeIsUpToDateTest` падает, если код в `src/`
-не соответствует спецификации.
+Правило зависимостей (Domain ← Application ← Infrastructure) проверяется тестом. Решения и отвергнутые альтернативы — в [`docs/decisions.md`](docs/decisions.md).
 
 ## Разработка
 
 ```bash
 composer check      # php-cs-fixer + phpstan (level max, strict rules) + phpunit
-composer cs-fix
-composer phpstan
-composer test
+composer generate   # перегенерировать нижний слой из tools/spec/api.json
+php tools/generate.php --update && composer cs-fix   # обновить спецификацию Bot API
 ```
+
+После обновления спецификации `CoverageTest` покажет новые поля Bot API, которым нужно назначить статус в реестре покрытия.

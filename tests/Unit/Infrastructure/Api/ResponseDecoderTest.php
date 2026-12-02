@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Api;
 
 use EugeneErg\TelegramBotApiClient\Domain\Exception\ApiException;
+use EugeneErg\TelegramBotApiClient\Domain\Exception\BadRequestException;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\ChatMigratedException;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\ForbiddenException;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TooManyRequestsException;
-use EugeneErg\TelegramBotApiClient\Domain\Type\BotFullInfo;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\ResponseDecoder;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\InvalidResponseException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\SerializationException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Http\HttpResponse;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\BotFullInfo;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Hydrator;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Schema;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Fixtures;
+use Nyholm\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
 final class ResponseDecoderTest extends TestCase
@@ -58,7 +59,7 @@ final class ResponseDecoderTest extends TestCase
             $this->decode('sendMessage', ['ok' => false, 'error_code' => 429, 'description' => 'Too Many Requests', 'parameters' => ['retry_after' => 5]], 429);
             self::fail('Exception expected');
         } catch (TooManyRequestsException $exception) {
-            self::assertSame(5, $exception->getRetryAfter());
+            self::assertSame(5, $exception->getRetryAfterSeconds());
         }
     }
 
@@ -86,7 +87,7 @@ final class ResponseDecoderTest extends TestCase
             $this->decode('getMe', ['ok' => false, 'error_code' => 400, 'description' => 'x', 'parameters' => ['retry_after' => 'soon']], 400);
             self::fail('Exception expected');
         } catch (ApiException $exception) {
-            self::assertNull($exception->getParameters());
+            self::assertInstanceOf(BadRequestException::class, $exception);
         }
     }
 
@@ -95,7 +96,7 @@ final class ResponseDecoderTest extends TestCase
         $this->expectException(InvalidResponseException::class);
         $this->expectExceptionMessage('Invalid response to "getMe" (HTTP 502): <html>Bad Gateway</html>');
 
-        $this->decoder->decode('getMe', new HttpResponse(502, '<html>Bad Gateway</html>'));
+        $this->decoder->decode('getMe', new Response(502, [], '<html>Bad Gateway</html>'));
     }
 
     public function testEnvelopeWithoutOk(): void
@@ -115,7 +116,7 @@ final class ResponseDecoderTest extends TestCase
     public function testLongBodyIsTruncatedInMessage(): void
     {
         try {
-            $this->decoder->decode('getMe', new HttpResponse(500, str_repeat('x', 1000)));
+            $this->decoder->decode('getMe', new Response(500, [], str_repeat('x', 1000)));
             self::fail('Exception expected');
         } catch (InvalidResponseException $exception) {
             self::assertLessThan(300, strlen($exception->getMessage()));
@@ -134,6 +135,6 @@ final class ResponseDecoderTest extends TestCase
      */
     private function decode(string $method, array $envelope, int $status = 200): mixed
     {
-        return $this->decoder->decode($method, new HttpResponse($status, json_encode($envelope, JSON_THROW_ON_ERROR)));
+        return $this->decoder->decode($method, new Response($status, [], json_encode($envelope, JSON_THROW_ON_ERROR)));
     }
 }

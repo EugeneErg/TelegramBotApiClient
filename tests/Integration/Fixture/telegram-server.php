@@ -50,6 +50,7 @@ switch ($matches[1]) {
     case 'sendPhoto':
         $file = $_FILES['photo'] ?? null;
         $respond(['ok' => true, 'result' => $message([
+            'photo' => [['file_id' => 'p', 'file_unique_id' => 'up', 'width' => 10, 'height' => 10]],
             'caption' => sprintf('%s:%d:%s:%s', $file['name'] ?? '-', $file['size'] ?? 0, $_POST['caption'] ?? '', $_POST['has_spoiler'] ?? ''),
         ])]);
         break;
@@ -60,7 +61,7 @@ switch ($matches[1]) {
 
         foreach ($media as $index => $item) {
             $name = str_starts_with($item['media'], 'attach://') ? substr($item['media'], 9) : null;
-            $result[] = $message(['message_id' => $index + 1, 'caption' => $name === null ? $item['media'] : ($_FILES[$name]['name'] ?? 'missing')]);
+            $result[] = $message(['message_id' => $index + 1, 'photo' => [['file_id' => 'p', 'file_unique_id' => 'up', 'width' => 10, 'height' => 10]], 'caption' => $name === null ? $item['media'] : ($_FILES[$name]['name'] ?? 'missing')]);
         }
 
         $respond(['ok' => true, 'result' => $result]);
@@ -75,7 +76,18 @@ switch ($matches[1]) {
         $respond(['ok' => true, 'result' => [['update_id' => 7, 'message' => $message(['text' => 'polled'])]]]);
         break;
 
+    case 'getMe':
+        $respond(['ok' => true, 'result' => [
+            'id' => 123456, 'is_bot' => true, 'first_name' => 'Test Bot', 'username' => 'test_bot',
+            'can_join_groups' => true, 'can_read_all_group_messages' => false, 'supports_guest_queries' => false,
+            'supports_inline_queries' => false, 'needs_inline_query_location' => false, 'can_connect_to_business' => false,
+            'has_main_web_app' => false, 'has_topics_enabled' => false, 'allows_users_to_create_topics' => false,
+            'has_topic_sidebar' => false, 'can_manage_bots' => false, 'supports_join_request_queries' => false,
+        ]]);
+        break;
+
     case 'getChat':
+    case 'sendDice':
         $respond(['ok' => false, 'error_code' => 429, 'description' => 'Too Many Requests: retry after 3', 'parameters' => ['retry_after' => 3]], 429);
         break;
 

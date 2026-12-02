@@ -9,7 +9,6 @@ use EugeneErg\TelegramBotApiClient\Tools\Generator\Render\MethodRenderer;
 use EugeneErg\TelegramBotApiClient\Tools\Generator\Render\PhpRenderer;
 use EugeneErg\TelegramBotApiClient\Tools\Generator\Render\SchemaRenderer;
 use EugeneErg\TelegramBotApiClient\Tools\Generator\Render\TypeRenderer;
-use EugeneErg\TelegramBotApiClient\Tools\Generator\Render\UpdateTypeRenderer;
 use EugeneErg\TelegramBotApiClient\Tools\Generator\Spec\ApiSpec;
 use LogicException;
 use RuntimeException;
@@ -20,6 +19,9 @@ use RuntimeException;
  */
 final class Generator
 {
+    public const TYPE_DIRECTORY = 'Infrastructure/Raw/Type';
+    public const METHOD_DIRECTORY = 'Infrastructure/Raw/Method';
+
     /** @var array<string, string> relative path => contents */
     private array $files = [];
 
@@ -47,23 +49,22 @@ final class Generator
         $methods = new MethodRenderer($this->model, $this->mapper);
 
         foreach ($this->model->objectTypes() as $type) {
-            $this->files['Domain/Type/' . $type->name . '.php'] = $types->renderObject($type);
+            $this->files[self::TYPE_DIRECTORY . '/' . $type->name . '.php'] = $types->renderObject($type);
         }
 
         foreach ($this->model->unions() as $union) {
-            $this->files['Domain/Type/' . $union->spec->name . '.php'] = $types->renderInterface($union);
+            $this->files[self::TYPE_DIRECTORY . '/' . $union->spec->name . '.php'] = $types->renderInterface($union);
 
             if ($union->fallback !== null) {
-                $this->files['Domain/Type/' . $union->fallback . '.php'] = $types->renderFallback($union);
+                $this->files[self::TYPE_DIRECTORY . '/' . $union->fallback . '.php'] = $types->renderFallback($union);
             }
         }
 
         foreach ($this->model->methods() as $method) {
-            $this->files['Domain/Method/' . MethodRenderer::className($method) . '.php'] = $methods->render($method);
+            $this->files[self::METHOD_DIRECTORY . '/' . MethodRenderer::className($method) . '.php'] = $methods->render($method);
         }
 
-        $this->files['Domain/Enum/UpdateType.php'] = (new UpdateTypeRenderer($this->model, $this->mapper))->render();
-        $this->files['Application/BotMethods.php'] = (new FacadeRenderer($this->model, $this->mapper))->render();
+        $this->files['Infrastructure/Raw/RawApiMethods.php'] = (new FacadeRenderer($this->model, $this->mapper))->render();
         $this->files['Infrastructure/Serialization/GeneratedSchema.php'] = (new SchemaRenderer($this->model, $this->mapper))->render();
 
         ksort($this->files);
@@ -81,7 +82,7 @@ final class Generator
         $files = $this->render();
         $removed = 0;
 
-        foreach (['Domain/Type', 'Domain/Method'] as $directory) {
+        foreach ([self::TYPE_DIRECTORY, self::METHOD_DIRECTORY] as $directory) {
             $paths = glob($sourceDirectory . '/' . $directory . '/*.php');
 
             foreach ($paths === false ? [] : $paths as $path) {
