@@ -37,6 +37,7 @@ final class Gateways
             new Gateway\BotSettingsAdapter($client, $mappers->outChats(), $mappers->outUsers(), $mappers->outFiles()),
             new Gateway\ForumAdapter($client, $mappers->outUsers(), $mappers->files()),
             new Gateway\BusinessAdapter($client, $mappers->business(), $mappers->outFiles()),
+            new Gateway\StickerAdapter($client, $mappers->files(), $mappers->outFiles()),
         );
     }
 }
