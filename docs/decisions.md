@@ -148,3 +148,11 @@ Value object обязателен, если строку можно прочит
 - **Темы** — в `ChatActions` (`createTopic()`, `renameTopic()`…), порт `ForumGateway`. Тема General — это `null` вместо темы: в Bot API для неё отдельные методы (`editGeneralForumTopic` и т. п.), вызывающему это знать незачем. Цвет иконки — enum из шести цветов, которые принимает Telegram; неизвестный цвет во входящих данных — `null`. Иконка темы меняется отдельным `setTopicIcon()`, `null` её убирает (в Bot API — пустая строка в общем методе правки).
 - **Служебные события** — классы, реализующие `ServiceEvent`. В `TopicEdited` различаются «иконку не меняли» и «иконку убрали» (`iconChanged` + `newIcon`), в `AutoDeleteTimerChanged` выключение — `null`.
 - **Кнопки выбора** — `RequestUsersButton` и `RequestChatButton::group()` / `channel()`: у групп есть фильтр по форуму, у каналов нет, поэтому фабрики. Фильтр `null` — «не важно».
+
+## 2026-12-02. Бизнес-аккаунты (3d)
+
+- Управление аккаунтом — `$bot->business($connection)` → `BusinessActions`, по образцу `$bot->chat()`. Принимает и сообщение, полученное через подключение: в обработчике бизнес-сообщения подключение под рукой только так.
+- Сообщения бизнес-аккаунта — `BusinessMessageReceived`/`BusinessMessageEdited`, они реализуют `MessageEvent`, поэтому общий обработчик сообщений видит и их; `reply()` отвечает от имени аккаунта (это было и раньше).
+- `BusinessConnection::allows()` учитывает `enabled`: право выключенного подключения бесполезно.
+- Баланс — `StarBalance` (звёзды и миллиардные доли), а не `Money`: у `XTR` нет дробных единиц.
+- Подарки бизнес-аккаунта (`getBusinessAccountGifts`, `convertGiftToStars`, `upgradeGift`, `transferGift`, `deleteBusinessAccountGift`) — вместе с подарками в 3e.
