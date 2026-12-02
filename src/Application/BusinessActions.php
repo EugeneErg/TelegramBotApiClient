@@ -21,6 +21,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Story\NewStory;
+use EugeneErg\TelegramBotApiClient\Domain\Story\Story;
+use EugeneErg\TelegramBotApiClient\Domain\Story\StoryId;
+use EugeneErg\TelegramBotApiClient\Domain\Story\StoryPeriod;
 use InvalidArgumentException;
 
 /**
@@ -196,6 +200,47 @@ final readonly class BusinessActions
     public function deleteGift(OwnedGift|OwnedGiftId $gift): void
     {
         $this->business->deleteGift($this->connection, self::gift($gift));
+    }
+
+    /**
+     * Posts a story on behalf of the business account.
+     *
+     * @param bool $keepOnPage keep the story on the profile after it expires
+     * @param bool $protect forbid forwarding and screenshots
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function postStory(NewStory $story, StoryPeriod $period = StoryPeriod::OneDay, bool $keepOnPage = false, bool $protect = false): Story
+    {
+        return $this->business->postStory($this->connection, $story, $period, $keepOnPage, $protect);
+    }
+
+    /**
+     * Reposts a story of another chat managed by the bot.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function repostStory(Story $story, StoryPeriod $period = StoryPeriod::OneDay, bool $keepOnPage = false, bool $protect = false): Story
+    {
+        return $this->business->repostStory($this->connection, $story, $period, $keepOnPage, $protect);
+    }
+
+    /**
+     * Replaces the content of a story posted by the bot.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function editStory(Story|StoryId $story, NewStory $content): Story
+    {
+        return $this->business->editStory($this->connection, $story instanceof Story ? $story->id : $story, $content);
+    }
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function deleteStory(Story|StoryId $story): void
+    {
+        $this->business->deleteStory($this->connection, $story instanceof Story ? $story->id : $story);
     }
 
     /**

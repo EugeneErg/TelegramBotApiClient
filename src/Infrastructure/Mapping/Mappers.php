@@ -39,6 +39,8 @@ final class Mappers
 
     private ?Inbound\BoostMapper $boosts = null;
 
+    private ?Outbound\StoryMapper $outStories = null;
+
     private ?Inbound\ChatMapper $chats = null;
 
     private ?Outbound\ChatMapper $outChats = null;
@@ -116,6 +118,11 @@ final class Mappers
     public function gifts(): Inbound\GiftMapper
     {
         return $this->gifts ??= new Inbound\GiftMapper($this->users(), $this->files(), $this->texts());
+    }
+
+    public function outStories(): Outbound\StoryMapper
+    {
+        return $this->outStories ??= new Outbound\StoryMapper($this->outFiles(), $this->outTexts(), $this->outReactions());
     }
 
     public function boosts(): Inbound\BoostMapper

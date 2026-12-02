@@ -169,12 +169,12 @@ final class InboundMappingTest extends TestCase
 
     public function testUnsupportedContentKeepsData(): void
     {
-        $content = $this->message(['story' => ['chat' => Fixtures::chat(5), 'id' => 77]])->content;
+        $content = $this->message(['chat_background_set' => ['type' => ['type' => 'chat_theme', 'theme_name' => 'Mint']]])->content;
 
         self::assertInstanceOf(Content\UnsupportedContent::class, $content);
-        self::assertSame('story', $content->kind);
-        self::assertIsArray($content->data['story']);
-        self::assertSame(77, $content->data['story']['id']);
+        self::assertSame('chat_background_set', $content->kind);
+        self::assertIsArray($content->data['chat_background_set']);
+        self::assertSame(['type' => 'chat_theme', 'theme_name' => 'Mint'], $content->data['chat_background_set']['type']);
     }
 
     public function testContentViolatingInvariantsBecomesUnsupported(): void
