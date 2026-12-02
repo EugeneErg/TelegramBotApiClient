@@ -25,6 +25,7 @@ final readonly class UpdateMapper
         private PollMapper $polls,
         private PaymentMapper $payments,
         private InlineMapper $inline,
+        private ChatMapper $chats,
         private Normalizer $normalizer,
     ) {}
 
@@ -89,6 +90,9 @@ final readonly class UpdateMapper
             $update->preCheckoutQuery !== null => new Update\PreCheckoutQueryReceived($this->payments->preCheckoutQuery($update->preCheckoutQuery)),
             $update->inlineQuery !== null => new Update\InlineQueryReceived($this->inline->query($update->inlineQuery)),
             $update->chosenInlineResult !== null => new Update\InlineResultChosen($this->inline->chosenResult($update->chosenInlineResult)),
+            $update->myChatMember !== null => new Update\BotMembershipChanged($this->chats->membershipChange($update->myChatMember)),
+            $update->chatMember !== null => new Update\MembershipChanged($this->chats->membershipChange($update->chatMember)),
+            $update->chatJoinRequest !== null => new Update\JoinRequestReceived($this->chats->joinRequest($update->chatJoinRequest)),
             default => $this->unsupported($update),
         };
     }
