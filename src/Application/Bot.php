@@ -20,6 +20,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\PaymentGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\StarGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\StickerGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\UserGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\WebhookGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Business\BusinessConnection;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQuery;
@@ -112,6 +113,7 @@ final readonly class Bot
         private GameGateway $games,
         private GiftGateway $gifts,
         private StarGateway $stars,
+        private UserGateway $users,
     ) {}
 
     /**
@@ -150,7 +152,7 @@ final readonly class Bot
      */
     public function chat(Chat|ChatReference|int $chat): ChatActions
     {
-        return new ChatActions($chat instanceof Chat ? $chat->id : self::chatReference($chat), $this->chats, $this->members, $this->forum);
+        return new ChatActions($chat instanceof Chat ? $chat->id : self::chatReference($chat), $this->chats, $this->members, $this->forum, $this->users);
     }
 
     /**
@@ -169,7 +171,7 @@ final readonly class Bot
             throw new InvalidArgumentException('Game score must be non-negative.');
         }
 
-        return $this->games->setScore(self::target($game), self::user($user), $score, $force, $editMessage);
+        return $this->games->setScore(self::target($game), self::userId($user), $score, $force, $editMessage);
     }
 
     /**
@@ -182,7 +184,15 @@ final readonly class Bot
      */
     public function gameHighScores(ChatMessage|Message|InlineMessageId $game, User|UserId|int $user): array
     {
-        return $this->games->highScores(self::target($game), self::user($user));
+        return $this->games->highScores(self::target($game), self::userId($user));
+    }
+
+    /**
+     * One user: profile photos, boosts, emoji status, verification.
+     */
+    public function user(User|UserId|int $user): UserActions
+    {
+        return new UserActions(self::userId($user), $this->users);
     }
 
     /**
@@ -597,7 +607,7 @@ final readonly class Bot
      */
     public function refundStarPayment(User|UserId|int $user, SuccessfulPayment|TelegramPaymentChargeId $payment): void
     {
-        $this->payments->refundStarPayment(self::user($user), $payment instanceof SuccessfulPayment ? $payment->telegramChargeId : $payment);
+        $this->payments->refundStarPayment(self::userId($user), $payment instanceof SuccessfulPayment ? $payment->telegramChargeId : $payment);
     }
 
     /**
@@ -642,7 +652,7 @@ final readonly class Bot
             throw new InvalidArgumentException('Allow sharing to at least one kind of chat.');
         }
 
-        return $this->inline->savePreparedInlineMessage(self::user($user), $result, $allowUsers, $allowBots, $allowGroups, $allowChannels);
+        return $this->inline->savePreparedInlineMessage(self::userId($user), $result, $allowUsers, $allowBots, $allowGroups, $allowChannels);
     }
 
     /**
@@ -733,7 +743,7 @@ final readonly class Bot
         return is_int($chat) ? new ChatId($chat) : $chat;
     }
 
-    private static function user(User|UserId|int $user): UserId
+    private static function userId(User|UserId|int $user): UserId
     {
         return match (true) {
             $user instanceof User => $user->id,

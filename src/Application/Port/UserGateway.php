@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EugeneErg\TelegramBotApiClient\Application\Port;
+
+use DateTimeImmutable;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Boost\ChatBoost;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
+use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
+use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
+use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
+use EugeneErg\TelegramBotApiClient\Domain\User\ProfileAudios;
+use EugeneErg\TelegramBotApiClient\Domain\User\ProfilePhotos;
+use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+
+/**
+ * Information about users and actions on them outside chats.
+ *
+ * @throws TelegramExceptionInterface from every method
+ */
+interface UserGateway
+{
+    public function profilePhotos(UserId $user, int $offset, int $limit): ProfilePhotos;
+
+    public function profileAudios(UserId $user, int $offset, int $limit): ProfileAudios;
+
+    public function setEmojiStatus(UserId $user, ?CustomEmojiId $emoji, ?DateTimeImmutable $until): void;
+
+    /**
+     * @return list<ChatBoost>
+     */
+    public function boosts(UserId $user, ChatReference $chat): array;
+
+    public function verify(UserId|ChatReference $target, ?MessageText $description): void;
+
+    public function removeVerification(UserId|ChatReference $target): void;
+}

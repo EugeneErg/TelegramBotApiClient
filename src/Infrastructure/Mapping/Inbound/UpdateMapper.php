@@ -28,6 +28,7 @@ final readonly class UpdateMapper
         private ChatMapper $chats,
         private ReactionMapper $reactions,
         private BusinessMapper $business,
+        private BoostMapper $boosts,
         private Normalizer $normalizer,
     ) {}
 
@@ -101,6 +102,8 @@ final readonly class UpdateMapper
             $update->businessMessage !== null => new Update\BusinessMessageReceived($this->messages->message($update->businessMessage)),
             $update->editedBusinessMessage !== null => new Update\BusinessMessageEdited($this->messages->message($update->editedBusinessMessage)),
             $update->deletedBusinessMessages !== null => new Update\BusinessMessagesDeleted($this->business->deleted($update->deletedBusinessMessages)),
+            $update->chatBoost !== null => new Update\ChatBoosted($this->users->chat($update->chatBoost->chat), $this->boosts->boost($update->chatBoost->boost)),
+            $update->removedChatBoost !== null => new Update\ChatBoostRemoved($this->boosts->removal($update->removedChatBoost)),
             default => $this->unsupported($update),
         };
     }
