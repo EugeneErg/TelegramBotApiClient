@@ -14,7 +14,10 @@ use LogicException;
 
 final readonly class KeyboardMapper
 {
-    public function __construct(private Hydrator $hydrator) {}
+    public function __construct(
+        private Hydrator $hydrator,
+        private ChatMapper $chats,
+    ) {}
 
     public function markup(ReplyMarkup $markup): W\InlineKeyboardMarkup|W\ReplyKeyboardMarkup|W\ReplyKeyboardRemove|W\ForceReply
     {
@@ -98,6 +101,28 @@ final readonly class KeyboardMapper
             $button instanceof Reply\RequestLocationButton => ['requestLocation' => true],
             $button instanceof Reply\RequestPollButton => ['requestPoll' => new W\KeyboardButtonPollType($button->kind?->value)],
             $button instanceof Reply\WebAppButton => ['webApp' => new W\WebAppInfo($button->url->value)],
+            $button instanceof Reply\RequestUsersButton => ['requestUsers' => new W\KeyboardButtonRequestUsers(
+                requestId: $button->requestId,
+                userIsBot: $button->bots,
+                userIsPremium: $button->premium,
+                maxQuantity: $button->maxQuantity,
+                requestName: Flag::orNull($button->requestName),
+                requestUsername: Flag::orNull($button->requestUsername),
+                requestPhoto: Flag::orNull($button->requestPhoto),
+            )],
+            $button instanceof Reply\RequestChatButton => ['requestChat' => new W\KeyboardButtonRequestChat(
+                requestId: $button->requestId,
+                chatIsChannel: $button->channel,
+                chatIsForum: $button->forum,
+                chatHasUsername: $button->hasUsername,
+                chatIsCreated: $button->ownedByUser,
+                userAdministratorRights: $button->userRights === null ? null : new W\ChatAdministratorRights(...$this->chats->rights($button->userRights)),
+                botAdministratorRights: $button->botRights === null ? null : new W\ChatAdministratorRights(...$this->chats->rights($button->botRights)),
+                botIsMember: Flag::orNull($button->botIsMember),
+                requestTitle: Flag::orNull($button->requestTitle),
+                requestUsername: Flag::orNull($button->requestUsername),
+                requestPhoto: Flag::orNull($button->requestPhoto),
+            )],
             default => throw new LogicException(sprintf('Unsupported keyboard button %s.', $button::class)),
         }]);
     }

@@ -161,7 +161,7 @@ final class Mappers
 
     public function outKeyboards(): Outbound\KeyboardMapper
     {
-        return $this->outKeyboards ??= new Outbound\KeyboardMapper(new Hydrator($this->schema));
+        return $this->outKeyboards ??= new Outbound\KeyboardMapper(new Hydrator($this->schema), $this->outChats());
     }
 
     public function sendMethods(): Outbound\SendMethodFactory
