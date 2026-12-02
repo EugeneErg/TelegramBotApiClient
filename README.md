@@ -219,10 +219,28 @@ $listeners
 - События: `BotMembershipChanged` (бота добавили, удалили, заблокировали), `MembershipChanged` (статус участника; нужен `chat_member` в allowed updates), `JoinRequestReceived`.
 - Полная информация о чате — `$bot->chat($id)->info()`.
 
+## Настройки бота
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Bot\{BotCommand, CommandScope, WebAppMenuButton, BotSettingsChange};
+
+$settings = $bot->settings();
+$settings->setCommands([new BotCommand('start', 'Начать'), new BotCommand('help', 'Помощь')], language: 'ru');
+$settings->setCommands([new BotCommand('ban', 'Забанить')], CommandScope::chatAdministrators($groupId));
+$settings->setDescription('Помогаю с заказами', 'ru');
+$settings->setMenuButton(new WebAppMenuButton('Магазин', 'https://example.com/shop'));
+$settings->change(new BotSettingsChange(supportsInlineQueries: true, canReadAllGroupMessages: false));
+```
+
+- Область видимости команд — `CommandScope::default()`, `allPrivateChats()`, `allGroupChats()`, `allChatAdministrators()`, `chat()`, `chatAdministrators()`, `chatMember()`; Telegram показывает список самой узкой подходящей области.
+- Тексты локализуются двухбуквенным кодом языка; `null` вместо текста убирает вариант для этого языка.
+- `BotSettingsChange` — то, что настраивается в @BotFather; `null` оставляет настройку как есть.
+
 ## Модель
 
 | Понятие | Типы |
 |---|---|
+| Бот | `BotCommand`, `CommandScope`, `MenuButton` (`CommandsMenuButton`, `WebAppMenuButton`, `DefaultMenuButton`), `BotSettingsChange` |
 | Чаты | `Chat` → `PrivateChat`, `Group`, `Supergroup`, `Channel`; адрес — `ChatReference` = `ChatId` \| `ChatUsername` |
 | Сообщение | `Message` (конверт) + `MessageContent`: `Text`, `Photo`, `Video`, `Animation`, `Audio`, `Document`, `Voice`, `VideoNote`, `Sticker`, `Location`, `Venue`, `Contact`, `Dice`, `ServiceEvent`…, `UnsupportedContent` |
 | Отправитель, пересылка, ответ | `UserSender` \| `ChatSender`; `Forward` с `UserOrigin`, `HiddenUserOrigin`, `ChatOrigin`, `ChannelOrigin`; `Reply` с `Quote` |
@@ -238,7 +256,7 @@ $listeners
 
 ## Что ещё не покрыто доменом
 
-Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Из **вертикали 3** готово управление чатами (3a); дальше настройки бота, операции с сообщениями, бизнес-аккаунты и редкое.
+Работа идёт вертикалями (см. `docs/decisions.md`). Готовы **вертикаль 1** — ядро: сообщения, медиа, альбомы, клавиатуры, файлы, callback-запросы, webhook, long polling — и **вертикаль 2**: опросы, платежи, inline-режим. Из **вертикали 3** готовы управление чатами (3a) и настройки бота (3b); дальше операции с сообщениями, бизнес-аккаунты и редкое.
 
 Точное состояние — в реестре `Infrastructure\Mapping\Coverage`. Всё, чего нет в домене, доступно через низкоуровневый API, сгенерированный 1:1 из спецификации Bot API 10.5:
 

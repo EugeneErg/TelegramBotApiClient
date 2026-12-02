@@ -13,4 +13,14 @@ interface BotGateway
      * @throws TelegramExceptionInterface
      */
     public function me(): BotProfile;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function logOut(): void;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function close(): void;
 }

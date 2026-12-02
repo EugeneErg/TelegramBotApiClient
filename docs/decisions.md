@@ -129,3 +129,9 @@ Value object обязателен, если строку можно прочит
 **Удаление без бана.** `kick()` — `unbanChatMember` с `only_if_banned=false` (Telegram так и удаляет участника без бана); `unban()` всегда передаёт `only_if_banned=true`, чтобы снятие бана никого не удаляло. `promote()` без прав отклоняется: для этого есть явный `demote()`.
 
 **Отложено.** Ответы на join-request-запросы через Web App (`query_id`, `answerChatJoinRequestQuery`, `sendChatJoinRequestWebApp`) и поля `ChatFullInfo` про бизнес, подарки, оформление — вертикаль 3e/3d.
+
+## 2026-12-02. Настройки бота — объект `$bot->settings()`
+
+**Решение.** Команды, имя, описания, кнопка меню, права по умолчанию, фото профиля и настройки @BotFather собраны в `BotSettings` (`$bot->settings()`), как управление чатом в `$bot->chat()`. `logOut()` и `closeInstance()` (Bot API `close`, переименован: «close» без контекста читается как закрытие клиента) — на `Bot`.
+
+**Типы.** `CommandScope` — один класс с фабриками: области различаются только адресатом. `MenuButton` — интерфейс с тремя классами: у кнопки Web App есть текст и адрес, у остальных нет. `BotSettingsChange` — заплатка: `null` не меняет настройку, как и в `setMySettings`. Текст `null` в `setName()`/`setDescription()` убирает вариант для языка (в Bot API — пустая строка).

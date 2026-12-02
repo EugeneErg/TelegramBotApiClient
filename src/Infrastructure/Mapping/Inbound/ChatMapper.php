@@ -176,7 +176,7 @@ final readonly class ChatMapper
         ]));
     }
 
-    private static function rights(W\ChatMemberAdministrator $raw): AdministratorRights
+    public static function rights(W\ChatMemberAdministrator|W\ChatAdministratorRights $raw): AdministratorRights
     {
         return AdministratorRights::of(...array_filter([
             $raw->canManageChat ? AdminRight::ManageChat : null,
