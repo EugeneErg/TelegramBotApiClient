@@ -54,6 +54,7 @@ final readonly class MessageMapper
         private KeyboardMapper $keyboards,
         private MediaMapper $media,
         private PollMapper $polls,
+        private PaymentMapper $payments,
         private Normalizer $normalizer,
     ) {}
 
@@ -199,6 +200,7 @@ final readonly class MessageMapper
             $message->venue !== null => $this->media->venue($message->venue),
             $message->location !== null => $this->media->location($message->location),
             $message->poll !== null => new Content\PollContent($this->polls->poll($message->poll)),
+            $message->invoice !== null => $this->payments->invoice($message->invoice),
             $message->contact !== null => new Content\Contact(
                 $message->contact->phoneNumber,
                 $message->contact->firstName,
@@ -229,6 +231,8 @@ final readonly class MessageMapper
             $message->migrateToChatId !== null => new Service\MigratedToSupergroup(new ChatId($message->migrateToChatId)),
             $message->migrateFromChatId !== null => new Service\MigratedFromGroup(new ChatId($message->migrateFromChatId)),
             $message->pinnedMessage !== null => new Service\MessagePinned($this->maybeInaccessible($message->pinnedMessage)),
+            $message->successfulPayment !== null => new Service\PaymentSucceeded($this->payments->successfulPayment($message->successfulPayment)),
+            $message->refundedPayment !== null => new Service\PaymentRefunded($this->payments->refundedPayment($message->refundedPayment)),
             $message->pollOptionAdded !== null => new Service\PollOptionAdded(
                 new PollOptionId($message->pollOptionAdded->optionPersistentId),
                 $this->text->formatted($message->pollOptionAdded->optionText, $message->pollOptionAdded->optionTextEntities),

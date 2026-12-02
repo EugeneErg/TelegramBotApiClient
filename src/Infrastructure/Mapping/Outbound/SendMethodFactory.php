@@ -6,6 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
 
 use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PlaceProvider;
@@ -16,6 +17,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
+use InvalidArgumentException;
 use LogicException;
 
 /**
@@ -28,6 +30,7 @@ final readonly class SendMethodFactory
         private TextMapper $texts,
         private FileMapper $files,
         private KeyboardMapper $keyboards,
+        private InvoiceMapper $invoices,
     ) {}
 
     /**
@@ -147,12 +150,43 @@ final readonly class SendMethodFactory
                 ...$this->poll($content),
                 ...$common,
             ]),
+            $content instanceof Outgoing\InvoiceMessage => $this->invoice($content, $to, $markup, $options),
             $content instanceof Outgoing\DiceMessage => new M\SendDice(...[
                 'emoji' => $content->emoji->value,
                 ...$common,
             ]),
             default => throw new LogicException(sprintf('Unsupported outgoing content %s.', $content::class)),
         };
+    }
+
+    private function invoice(Outgoing\InvoiceMessage $content, ChatReference $to, ?ReplyMarkup $markup, Outgoing\SendOptions $options): M\SendInvoice
+    {
+        if ($options->businessConnectionId !== null) {
+            throw new InvalidArgumentException('Invoices cannot be sent on behalf of a business connection.');
+        }
+
+        return new M\SendInvoice(...[
+            ...$this->invoices->parameters($content->invoice),
+            'startParameter' => $content->startParameter,
+            'chatId' => $this->users->chat($to),
+            'messageThreadId' => $options->threadId?->value,
+            'disableNotification' => Flag::orNull($options->silent),
+            'protectContent' => Flag::orNull($options->protectContent),
+            'allowPaidBroadcast' => Flag::orNull($options->allowPaidBroadcast),
+            'messageEffectId' => $options->effect?->value,
+            'replyParameters' => $options->replyTo === null ? null : $this->replyParameters($options->replyTo),
+            'replyMarkup' => $markup === null ? null : $this->invoiceKeyboard($markup),
+        ]);
+    }
+
+    /**
+     * Invoices accept only an inline keyboard; its first button must pay.
+     */
+    private function invoiceKeyboard(ReplyMarkup $markup): W\InlineKeyboardMarkup
+    {
+        return $markup instanceof InlineKeyboard
+            ? $this->keyboards->inlineKeyboard($markup)
+            : throw new InvalidArgumentException('An invoice can only have an inline keyboard.');
     }
 
     public function album(Outgoing\Album $album, ChatReference $to, Outgoing\SendOptions $options): M\SendMediaGroup

@@ -23,6 +23,10 @@ final class Mappers
 
     private ?Inbound\PollMapper $polls = null;
 
+    private ?Inbound\PaymentMapper $payments = null;
+
+    private ?Outbound\InvoiceMapper $invoices = null;
+
     private ?Inbound\MessageMapper $messages = null;
 
     private ?Inbound\UpdateMapper $updates = null;
@@ -69,6 +73,16 @@ final class Mappers
         return $this->polls ??= new Inbound\PollMapper($this->users(), $this->texts(), $this->media());
     }
 
+    public function payments(): Inbound\PaymentMapper
+    {
+        return $this->payments ??= new Inbound\PaymentMapper($this->users());
+    }
+
+    public function invoices(): Outbound\InvoiceMapper
+    {
+        return $this->invoices ??= new Outbound\InvoiceMapper();
+    }
+
     public function messages(): Inbound\MessageMapper
     {
         return $this->messages ??= new Inbound\MessageMapper(
@@ -78,13 +92,14 @@ final class Mappers
             new Inbound\KeyboardMapper($this->normalizer),
             $this->media(),
             $this->polls(),
+            $this->payments(),
             $this->normalizer,
         );
     }
 
     public function updates(): Inbound\UpdateMapper
     {
-        return $this->updates ??= new Inbound\UpdateMapper($this->users(), $this->messages(), $this->polls(), $this->normalizer);
+        return $this->updates ??= new Inbound\UpdateMapper($this->users(), $this->messages(), $this->polls(), $this->payments(), $this->normalizer);
     }
 
     public function outUsers(): Outbound\UserMapper
@@ -109,6 +124,6 @@ final class Mappers
 
     public function sendMethods(): Outbound\SendMethodFactory
     {
-        return $this->sendMethods ??= new Outbound\SendMethodFactory($this->outUsers(), $this->outTexts(), $this->outFiles(), $this->outKeyboards());
+        return $this->sendMethods ??= new Outbound\SendMethodFactory($this->outUsers(), $this->outTexts(), $this->outFiles(), $this->outKeyboards(), $this->invoices());
     }
 }
