@@ -18,6 +18,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\InlineGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MemberGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\PaymentGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\StarGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\StickerGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\WebhookGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Business\BusinessConnection;
@@ -110,6 +111,7 @@ final readonly class Bot
         private StickerGateway $stickers,
         private GameGateway $games,
         private GiftGateway $gifts,
+        private StarGateway $stars,
     ) {}
 
     /**
@@ -181,6 +183,14 @@ final readonly class Bot
     public function gameHighScores(ChatMessage|Message|InlineMessageId $game, User|UserId|int $user): array
     {
         return $this->games->highScores(self::target($game), self::user($user));
+    }
+
+    /**
+     * The bot's Telegram Stars: balance, transactions, subscriptions of users.
+     */
+    public function stars(): Stars
+    {
+        return new Stars($this->stars);
     }
 
     /**

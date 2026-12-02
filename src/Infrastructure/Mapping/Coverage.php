@@ -1665,6 +1665,64 @@ final class Coverage
             'transfer_star_count' => 'mapped',
             'next_transfer_date' => 'mapped',
         ],
+        'StarTransactions' => [
+            'transactions' => 'mapped',
+        ],
+        'StarTransaction' => [
+            'id' => 'mapped',
+            'amount' => 'mapped',
+            'nanostar_amount' => 'mapped',
+            'date' => 'mapped',
+            'source' => 'mapped',
+            'receiver' => 'mapped',
+        ],
+        'TransactionPartnerUser' => [
+            'type' => 'mapped',
+            'transaction_type' => 'mapped',
+            'user' => 'mapped',
+            'affiliate' => 'pending:3',
+            'invoice_payload' => 'mapped',
+            'subscription_period' => 'mapped',
+            'paid_media' => 'pending:3',
+            'paid_media_payload' => 'mapped',
+            'gift' => 'mapped',
+            'premium_subscription_duration' => 'mapped',
+        ],
+        'TransactionPartnerChat' => [
+            'type' => 'mapped',
+            'chat' => 'mapped',
+            'gift' => 'mapped',
+        ],
+        'TransactionPartnerAffiliateProgram' => [
+            'type' => 'mapped',
+            'sponsor_user' => 'mapped',
+            'commission_per_mille' => 'mapped',
+        ],
+        'TransactionPartnerFragment' => [
+            'type' => 'mapped',
+            'withdrawal_state' => 'mapped',
+        ],
+        'TransactionPartnerTelegramAds' => [
+            'type' => 'mapped',
+        ],
+        'TransactionPartnerTelegramApi' => [
+            'type' => 'mapped',
+            'request_count' => 'mapped',
+        ],
+        'TransactionPartnerOther' => [
+            'type' => 'mapped',
+        ],
+        'RevenueWithdrawalStatePending' => [
+            'type' => 'mapped',
+        ],
+        'RevenueWithdrawalStateSucceeded' => [
+            'type' => 'mapped',
+            'date' => 'mapped',
+            'url' => 'mapped',
+        ],
+        'RevenueWithdrawalStateFailed' => [
+            'type' => 'mapped',
+        ],
     ];
 
     /** @var array<string, array<string, string>> */
@@ -2734,6 +2792,16 @@ final class Coverage
         'deleteBusinessAccountGift' => [
             'business_connection_id' => 'mapped',
             'owned_gift_id' => 'mapped',
+        ],
+        'getMyStarBalance' => [],
+        'getStarTransactions' => [
+            'offset' => 'mapped',
+            'limit' => 'mapped',
+        ],
+        'editUserStarSubscription' => [
+            'user_id' => 'mapped',
+            'telegram_payment_charge_id' => 'mapped',
+            'is_canceled' => 'mapped',
         ],
     ];
 }
