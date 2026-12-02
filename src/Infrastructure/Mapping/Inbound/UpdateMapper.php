@@ -104,6 +104,7 @@ final readonly class UpdateMapper
             $update->deletedBusinessMessages !== null => new Update\BusinessMessagesDeleted($this->business->deleted($update->deletedBusinessMessages)),
             $update->chatBoost !== null => new Update\ChatBoosted($this->users->chat($update->chatBoost->chat), $this->boosts->boost($update->chatBoost->boost)),
             $update->removedChatBoost !== null => new Update\ChatBoostRemoved($this->boosts->removal($update->removedChatBoost)),
+            $update->purchasedPaidMedia !== null => new Update\PaidMediaPurchased($this->users->user($update->purchasedPaidMedia->from), $update->purchasedPaidMedia->paidMediaPayload),
             default => $this->unsupported($update),
         };
     }

@@ -182,3 +182,9 @@ Value object обязателен, если строку можно прочит
 - `$bot->user($user)` → `UserActions`: фото и аудио профиля, бусты в чате, эмодзи-статус, верификация. Верификация чата — `ChatActions::verify()`; в Bot API это пары методов `verifyUser`/`verifyChat`, у нас — одно действие у пользователя и у чата.
 - Источник буста — интерфейс `BoostSource` с классом на вид.
 - `setEmojiStatus(null)` убирает статус (в Bot API — пустая строка).
+
+## 2026-12-02. Платный контент (3e)
+
+- Отправка — `PaidMediaMessage` со своими элементами `PaidPhoto`/`PaidVideo`, а не `PhotoMessage`/`VideoMessage`: у тех есть подпись и спойлер, которые в платном контенте молча игнорировались бы. Подпись — одна на всё сообщение.
+- Полученный — контент `PaidMedia` с элементами `PaidMediaPreview` (до покупки известны только размеры) или `PaidMediaPhoto`/`PaidMediaVideo`; `isPurchased()`.
+- Живые фото (`live_photo`) — `pending:3`.

@@ -150,6 +150,21 @@ final readonly class SendMethodFactory
                 ...$this->poll($content),
                 ...$common,
             ]),
+            $content instanceof Outgoing\PaidMediaMessage => new M\SendPaidMedia(...[
+                'chatId' => $common['chatId'],
+                'businessConnectionId' => $common['businessConnectionId'],
+                'messageThreadId' => $common['messageThreadId'],
+                'starCount' => $content->stars,
+                'media' => array_map($this->paidMedia(...), $content->items),
+                'payload' => $content->payload,
+                ...$this->caption($content->caption),
+                'showCaptionAboveMedia' => Flag::orNull($content->captionAboveMedia),
+                'disableNotification' => $common['disableNotification'],
+                'protectContent' => $common['protectContent'],
+                'allowPaidBroadcast' => $common['allowPaidBroadcast'],
+                'replyParameters' => $common['replyParameters'],
+                'replyMarkup' => $common['replyMarkup'],
+            ]),
             $content instanceof Outgoing\GameMessage => new M\SendGame(...[
                 ...$common,
                 'gameShortName' => $content->shortName,
@@ -183,6 +198,24 @@ final readonly class SendMethodFactory
             'replyParameters' => $options->replyTo === null ? null : $this->replyParameters($options->replyTo),
             'replyMarkup' => $markup === null ? null : $this->invoiceKeyboard($markup),
         ]);
+    }
+
+    private function paidMedia(Outgoing\PaidMediaFile $item): W\InputPaidMediaPhoto|W\InputPaidMediaVideo
+    {
+        return match (true) {
+            $item instanceof Outgoing\PaidPhoto => new W\InputPaidMediaPhoto($this->files->source($item->photo)),
+            $item instanceof Outgoing\PaidVideo => new W\InputPaidMediaVideo(
+                media: $this->files->source($item->video),
+                thumbnail: $this->files->optionalUpload($item->thumbnail),
+                cover: $item->cover === null ? null : $this->files->source($item->cover),
+                startTimestamp: $item->startAt?->seconds,
+                width: $item->width,
+                height: $item->height,
+                duration: $item->duration?->seconds,
+                supportsStreaming: Flag::orNull($item->supportsStreaming),
+            ),
+            default => throw new LogicException(sprintf('Unsupported paid media %s.', $item::class)),
+        };
     }
 
     private function gameKeyboard(ReplyMarkup $markup): W\InlineKeyboardMarkup

@@ -51,6 +51,16 @@ final readonly class MediaMapper
     /**
      * Exactly one field of a PollMedia is set; unknown or invalid media is kept as raw data.
      */
+    public function paidMediaItem(W\PaidMedia $item): ?Content\PaidMediaItem
+    {
+        return match (true) {
+            $item instanceof W\PaidMediaPreview => new Content\PaidMediaPreview($item->width, $item->height, $item->duration === null ? null : Duration::seconds($item->duration)),
+            $item instanceof W\PaidMediaPhoto => new Content\PaidMediaPhoto($this->files->photoSizes($item->photo)),
+            $item instanceof W\PaidMediaVideo => new Content\PaidMediaVideo($this->files->video($item->video)),
+            default => null,
+        };
+    }
+
     public function pollMedia(W\PollMedia $media): Content\Media
     {
         try {
