@@ -7,21 +7,22 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Text;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\BotCommand;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\MessageEntity;
 use InvalidArgumentException;
+use Stringable;
 
 /**
- * Text with entities, as received in messages and captions.
+ * Text with entities, as received in messages, captions and polls.
  *
  * Entity offsets are measured in UTF-16 code units, like Telegram does; use {@see substring()}
  * to get the text of an entity correctly for emoji and other characters outside the BMP.
  */
-final readonly class FormattedText
+final readonly class FormattedText implements Stringable
 {
     /** @var list<MessageEntity> */
     public array $entities;
 
-    public function __construct(public string $text, MessageEntity ...$entities)
+    public function __construct(public string $value, MessageEntity ...$entities)
     {
-        $length = self::utf16Length($text);
+        $length = self::utf16Length($value);
 
         foreach ($entities as $entity) {
             if ($entity->end() > $length) {
@@ -32,9 +33,14 @@ final readonly class FormattedText
         $this->entities = array_values($entities);
     }
 
+    public function __toString(): string
+    {
+        return $this->value;
+    }
+
     public function substring(MessageEntity $entity): string
     {
-        $utf16 = mb_convert_encoding($this->text, 'UTF-16LE', 'UTF-8');
+        $utf16 = mb_convert_encoding($this->value, 'UTF-16LE', 'UTF-8');
 
         return mb_convert_encoding(substr($utf16, $entity->offset * 2, $entity->length * 2), 'UTF-8', 'UTF-16LE');
     }
@@ -52,14 +58,19 @@ final readonly class FormattedText
     }
 
     /**
-     * The bot command the text starts with, e.g. "/start" for "/start@my_bot payload".
+     * The bot command the text starts with, e.g. "/start@my_bot payload".
      */
-    public function leadingCommand(): ?string
+    public function command(): ?Command
     {
-        foreach ($this->entitiesOf(BotCommand::class) as $command) {
-            if ($command->offset === 0) {
-                return explode('@', $this->substring($command), 2)[0];
+        foreach ($this->entitiesOf(BotCommand::class) as $entity) {
+            if ($entity->offset !== 0) {
+                continue;
             }
+
+            $utf16 = mb_convert_encoding($this->value, 'UTF-16LE', 'UTF-8');
+            $rest = mb_convert_encoding(substr($utf16, $entity->length * 2), 'UTF-8', 'UTF-16LE');
+
+            return Command::parse($this->substring($entity), trim($rest));
         }
 
         return null;

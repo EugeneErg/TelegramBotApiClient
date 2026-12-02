@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Domain;
 
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatUsername;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Bold;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\BotCommand;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Italic;
@@ -22,7 +23,8 @@ final class TextTest extends TestCase
 
         self::assertSame('жирный', $text->substring($text->entities[0]));
         self::assertSame('курсив', $text->substring($text->entities[1]));
-        self::assertSame(18, FormattedText::utf16Length($text->text));
+        self::assertSame(18, FormattedText::utf16Length($text->value));
+        self::assertSame('👍 жирный и курсив', (string) $text);
     }
 
     public function testRejectsEntityOutsideText(): void
@@ -46,11 +48,34 @@ final class TextTest extends TestCase
         self::assertEquals([new Bold(7, 3)], $text->entitiesOf(Bold::class));
     }
 
-    public function testLeadingCommand(): void
+    public function testCommand(): void
     {
-        self::assertSame('/start', (new FormattedText('/start@my_bot payload', new BotCommand(0, 13)))->leadingCommand());
-        self::assertNull((new FormattedText('hi /start', new BotCommand(3, 6)))->leadingCommand());
-        self::assertNull((new FormattedText('hi'))->leadingCommand());
+        $command = (new FormattedText('/Start@my_bot  ref-42 x', new BotCommand(0, 13)))->command();
+
+        self::assertNotNull($command);
+        self::assertSame('Start', $command->name);
+        self::assertSame('ref-42 x', $command->arguments);
+        self::assertSame('my_bot', $command->addressee?->value);
+        self::assertTrue($command->is('start'));
+        self::assertTrue($command->is('/START'));
+        self::assertTrue($command->isFor(new ChatUsername('My_Bot')));
+        self::assertFalse($command->isFor(new ChatUsername('other_bot')));
+    }
+
+    public function testCommandMustStartTheText(): void
+    {
+        self::assertNull((new FormattedText('hi /start', new BotCommand(3, 6)))->command());
+        self::assertNull((new FormattedText('hi'))->command());
+    }
+
+    public function testCommandWithoutArguments(): void
+    {
+        $command = (new FormattedText('/help', new BotCommand(0, 5)))->command();
+
+        self::assertSame('help', $command?->name);
+        self::assertSame('', $command->arguments);
+        self::assertNull($command->addressee);
+        self::assertTrue($command->isFor(new ChatUsername('any_bot')));
     }
 
     public function testMessageTextForms(): void
@@ -64,6 +89,12 @@ final class TextTest extends TestCase
         self::assertCount(1, $entities->entities);
         self::assertSame(ParseMode::MarkdownV2, MessageText::markdownV2('*x*')->parseMode);
         self::assertNull(MessageText::plain('x')->parseMode);
+    }
+
+    public function testStringIsPlainText(): void
+    {
+        self::assertNull(MessageText::of('<b>x</b>')->parseMode);
+        self::assertSame(ParseMode::Html, MessageText::of(MessageText::html('<b>x</b>'))->parseMode);
     }
 
     public function testMessageTextMustNotBeBlank(): void

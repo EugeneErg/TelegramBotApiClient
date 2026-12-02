@@ -13,13 +13,17 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
  */
 final readonly class UrlButton extends InlineButton
 {
+    public Url $url;
+
     public function __construct(
         string $text,
-        public Url $url,
+        Url|string $url,
         ?CustomEmojiId $icon = null,
         ?ButtonStyle $style = null,
         bool $disabled = false,
     ) {
+        $this->url = is_string($url) ? new Url($url) : $url;
+
         parent::__construct($text, $icon, $style, $disabled);
     }
 }

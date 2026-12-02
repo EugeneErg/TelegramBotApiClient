@@ -94,7 +94,7 @@ final class OutboundMappingTest extends TestCase
     {
         $factory = Mappers::sendMethods();
         $byId = $this->payload($factory->send(new Outgoing\PhotoMessage(new FileId('AgAC')), new ChatId(1), null, new Outgoing\SendOptions()));
-        $byUrl = $this->payload($factory->send(new Outgoing\DocumentMessage(RemoteFile::fromString('https://example.com/a.pdf')), new ChatId(1), null, new Outgoing\SendOptions()));
+        $byUrl = $this->payload($factory->send(new Outgoing\DocumentMessage(new RemoteFile('https://example.com/a.pdf')), new ChatId(1), null, new Outgoing\SendOptions()));
         $upload = $this->payload($factory->send(
             new Outgoing\VideoNoteMessage(LocalFile::fromContents('mp4', 'note.mp4'), Duration::seconds(10), 240, LocalFile::fromContents('jpg', 'thumb.jpg')),
             new ChatId(1),

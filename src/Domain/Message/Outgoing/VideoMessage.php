@@ -11,13 +11,15 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
 final readonly class VideoMessage implements OutgoingContent, AlbumItem
 {
+    public ?MessageText $caption;
+
     /**
      * @param ?LocalFile $thumbnail JPEG up to 200 kB and 320x320; thumbnails can only be uploaded
      * @param ?Duration $startAt start timestamp of the video in the message
      */
     public function __construct(
         public FileSource $video,
-        public ?MessageText $caption = null,
+        MessageText|string|null $caption = null,
         public ?Duration $duration = null,
         public ?int $width = null,
         public ?int $height = null,
@@ -27,5 +29,7 @@ final readonly class VideoMessage implements OutgoingContent, AlbumItem
         public bool $supportsStreaming = false,
         public bool $hasSpoiler = false,
         public bool $captionAboveMedia = false,
-    ) {}
+    ) {
+        $this->caption = $caption === null ? null : MessageText::of($caption);
+    }
 }

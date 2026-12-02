@@ -13,6 +13,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\WebhookGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
@@ -43,6 +44,10 @@ use EugeneErg\TelegramBotApiClient\Domain\User\BotProfile;
  *
  * Methods that address an existing message accept the received {@see Message} itself;
  * then the business connection and the forum topic of that message are used automatically.
+ *
+ * Where a parameter has exactly one possible meaning, a primitive is accepted too:
+ * an int recipient is a chat id, a string text is plain text. Anything that could be read
+ * in several ways (a username, a file id or URL, markup) needs an explicit value object.
  */
 final readonly class Bot
 {
@@ -67,11 +72,11 @@ final readonly class Bot
      */
     public function send(
         OutgoingContent $content,
-        ChatReference $to,
+        ChatReference|int $to,
         ?ReplyMarkup $markup = null,
         SendOptions $options = new SendOptions(),
     ): Message {
-        return $this->messages->send($content, $to, $markup, $options);
+        return $this->messages->send($content, self::chat($to), $markup, $options);
     }
 
     /**
@@ -93,17 +98,17 @@ final readonly class Bot
      *
      * @return non-empty-list<Message>
      */
-    public function sendAlbum(Album $album, ChatReference $to, SendOptions $options = new SendOptions()): array
+    public function sendAlbum(Album $album, ChatReference|int $to, SendOptions $options = new SendOptions()): array
     {
-        return $this->messages->sendAlbum($album, $to, $options);
+        return $this->messages->sendAlbum($album, self::chat($to), $options);
     }
 
     /**
      * @throws TelegramExceptionInterface
      */
-    public function forward(ChatMessage|Message $message, ChatReference $to, SendOptions $options = new SendOptions()): Message
+    public function forward(ChatMessage|Message $message, ChatReference|int $to, SendOptions $options = new SendOptions()): Message
     {
-        return $this->messages->forward(self::address($message), $to, $options);
+        return $this->messages->forward(self::address($message), self::chat($to), $options);
     }
 
     /**
@@ -115,12 +120,12 @@ final readonly class Bot
      */
     public function copy(
         ChatMessage|Message $message,
-        ChatReference $to,
-        ?MessageText $caption = null,
+        ChatReference|int $to,
+        MessageText|string|null $caption = null,
         ?ReplyMarkup $markup = null,
         SendOptions $options = new SendOptions(),
     ): MessageId {
-        return $this->messages->copy(self::address($message), $to, $caption, $markup, $options);
+        return $this->messages->copy(self::address($message), self::chat($to), $caption === null ? null : MessageText::of($caption), $markup, $options);
     }
 
     /**
@@ -130,11 +135,11 @@ final readonly class Bot
      */
     public function editText(
         ChatMessage|Message|InlineMessageId $target,
-        MessageText $text,
+        MessageText|string $text,
         ?InlineKeyboard $keyboard = null,
         ?LinkPreviewOptions $linkPreview = null,
     ): ?Message {
-        return $this->messages->editText(self::target($target), $text, $linkPreview, $keyboard, self::business($target));
+        return $this->messages->editText(self::target($target), MessageText::of($text), $linkPreview, $keyboard, self::business($target));
     }
 
     /**
@@ -146,11 +151,11 @@ final readonly class Bot
      */
     public function editCaption(
         ChatMessage|Message|InlineMessageId $target,
-        ?MessageText $caption,
+        MessageText|string|null $caption,
         ?InlineKeyboard $keyboard = null,
         bool $captionAboveMedia = false,
     ): ?Message {
-        return $this->messages->editCaption(self::target($target), $caption, $captionAboveMedia, $keyboard, self::business($target));
+        return $this->messages->editCaption(self::target($target), $caption === null ? null : MessageText::of($caption), $captionAboveMedia, $keyboard, self::business($target));
     }
 
     /**
@@ -179,9 +184,12 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      */
-    public function deleteMany(ChatReference $chat, MessageId $first, MessageId ...$others): void
+    public function deleteMany(ChatReference|int $chat, MessageId|int $first, MessageId|int ...$others): void
     {
-        $this->messages->delete($chat, [$first, ...array_values($others)]);
+        $this->messages->delete(self::chat($chat), array_map(
+            static fn(MessageId|int $id): MessageId => is_int($id) ? new MessageId($id) : $id,
+            [$first, ...array_values($others)],
+        ));
     }
 
     /**
@@ -197,9 +205,9 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      */
-    public function unpin(ChatReference $chat, ?MessageId $message = null): void
+    public function unpin(ChatReference|int $chat, MessageId|int|null $message = null): void
     {
-        $this->messages->unpin($chat, $message, null);
+        $this->messages->unpin(self::chat($chat), is_int($message) ? new MessageId($message) : $message, null);
     }
 
     /**
@@ -207,9 +215,9 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      */
-    public function showAction(ChatReference $chat, ChatAction $action = ChatAction::Typing, ?MessageThreadId $threadId = null): void
+    public function showAction(ChatReference|int $chat, ChatAction $action = ChatAction::Typing, ?MessageThreadId $threadId = null): void
     {
-        $this->messages->showAction($chat, $action, $threadId, null);
+        $this->messages->showAction(self::chat($chat), $action, $threadId, null);
     }
 
     /**
@@ -224,10 +232,10 @@ final readonly class Bot
         CallbackQuery|CallbackQueryId $query,
         ?string $text = null,
         bool $alert = false,
-        ?Url $url = null,
+        Url|string|null $url = null,
         ?Duration $cacheTime = null,
     ): void {
-        $this->callbacks->answer($query instanceof CallbackQuery ? $query->id : $query, $text, $alert, $url, $cacheTime);
+        $this->callbacks->answer($query instanceof CallbackQuery ? $query->id : $query, $text, $alert, is_string($url) ? new Url($url) : $url, $cacheTime);
     }
 
     /**
@@ -308,6 +316,14 @@ final readonly class Bot
         }
 
         return $options;
+    }
+
+    /**
+     * An integer can only be a chat id; usernames must be given explicitly as ChatUsername.
+     */
+    private static function chat(ChatReference|int $chat): ChatReference
+    {
+        return is_int($chat) ? new ChatId($chat) : $chat;
     }
 
     private static function address(ChatMessage|Message $message): ChatMessage

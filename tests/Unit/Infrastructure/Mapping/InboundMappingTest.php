@@ -62,7 +62,9 @@ final class InboundMappingTest extends TestCase
 
         $content = $message->content;
         self::assertInstanceOf(Content\Text::class, $content);
-        self::assertSame('/start', $content->text->leadingCommand());
+        self::assertSame('start', $message->command()?->name);
+        self::assertSame('👍 hi', $message->command()->arguments);
+        self::assertSame($content->text, $message->text());
         self::assertTrue($content->linkPreview?->disabled);
         [$command, $bold, $link, $unknown] = $content->text->entities;
         self::assertInstanceOf(Entity\BotCommand::class, $command);
@@ -87,7 +89,7 @@ final class InboundMappingTest extends TestCase
         self::assertInstanceOf(Content\Photo::class, $content);
         self::assertSame('big', $content->sizes->largest()->file->id->value);
         self::assertSame(8000, $content->sizes->largest()->file->size);
-        self::assertSame('Look', $content->caption?->text);
+        self::assertSame('Look', $content->caption?->value);
         self::assertInstanceOf(Entity\Italic::class, $content->caption->entities[0]);
         self::assertTrue($content->hasSpoiler);
     }
@@ -228,7 +230,7 @@ final class InboundMappingTest extends TestCase
         ]);
 
         self::assertSame(5, $message->reply?->message?->id->value);
-        self::assertSame('question', $message->reply->quote?->text->text);
+        self::assertSame('question', $message->reply->quote?->text->value);
         self::assertTrue($message->reply->quote->manual);
     }
 

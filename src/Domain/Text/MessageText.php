@@ -26,6 +26,14 @@ final readonly class MessageText
         }
     }
 
+    /**
+     * A string is plain text; markup must be asked for explicitly with {@see html()} or {@see markdownV2()}.
+     */
+    public static function of(self|string $text): self
+    {
+        return is_string($text) ? self::plain($text) : $text;
+    }
+
     public static function plain(string $text): self
     {
         return new self($text, null, []);
@@ -43,7 +51,7 @@ final readonly class MessageText
 
     public static function formatted(FormattedText $text): self
     {
-        return new self($text->text, null, $text->entities);
+        return new self($text->value, null, $text->entities);
     }
 
     public static function withEntities(string $text, MessageEntity ...$entities): self

@@ -49,6 +49,18 @@ final class BotTest extends TestCase
         self::assertEquals(new M\SendMessage(text: 'Hi', chatId: 42), $client->lastCall());
     }
 
+    public function testAcceptsUnambiguousPrimitives(): void
+    {
+        $client = new FakeRawClient(fn(M\MethodInterface $method): W\Message|bool => $method instanceof M\SendMessage ? $this->wireMessage(1, ['text' => 'Hi']) : true);
+        $bot = Gateways::bot($client);
+
+        $bot->send(new TextMessage('<b>not markup</b>'), 42);
+        $bot->deleteMany(42, 1, new MessageId(2));
+
+        self::assertEquals(new M\SendMessage(text: '<b>not markup</b>', chatId: 42), $client->calls[0]);
+        self::assertEquals(new M\DeleteMessages(42, [1, 2]), $client->calls[1]);
+    }
+
     public function testReplyKeepsTopicAndBusinessConnection(): void
     {
         $client = (new FakeRawClient())->willReturn($this->wireMessage(6, ['text' => 'ok']));

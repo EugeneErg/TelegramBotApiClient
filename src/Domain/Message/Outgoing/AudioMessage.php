@@ -14,12 +14,16 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
  */
 final readonly class AudioMessage implements OutgoingContent, AlbumItem
 {
+    public ?MessageText $caption;
+
     public function __construct(
         public FileSource $audio,
-        public ?MessageText $caption = null,
+        MessageText|string|null $caption = null,
         public ?Duration $duration = null,
         public ?string $performer = null,
         public ?string $title = null,
         public ?LocalFile $thumbnail = null,
-    ) {}
+    ) {
+        $this->caption = $caption === null ? null : MessageText::of($caption);
+    }
 }

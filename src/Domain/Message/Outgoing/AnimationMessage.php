@@ -14,14 +14,18 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
  */
 final readonly class AnimationMessage implements OutgoingContent
 {
+    public ?MessageText $caption;
+
     public function __construct(
         public FileSource $animation,
-        public ?MessageText $caption = null,
+        MessageText|string|null $caption = null,
         public ?Duration $duration = null,
         public ?int $width = null,
         public ?int $height = null,
         public ?LocalFile $thumbnail = null,
         public bool $hasSpoiler = false,
         public bool $captionAboveMedia = false,
-    ) {}
+    ) {
+        $this->caption = $caption === null ? null : MessageText::of($caption);
+    }
 }
