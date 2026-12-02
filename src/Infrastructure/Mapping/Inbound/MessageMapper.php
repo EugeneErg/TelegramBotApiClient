@@ -24,6 +24,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Sender;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\PollOptionId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
+use EugeneErg\TelegramBotApiClient\Domain\Story\Story;
+use EugeneErg\TelegramBotApiClient\Domain\Story\StoryId;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
@@ -218,6 +220,32 @@ final readonly class MessageMapper
                 $message->checklist->othersCanAddTasks ?? false,
                 $message->checklist->othersCanMarkTasksAsDone ?? false,
             ),
+            $message->story !== null => new Content\ForwardedStory(new Story($this->users->chat($message->story->chat), new StoryId($message->story->id))),
+            $message->giveaway !== null && $message->giveaway->chats !== [] => new Content\Giveaway(
+                array_map($this->users->chat(...), $message->giveaway->chats),
+                UserMapper::date($message->giveaway->winnersSelectionDate),
+                $message->giveaway->winnerCount,
+                $message->giveaway->onlyNewMembers ?? false,
+                $message->giveaway->hasPublicWinners ?? false,
+                $message->giveaway->prizeDescription,
+                $message->giveaway->countryCodes ?? [],
+                $message->giveaway->prizeStarCount,
+                $message->giveaway->premiumSubscriptionMonthCount,
+            ),
+            $message->giveawayWinners !== null => new Content\GiveawayWinners(
+                $this->users->chat($message->giveawayWinners->chat),
+                new MessageId($message->giveawayWinners->giveawayMessageId),
+                UserMapper::date($message->giveawayWinners->winnersSelectionDate),
+                $message->giveawayWinners->winnerCount,
+                array_map($this->users->user(...), $message->giveawayWinners->winners),
+                $message->giveawayWinners->additionalChatCount,
+                $message->giveawayWinners->prizeStarCount,
+                $message->giveawayWinners->premiumSubscriptionMonthCount,
+                $message->giveawayWinners->unclaimedPrizeCount,
+                $message->giveawayWinners->onlyNewMembers ?? false,
+                $message->giveawayWinners->wasRefunded ?? false,
+                $message->giveawayWinners->prizeDescription,
+            ),
             $message->invoice !== null => $this->payments->invoice($message->invoice),
             $message->game !== null => new Content\Game(
                 $message->game->title,
@@ -330,6 +358,13 @@ final readonly class MessageMapper
             $message->checklistTasksAdded !== null => new Service\ChecklistTasksAdded(
                 $message->checklistTasksAdded->checklistMessage === null ? null : $this->message($message->checklistTasksAdded->checklistMessage),
                 array_map($this->checklistTask(...), $message->checklistTasksAdded->tasks),
+            ),
+            $message->giveawayCreated !== null => new Service\GiveawayCreated($message->giveawayCreated->prizeStarCount),
+            $message->giveawayCompleted !== null => new Service\GiveawayCompleted(
+                $message->giveawayCompleted->winnerCount,
+                $message->giveawayCompleted->unclaimedPrizeCount,
+                $message->giveawayCompleted->giveawayMessage === null ? null : $this->message($message->giveawayCompleted->giveawayMessage),
+                $message->giveawayCompleted->isStarGiveaway ?? false,
             ),
             $message->chatShared !== null => new Service\ChatShared($message->chatShared->requestId, new Service\SharedChat(
                 new ChatId($message->chatShared->chatId),

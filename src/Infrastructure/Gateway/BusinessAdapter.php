@@ -17,10 +17,16 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Story\NewStory;
+use EugeneErg\TelegramBotApiClient\Domain\Story\Story;
+use EugeneErg\TelegramBotApiClient\Domain\Story\StoryId;
+use EugeneErg\TelegramBotApiClient\Domain\Story\StoryPeriod;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\BusinessMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\GiftMapper;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\UserMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\FileMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\Flag;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\StoryMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
@@ -32,6 +38,8 @@ final readonly class BusinessAdapter implements BusinessGateway
         private BusinessMapper $business,
         private FileMapper $files,
         private GiftMapper $gifts,
+        private StoryMapper $stories,
+        private UserMapper $users,
     ) {}
 
     public function connection(BusinessConnectionId $connection): BusinessConnection
@@ -121,6 +129,50 @@ final readonly class BusinessAdapter implements BusinessGateway
     public function deleteGift(BusinessConnectionId $connection, OwnedGiftId $gift): void
     {
         $this->client->call(new M\DeleteBusinessAccountGift($connection->value, $gift->value));
+    }
+
+    public function postStory(BusinessConnectionId $connection, NewStory $story, StoryPeriod $period, bool $keepOnPage, bool $protect): Story
+    {
+        return $this->story($this->client->call(new M\PostStory(...[
+            'businessConnectionId' => $connection->value,
+            'content' => $this->stories->media($story->media),
+            'activePeriod' => $period->value,
+            ...$this->stories->details($story),
+            'postToChatPage' => Flag::orNull($keepOnPage),
+            'protectContent' => Flag::orNull($protect),
+        ])));
+    }
+
+    public function repostStory(BusinessConnectionId $connection, Story $story, StoryPeriod $period, bool $keepOnPage, bool $protect): Story
+    {
+        return $this->story($this->client->call(new M\RepostStory(
+            businessConnectionId: $connection->value,
+            fromChatId: $story->chat->id->value,
+            fromStoryId: $story->id->value,
+            activePeriod: $period->value,
+            postToChatPage: Flag::orNull($keepOnPage),
+            protectContent: Flag::orNull($protect),
+        )));
+    }
+
+    public function editStory(BusinessConnectionId $connection, StoryId $story, NewStory $content): Story
+    {
+        return $this->story($this->client->call(new M\EditStory(...[
+            'businessConnectionId' => $connection->value,
+            'storyId' => $story->value,
+            'content' => $this->stories->media($content->media),
+            ...$this->stories->details($content),
+        ])));
+    }
+
+    public function deleteStory(BusinessConnectionId $connection, StoryId $story): void
+    {
+        $this->client->call(new M\DeleteStory($connection->value, $story->value));
+    }
+
+    private function story(W\Story $story): Story
+    {
+        return new Story($this->users->chat($story->chat), new StoryId($story->id));
     }
 
     public function starBalance(BusinessConnectionId $connection): StarBalance

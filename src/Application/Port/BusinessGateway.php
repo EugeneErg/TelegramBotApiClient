@@ -17,6 +17,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Story\NewStory;
+use EugeneErg\TelegramBotApiClient\Domain\Story\Story;
+use EugeneErg\TelegramBotApiClient\Domain\Story\StoryId;
+use EugeneErg\TelegramBotApiClient\Domain\Story\StoryPeriod;
 
 /**
  * Managing a connected business account.
@@ -57,6 +61,14 @@ interface BusinessGateway
     public function transferGift(BusinessConnectionId $connection, OwnedGiftId $gift, ChatId $newOwner, ?int $stars): void;
 
     public function deleteGift(BusinessConnectionId $connection, OwnedGiftId $gift): void;
+
+    public function postStory(BusinessConnectionId $connection, NewStory $story, StoryPeriod $period, bool $keepOnPage, bool $protect): Story;
+
+    public function repostStory(BusinessConnectionId $connection, Story $story, StoryPeriod $period, bool $keepOnPage, bool $protect): Story;
+
+    public function editStory(BusinessConnectionId $connection, StoryId $story, NewStory $content): Story;
+
+    public function deleteStory(BusinessConnectionId $connection, StoryId $story): void;
 
     public function starBalance(BusinessConnectionId $connection): StarBalance;
 

@@ -194,3 +194,9 @@ Value object обязателен, если строку можно прочит
 - Отправка — `ChecklistMessage` из `ChecklistItem`; лимиты (1–30 задач, уникальные положительные id, длины текстов) проверяются при создании. Telegram отправляет чек-листы только от имени бизнес-аккаунта: без `SendOptions::forBusinessConnection()` — исключение до запроса; правка берёт подключение из сообщения.
 - Задача полученного чек-листа — `ChecklistTask` с `completedBy` (пользователь или чат) и `isDone()`.
 - Проверка «только inline-клавиатура» для счёта, игры и чек-листа сведена в одно место.
+
+## 2026-12-02. Истории и розыгрыши (3e)
+
+- Истории публикуются только от имени бизнес-аккаунта — методы в `BusinessActions`: `postStory()`, `repostStory()`, `editStory()`, `deleteStory()`. Срок — `StoryPeriod` (Telegram принимает только 6, 12, 24 и 48 часов). Контент — `StoryPhoto`/`StoryVideo` только с `LocalFile`: Telegram не принимает для историй ни `file_id`, ни ссылку.
+- Кликабельные области — `StoryArea` = `AreaPosition` + вид (`LocationArea`, `ReactionArea`, `LinkArea`, `WeatherArea`, `UniqueGiftArea`).
+- Пересланная история — контент `ForwardedStory`; розыгрыши — контент `Giveaway`, `GiveawayWinners` и служебные `GiveawayCreated`, `GiveawayCompleted`. Создавать розыгрыши Bot API не умеет.
