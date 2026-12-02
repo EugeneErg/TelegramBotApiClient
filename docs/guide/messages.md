@@ -1,0 +1,92 @@
+[← Оглавление](../../README.md#документация)
+
+# Сообщения
+
+```php
+use EugeneErg\TelegramBotApiClient\Telegram;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\{ChatId, ChatUsername};
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\{TextMessage, Album, PhotoMessage, VideoMessage, SendOptions, ReplyTo};
+use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
+
+$bot = Telegram::create('123456:ABC-DEF...')->bot();
+
+$bot->send(new TextMessage('Простой текст, <b> не разметка'), 42);
+$bot->send(TextMessage::html('<b>Привет</b>, ' . MessageText::escapeHtml($name)), 42);
+$bot->send(new TextMessage('В канал'), new ChatUsername('@my_channel'), options: (new SendOptions())->silently());
+
+$bot->sendAlbum(new Album(
+    new PhotoMessage(LocalFile::fromPath('/tmp/1.jpg'), MessageText::plain('Подпись')),
+    new VideoMessage(new FileId('BAACAgIAAxkBAAI...')),
+), 42);
+```
+
+Ответ на полученное сообщение сохраняет тему форума и business-подключение автоматически:
+
+```php
+$bot->reply($message, TextMessage::plain('Принято'));
+```
+
+Правка, удаление, пересылка — по самому сообщению или по адресу `ChatMessage`; для inline-сообщений — по `InlineMessageId` (тогда Telegram не возвращает сообщение, и тип результата это отражает):
+
+```php
+$edited = $bot->editText($message, MessageText::plain('Новый текст'));   // Message
+$bot->editText(new InlineMessageId($id), MessageText::plain('...'));     // null
+$bot->deleteMany($chatId, ...$ids);  // любое количество, пачками по 100
+```
+
+## Реакции, правка медиа, живая геопозиция, пачки
+
+```php
+$bot->react($message, '👍');                        // строка — эмодзи; у бота одна реакция на сообщение
+$bot->removeReaction($message);
+$bot->editMedia($message, new PhotoMessage(new FileId($id), 'Новая подпись'));
+$bot->updateLiveLocation($sent, new GeoPoint(55.75, 37.62));
+$bot->stopLiveLocation($sent);
+$bot->forwardMany($fromChat, [10, 11, 12], $toChat);  // до 100, порядок неважен, альбомы сохраняются
+$bot->copyMany($fromChat, [10, 11], $toChat, removeCaptions: true);
+```
+
+События `ReactionChanged` (`$e->change->added()`, `removed()`) и `ReactionCountsChanged` требуют прав администратора и `message_reaction` / `message_reaction_count` в allowed updates.
+
+## Текст и команды
+
+`$message->text()` возвращает текст сообщения или подпись медиа (`FormattedText`, приводится к строке), `$message->command()` — команду в начале текста: для `/start@my_bot ref-42` это `name: 'start'`, `arguments: 'ref-42'`, `addressee: @my_bot`. Смещения сущностей считаются в UTF-16, как у Telegram: `$text->substring($entity)` корректен для эмодзи.
+
+## Опросы
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\{PollMessage, PollChoice, LinkAttachment};
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+
+$bot->send(
+    PollMessage::regular('Обед?', 'Пицца', new PollChoice('Суши', new LinkAttachment('https://example.com/menu')))
+        ->notAnonymous()
+        ->allowAddingOptions()
+        ->closeAfter(Duration::minutes(30)),
+    to: 42,
+);
+
+$bot->send(PollMessage::quiz('2 + 2 = ?', ['3', '4', '5'], 1)->withExplanation('Арифметика'), 42);
+
+$results = $bot->stopPoll($pollMessage);   // Poll с итогами
+```
+
+Правила Bot API проверяются при создании: 1–12 вариантов, у квиза есть правильные ответы и только у него — пояснение, добавлять варианты можно лишь в неанонимном обычном опросе, срок закрытия — либо период, либо дата. Медиа описания и вариантов — разные наборы типов (`PollMedia`, `PollChoiceMedia`), стикер в описание опроса не положить. Входящие голоса — событие `PollAnswered` (`PollAnswer` с голосующим `User|Chat`), изменения опроса — `PollUpdated`.
+
+## Игры
+
+```php
+$bot->send(new GameMessage('snake'), $chatId);           // игра из @BotFather; кнопка «Играть» добавится сама
+$bot->setGameScore($gameMessage, $user, 120);            // таблица рекордов обновится в сообщении
+$top = $bot->gameHighScores($gameMessage, $user);
+```
+
+Нажатие кнопки игры — `CallbackQuery` с `GameRequest` в `payload`; ответьте `answerCallback($query, url: $gameUrl)`.
+
+## Чек-листы
+
+Чек-листы (только от имени бизнес-аккаунта) — `new ChecklistMessage('Покупки', [new ChecklistItem(1, 'Хлеб')])` с `SendOptions::forBusinessConnection()`, правка — `$bot->editChecklist($message, ...)`; отметки и новые задачи — служебные события `ChecklistTasksDone` и `ChecklistTasksAdded`.
+
+## Платный контент
+
+Платный контент — `new PaidMediaMessage(50, [new PaidPhoto($file), new PaidVideo($video)], 'Подпись', payload: 'post-1')`; полученный — контент `PaidMedia` (до покупки — `PaidMediaPreview`), покупка — событие `PaidMediaPurchased`.
