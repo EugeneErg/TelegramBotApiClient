@@ -9,7 +9,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PlaceProvider;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
 use InvalidArgumentException;
 
-final readonly class VenueMessage implements OutgoingContent
+final readonly class VenueMessage implements OutgoingContent, PollMedia, PollChoiceMedia
 {
     /** @var list<Place> */
     public array $places;

@@ -9,7 +9,7 @@ use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
-final readonly class VideoMessage implements OutgoingContent, AlbumItem
+final readonly class VideoMessage implements OutgoingContent, AlbumItem, PollMedia, PollChoiceMedia
 {
     public ?MessageText $caption;
 

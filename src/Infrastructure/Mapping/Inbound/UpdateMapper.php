@@ -22,6 +22,7 @@ final readonly class UpdateMapper
     public function __construct(
         private UserMapper $users,
         private MessageMapper $messages,
+        private PollMapper $polls,
         private Normalizer $normalizer,
     ) {}
 
@@ -80,6 +81,8 @@ final readonly class UpdateMapper
             $update->channelPost !== null => new Update\ChannelPostPublished($this->messages->message($update->channelPost)),
             $update->editedChannelPost !== null => new Update\ChannelPostEdited($this->messages->message($update->editedChannelPost)),
             $update->callbackQuery !== null => new Update\CallbackQueryReceived($this->callbackQuery($update->callbackQuery)),
+            $update->poll !== null => new Update\PollUpdated($this->polls->poll($update->poll)),
+            $update->pollAnswer !== null => new Update\PollAnswered($this->polls->answer($update->pollAnswer)),
             default => $this->unsupported($update),
         };
     }

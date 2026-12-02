@@ -12,7 +12,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 /**
  * Music in .MP3 or .M4A format, shown in the music player.
  */
-final readonly class AudioMessage implements OutgoingContent, AlbumItem
+final readonly class AudioMessage implements OutgoingContent, AlbumItem, PollMedia
 {
     public ?MessageText $caption;
 

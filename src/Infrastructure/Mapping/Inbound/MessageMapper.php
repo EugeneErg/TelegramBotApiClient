@@ -20,8 +20,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Quote;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reply;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender;
-use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
-use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
+use EugeneErg\TelegramBotApiClient\Domain\Poll\PollOptionId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
@@ -53,6 +52,8 @@ final readonly class MessageMapper
         private TextMapper $text,
         private FileMapper $files,
         private KeyboardMapper $keyboards,
+        private MediaMapper $media,
+        private PollMapper $polls,
         private Normalizer $normalizer,
     ) {}
 
@@ -195,8 +196,9 @@ final readonly class MessageMapper
             $message->voice !== null => new Content\Voice($this->files->voice($message->voice), $caption),
             $message->videoNote !== null => new Content\VideoNote($this->files->videoNote($message->videoNote)),
             $message->sticker !== null => new Content\Sticker($this->files->sticker($message->sticker)),
-            $message->venue !== null => $this->venue($message->venue),
-            $message->location !== null => $this->location($message->location),
+            $message->venue !== null => $this->media->venue($message->venue),
+            $message->location !== null => $this->media->location($message->location),
+            $message->poll !== null => new Content\PollContent($this->polls->poll($message->poll)),
             $message->contact !== null => new Content\Contact(
                 $message->contact->phoneNumber,
                 $message->contact->firstName,
@@ -227,35 +229,21 @@ final readonly class MessageMapper
             $message->migrateToChatId !== null => new Service\MigratedToSupergroup(new ChatId($message->migrateToChatId)),
             $message->migrateFromChatId !== null => new Service\MigratedFromGroup(new ChatId($message->migrateFromChatId)),
             $message->pinnedMessage !== null => new Service\MessagePinned($this->maybeInaccessible($message->pinnedMessage)),
+            $message->pollOptionAdded !== null => new Service\PollOptionAdded(
+                new PollOptionId($message->pollOptionAdded->optionPersistentId),
+                $this->text->formatted($message->pollOptionAdded->optionText, $message->pollOptionAdded->optionTextEntities),
+                $message->pollOptionAdded->pollMessage === null ? null : $this->maybeInaccessible($message->pollOptionAdded->pollMessage),
+            ),
+            $message->pollOptionDeleted !== null => new Service\PollOptionDeleted(
+                new PollOptionId($message->pollOptionDeleted->optionPersistentId),
+                $this->text->formatted($message->pollOptionDeleted->optionText, $message->pollOptionDeleted->optionTextEntities),
+                $message->pollOptionDeleted->pollMessage === null ? null : $this->maybeInaccessible($message->pollOptionDeleted->pollMessage),
+            ),
             default => null,
         };
     }
 
-    private function location(W\Location $location): Content\Location
-    {
-        return new Content\Location(
-            new GeoPoint($location->latitude, $location->longitude),
-            $location->horizontalAccuracy,
-            $location->livePeriod === null ? null : Duration::seconds($location->livePeriod),
-            $location->heading,
-            $location->proximityAlertRadius,
-        );
-    }
 
-    private function venue(W\Venue $venue): Content\Venue
-    {
-        $places = [];
-
-        if ($venue->foursquareId !== null) {
-            $places[] = new Content\Place(Content\PlaceProvider::Foursquare, $venue->foursquareId, $venue->foursquareType);
-        }
-
-        if ($venue->googlePlaceId !== null) {
-            $places[] = new Content\Place(Content\PlaceProvider::GooglePlaces, $venue->googlePlaceId, $venue->googlePlaceType);
-        }
-
-        return new Content\Venue($this->location($venue->location), $venue->title, $venue->address, $places);
-    }
 
     private function linkPreview(W\LinkPreviewOptions $options): LinkPreviewOptions
     {

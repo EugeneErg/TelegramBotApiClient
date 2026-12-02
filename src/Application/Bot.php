@@ -32,6 +32,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ReplyTo;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
@@ -168,6 +169,16 @@ final readonly class Bot
     public function editKeyboard(ChatMessage|Message|InlineMessageId $target, ?InlineKeyboard $keyboard): ?Message
     {
         return $this->messages->editKeyboard(self::target($target), $keyboard, self::business($target));
+    }
+
+    /**
+     * Closes a poll sent by the bot; returns the final results.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function stopPoll(ChatMessage|Message $message, ?InlineKeyboard $keyboard = null): Poll
+    {
+        return $this->messages->stopPoll(self::address($message), $keyboard, self::business($message));
     }
 
     /**

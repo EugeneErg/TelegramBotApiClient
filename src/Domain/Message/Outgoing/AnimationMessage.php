@@ -12,7 +12,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 /**
  * GIF or H.264/MPEG-4 AVC video without sound.
  */
-final readonly class AnimationMessage implements OutgoingContent
+final readonly class AnimationMessage implements OutgoingContent, PollMedia, PollChoiceMedia
 {
     public ?MessageText $caption;
 

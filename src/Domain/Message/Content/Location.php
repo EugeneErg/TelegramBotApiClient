@@ -7,7 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Content;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
 
-final readonly class Location implements MessageContent
+final readonly class Location implements MessageContent, Media
 {
     /**
      * @param ?float $horizontalAccuracy radius of uncertainty in meters, 0-1500

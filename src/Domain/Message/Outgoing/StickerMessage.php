@@ -6,7 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 
 use EugeneErg\TelegramBotApiClient\Domain\File\FileSource;
 
-final readonly class StickerMessage implements OutgoingContent
+final readonly class StickerMessage implements OutgoingContent, PollChoiceMedia
 {
     /**
      * @param ?string $emoji emoji associated with a just uploaded sticker

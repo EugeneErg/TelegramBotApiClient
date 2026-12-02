@@ -8,7 +8,7 @@ use EugeneErg\TelegramBotApiClient\Domain\File\FileSource;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
-final readonly class DocumentMessage implements OutgoingContent, AlbumItem
+final readonly class DocumentMessage implements OutgoingContent, AlbumItem, PollMedia
 {
     public ?MessageText $caption;
 

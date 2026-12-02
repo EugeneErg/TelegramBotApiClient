@@ -5,40 +5,43 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Tests\Double;
 
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Mappers as Graph;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Hydrator;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
 
+/**
+ * The production mapper graph, shared by tests.
+ */
 final class Mappers
 {
+    private static ?Graph $graph = null;
+
+    public static function graph(): Graph
+    {
+        return self::$graph ??= new Graph(Wire::schema());
+    }
+
     public static function messages(): Inbound\MessageMapper
     {
-        $users = new Inbound\UserMapper();
-        $normalizer = new Normalizer(Wire::schema());
-
-        return new Inbound\MessageMapper(
-            $users,
-            new Inbound\TextMapper($users, $normalizer),
-            new Inbound\FileMapper(),
-            new Inbound\KeyboardMapper($normalizer),
-            $normalizer,
-        );
+        return self::graph()->messages();
     }
 
     public static function updates(): Inbound\UpdateMapper
     {
-        return new Inbound\UpdateMapper(new Inbound\UserMapper(), self::messages(), new Normalizer(Wire::schema()));
+        return self::graph()->updates();
+    }
+
+    public static function polls(): Inbound\PollMapper
+    {
+        return self::graph()->polls();
     }
 
     public static function sendMethods(): Outbound\SendMethodFactory
     {
-        $users = new Outbound\UserMapper();
-
-        return new Outbound\SendMethodFactory($users, new Outbound\TextMapper($users), new Outbound\FileMapper(), self::outKeyboards());
+        return self::graph()->sendMethods();
     }
 
     public static function outKeyboards(): Outbound\KeyboardMapper
     {
-        return new Outbound\KeyboardMapper(new Hydrator(Wire::schema()));
+        return self::graph()->outKeyboards();
     }
 }

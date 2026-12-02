@@ -7,7 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileSource;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
-final readonly class PhotoMessage implements OutgoingContent, AlbumItem
+final readonly class PhotoMessage implements OutgoingContent, AlbumItem, PollMedia, PollChoiceMedia
 {
     public ?MessageText $caption;
 

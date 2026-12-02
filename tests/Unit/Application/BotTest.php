@@ -120,6 +120,21 @@ final class BotTest extends TestCase
         self::assertEquals(new M\EditMessageReplyMarkup(chatId: 1, messageId: 1), $client->calls[1]);
     }
 
+    public function testStopPoll(): void
+    {
+        $client = (new FakeRawClient())->willReturn(Wire::hydrate([
+            'id' => 'p', 'question' => 'Q', 'options' => [['persistent_id' => 'a', 'text' => 'A', 'voter_count' => 3]],
+            'total_voter_count' => 3, 'is_closed' => true, 'is_anonymous' => true, 'type' => 'regular',
+            'allows_multiple_answers' => false, 'allows_revoting' => true, 'members_only' => false,
+        ], W\Poll::class));
+
+        $poll = Gateways::bot($client)->stopPoll(new ChatMessage(new ChatId(1), new MessageId(2)));
+
+        self::assertTrue($poll->isClosed);
+        self::assertSame(3, $poll->options[0]->voterCount);
+        self::assertEquals(new M\StopPoll(1, 2), $client->lastCall());
+    }
+
     public function testDeletesInBatches(): void
     {
         $client = new FakeRawClient(static fn(): bool => true);

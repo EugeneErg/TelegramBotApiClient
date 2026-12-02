@@ -19,6 +19,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
 /**
@@ -95,6 +96,13 @@ interface MessageGateway
         ?InlineKeyboard $keyboard,
         ?BusinessConnectionId $businessConnectionId,
     ): ?Message;
+
+    /**
+     * Closes a poll sent by the bot and returns its final state.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function stopPoll(ChatMessage $message, ?InlineKeyboard $keyboard, ?BusinessConnectionId $businessConnectionId): Poll;
 
     /**
      * @param non-empty-list<MessageId> $messages up to 100 messages of one chat
