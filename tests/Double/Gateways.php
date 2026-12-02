@@ -40,6 +40,7 @@ final class Gateways
             new Gateway\StickerAdapter($client, $mappers->files(), $mappers->outFiles()),
             new Gateway\GameAdapter($client, $mappers->messages(), $mappers->users()),
             new Gateway\GiftAdapter($client, $mappers->gifts(), $mappers->outUsers(), $mappers->outTexts()),
+            new Gateway\StarAdapter($client, $mappers->stars()),
         );
     }
 }

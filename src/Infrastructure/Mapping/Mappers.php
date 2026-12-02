@@ -35,6 +35,8 @@ final class Mappers
 
     private ?Inbound\GiftMapper $gifts = null;
 
+    private ?Inbound\StarMapper $stars = null;
+
     private ?Inbound\ChatMapper $chats = null;
 
     private ?Outbound\ChatMapper $outChats = null;
@@ -112,6 +114,11 @@ final class Mappers
     public function gifts(): Inbound\GiftMapper
     {
         return $this->gifts ??= new Inbound\GiftMapper($this->users(), $this->files(), $this->texts());
+    }
+
+    public function stars(): Inbound\StarMapper
+    {
+        return $this->stars ??= new Inbound\StarMapper($this->users(), $this->gifts());
     }
 
     public function business(): Inbound\BusinessMapper

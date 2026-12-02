@@ -136,6 +136,7 @@ final class Telegram
                 new Gateway\StickerAdapter($this->client, $mappers->files(), $mappers->outFiles()),
                 new Gateway\GameAdapter($this->client, $mappers->messages(), $mappers->users()),
                 new Gateway\GiftAdapter($this->client, $mappers->gifts(), $mappers->outUsers(), $mappers->outTexts()),
+                new Gateway\StarAdapter($this->client, $mappers->stars()),
             );
         }
 
