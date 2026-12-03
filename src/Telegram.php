@@ -138,6 +138,7 @@ final class Telegram
                 new Gateway\GiftAdapter($this->client, $mappers->gifts(), $mappers->outUsers(), $mappers->outTexts()),
                 new Gateway\StarAdapter($this->client, $mappers->stars()),
                 new Gateway\UserAdapter($this->client, $mappers->files(), $mappers->boosts(), $mappers->outUsers(), $mappers->outTexts()),
+                new Gateway\WidgetAdapter($this->client, $mappers->outUsers()),
             );
         }
 

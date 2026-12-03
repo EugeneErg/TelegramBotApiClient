@@ -17,6 +17,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Document;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Photo;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PollContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\RichContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\WidgetContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\Ephemeral;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
@@ -49,6 +50,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Italic;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSecret;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetMessage;
 use EugeneErg\TelegramBotApiClient\Telegram;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -259,6 +261,26 @@ final class LiveTelegramTest extends TestCase
         $target = EphemeralMessage::of($sent, $me);
         self::assertNull($this->bot()->editText($target, self::PREFIX . 'изменено'));
         $this->bot()->delete($target);
+    }
+
+    /**
+     * Telegram enables widgets per bot; without that it answers INPUT_MEDIA_WIDGET_NOT_ALLOWED.
+     */
+    public function testWidgetIsSentAndItsDataEdited(): void
+    {
+        try {
+            $sent = $this->keep($this->bot()->send(new WidgetMessage('<div style="padding:8px">[live test] виджет</div>', height: 60, chatData: '{"n":1}', caption: self::PREFIX . 'виджет'), $this->chat));
+        } catch (BadRequestException $exception) {
+            if (str_contains($exception->getMessage(), 'WIDGET_NOT_ALLOWED')) {
+                self::markTestSkipped('Widgets are not enabled for the test bot: ' . $exception->getMessage());
+            }
+
+            throw $exception;
+        }
+
+        self::assertInstanceOf(WidgetContent::class, $sent->content);
+
+        $this->bot()->editWidgetData($sent, chatData: '{"n":2}');
     }
 
     public function testCommandsAreSetReadAndRemoved(): void

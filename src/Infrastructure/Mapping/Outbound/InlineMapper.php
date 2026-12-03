@@ -12,8 +12,12 @@ use EugeneErg\TelegramBotApiClient\Domain\Inline\Result;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\Thumbnail;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\InlineMessageContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\SharedWidgetMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetMessage;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
+use InvalidArgumentException;
 use LogicException;
 
 final readonly class InlineMapper
@@ -283,6 +287,11 @@ final readonly class InlineMapper
                 vcard: $content->vcard,
             ),
             $content instanceof Outgoing\InvoiceMessage => new W\InputInvoiceMessageContent(...$this->invoices->parameters($content->invoice)),
+            $content instanceof RichMessage => $content->uploadsFiles()
+                ? throw new InvalidArgumentException('An inline result cannot upload files or fetch URLs: use files already on Telegram (FileId).')
+                : new W\InputRichMessageContent($this->send->richMessage($content)),
+            $content instanceof WidgetMessage => new W\InputWidgetMessageContent(...$this->send->widget($content)),
+            $content instanceof SharedWidgetMessage => new W\InputSharedWidgetMessageContent(...$this->send->sharedWidget($content)),
             default => throw new LogicException(sprintf('Unsupported inline message content %s.', $content::class)),
         };
     }

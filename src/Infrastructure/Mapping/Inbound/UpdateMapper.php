@@ -22,6 +22,8 @@ use InvalidArgumentException;
 
 final readonly class UpdateMapper
 {
+    private WidgetMapper $widgets;
+
     public function __construct(
         private UserMapper $users,
         private MessageMapper $messages,
@@ -33,7 +35,9 @@ final readonly class UpdateMapper
         private BusinessMapper $business,
         private BoostMapper $boosts,
         private Normalizer $normalizer,
-    ) {}
+    ) {
+        $this->widgets = new WidgetMapper($users, $normalizer);
+    }
 
     public function update(W\Update $update): Update\Update
     {
@@ -109,6 +113,8 @@ final readonly class UpdateMapper
             $update->removedChatBoost !== null => new Update\ChatBoostRemoved($this->boosts->removal($update->removedChatBoost)),
             $update->purchasedPaidMedia !== null => new Update\PaidMediaPurchased($this->users->user($update->purchasedPaidMedia->from), $update->purchasedPaidMedia->paidMediaPayload),
             $update->stoppedMessageGeneration !== null => new Update\MessageGenerationStopped($this->generationStop($update->stoppedMessageGeneration)),
+            $update->widgetQuery !== null => new Update\WidgetQueryReceived($this->widgets->query($update->widgetQuery)),
+            $update->sharedWidgetQuery !== null => new Update\SharedWidgetQueryReceived($this->widgets->sharedQuery($update->sharedWidgetQuery)),
             default => $this->unsupported($update),
         };
     }

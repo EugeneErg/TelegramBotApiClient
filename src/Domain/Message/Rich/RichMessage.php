@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\Rich;
 
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\InlineMessageContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Blocks;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Details;
@@ -27,7 +28,7 @@ use InvalidArgumentException;
  * Rich HTML and Markdown are their own dialects, not the parse modes of ordinary messages;
  * RichMessage::blocks() builds the same from typed blocks without any markup.
  */
-final readonly class RichMessage implements OutgoingContent
+final readonly class RichMessage implements OutgoingContent, InlineMessageContent
 {
     /** @var list<RichMedia> */
     public array $media;
