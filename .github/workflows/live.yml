@@ -1,0 +1,40 @@
+name: Live Telegram
+
+# Runs the library against the real Bot API with the test bot from the repository secrets
+# TELEGRAM_BOT_TOKEN and TELEGRAM_TEST_CHAT_ID. Not on pull requests: forks have no secrets
+# and every push would message the test chat. Branches named test/live-* run it before merge.
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, 'test/live-*']
+  schedule:
+    - cron: '17 4 * * 1'
+
+# One bot, one webhook: two runs at once would interfere.
+concurrency:
+  group: live-telegram
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, json, bcmath, mbstring
+          coverage: none
+
+      - run: composer update --no-interaction --no-progress
+
+      - name: Live tests
+        run: composer test-live
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_TEST_CHAT_ID: ${{ secrets.TELEGRAM_TEST_CHAT_ID }}
+          TELEGRAM_LIVE_REQUIRED: '1'
