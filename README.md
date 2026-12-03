@@ -62,6 +62,7 @@ $listeners = (new ListenerProvider())->listen(MessageReceived::class, function (
 - [Наборы стикеров](docs/guide/stickers.md)
 - [Настройка клиента](docs/guide/configuration.md): HTTP-клиент, логирование, свой сервер Bot API
 - [Модель, ошибки, архитектура](docs/guide/model.md), в том числе что ещё не покрыто
+- [Пример бота](examples/bot.php): команды, inline-кнопки, файлы, обработка ошибок
 - [Решения и отвергнутые альтернативы](docs/decisions.md)
 - [Изменения](CHANGELOG.md)
 

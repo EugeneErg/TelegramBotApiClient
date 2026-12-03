@@ -9,7 +9,11 @@ use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackData;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
+use EugeneErg\TelegramBotApiClient\Domain\File\DocumentFile;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
+use EugeneErg\TelegramBotApiClient\Domain\File\FileInfo;
+use EugeneErg\TelegramBotApiClient\Domain\File\FileUniqueId;
+use EugeneErg\TelegramBotApiClient\Domain\File\MediaFile;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\CallbackButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
@@ -214,6 +218,16 @@ final class BotTest extends TestCase
 
         self::assertSame('abc', Gateways::bot($client, $http)->download(new FileId('f')));
         self::assertEquals(new M\GetFile('f'), $client->lastCall());
+    }
+
+    public function testDownloadsAnyFileOfAMessage(): void
+    {
+        $client = (new FakeRawClient())->willReturn(new W\File('doc', 'u', 3, 'docs/a.txt'));
+        $http = (new FakeHttpClient())->willReturn(new Response(200, [], 'abc'));
+        $document = new DocumentFile(new MediaFile(new FileInfo(new FileId('doc'), new FileUniqueId('u'), 3), 'a.txt'));
+
+        self::assertSame('abc', Gateways::bot($client, $http)->download($document));
+        self::assertEquals(new M\GetFile('doc'), $client->lastCall());
     }
 
     public function testDownloadUnavailableFile(): void

@@ -9,7 +9,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 /**
  * Rounded square video message.
  */
-final readonly class VideoNoteFile
+final readonly class VideoNoteFile implements TelegramFile
 {
     /**
      * @param int $length width and height (diameter) of the video
@@ -20,4 +20,9 @@ final readonly class VideoNoteFile
         public Duration $duration,
         public ?PhotoSize $thumbnail = null,
     ) {}
+
+    public function info(): FileInfo
+    {
+        return $this->file;
+    }
 }

@@ -124,6 +124,27 @@ final readonly class Message implements MaybeInaccessibleMessage
         return $this->text()?->command();
     }
 
+    /**
+     * Whether the message is one of the commands, e.g. isCommand('start') for "/start" and "/start@my_bot".
+     * The addressee is not checked: in groups with privacy mode off, use command()->isFor() to skip other bots' commands.
+     */
+    public function isCommand(string $name, string ...$others): bool
+    {
+        $command = $this->command();
+
+        if ($command === null) {
+            return false;
+        }
+
+        foreach ([$name, ...$others] as $candidate) {
+            if ($command->is($candidate)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function isEdited(): bool
     {
         return $this->editedAt !== null;

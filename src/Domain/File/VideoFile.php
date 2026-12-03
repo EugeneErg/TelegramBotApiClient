@@ -6,7 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\File;
 
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 
-final readonly class VideoFile
+final readonly class VideoFile implements TelegramFile
 {
     /**
      * @param list<VideoQuality> $qualities other encodings of the video
@@ -21,4 +21,9 @@ final readonly class VideoFile
         public ?Duration $startTimestamp = null,
         public array $qualities = [],
     ) {}
+
+    public function info(): FileInfo
+    {
+        return $this->file->file;
+    }
 }

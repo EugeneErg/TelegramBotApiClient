@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Callback;
 
+use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MaybeInaccessibleMessage;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
@@ -25,6 +26,14 @@ final readonly class CallbackQuery
         public string $chatInstance,
         public ?CallbackPayload $payload,
     ) {}
+
+    /**
+     * The message with the pressed button, as editText() and editKeyboard() take it.
+     */
+    public function message(): ChatMessage|InlineMessageId
+    {
+        return $this->origin instanceof InlineMessageId ? $this->origin : $this->origin->reference();
+    }
 
     public function data(): ?CallbackData
     {
