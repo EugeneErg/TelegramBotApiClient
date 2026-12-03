@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 
+### Добавлено
+
+- Потоковые черновики: `Bot::draft()` → `DraftStream` (`thinking()`, `show()`, `finish()`), событие `MessageGenerationStopped` (`sendMessageDraft`, `stopped_message_generation`).
+- `SendOptions::withThreadId()`.
+
 ## [0.1.0] — 2026-12-03
 
 Покрывает Bot API 10.5: 167 из 194 методов доступны через доменную модель, остальные — через `raw()`.

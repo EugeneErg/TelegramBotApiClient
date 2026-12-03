@@ -24,6 +24,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Bold;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Italic;
+use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSecret;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
 use EugeneErg\TelegramBotApiClient\Telegram;
@@ -166,6 +167,17 @@ final class LiveTelegramTest extends TestCase
 
         $poll = $this->bot()->stopPoll($message);
         self::assertTrue($poll->isClosed);
+    }
+
+    public function testDraftIsStreamedAndFinished(): void
+    {
+        $stream = $this->bot()->draft($this->chat->value, canStop: true);
+        $stream->thinking();
+        $stream->show(self::PREFIX . 'черновик…');
+        $stream->show(MessageText::html(self::PREFIX . 'черновик <b>готов</b>'));
+
+        $message = $this->keep($stream->finish(self::PREFIX . 'готово'));
+        self::assertSame(self::PREFIX . 'готово', (string) $message->text());
     }
 
     public function testCommandsAreSetReadAndRemoved(): void

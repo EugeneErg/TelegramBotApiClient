@@ -8,7 +8,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackData;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\GameRequest;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\DraftId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\GenerationStop;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\Update;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookStatus;
@@ -105,8 +108,24 @@ final readonly class UpdateMapper
             $update->chatBoost !== null => new Update\ChatBoosted($this->users->chat($update->chatBoost->chat), $this->boosts->boost($update->chatBoost->boost)),
             $update->removedChatBoost !== null => new Update\ChatBoostRemoved($this->boosts->removal($update->removedChatBoost)),
             $update->purchasedPaidMedia !== null => new Update\PaidMediaPurchased($this->users->user($update->purchasedPaidMedia->from), $update->purchasedPaidMedia->paidMediaPayload),
+            $update->stoppedMessageGeneration !== null => new Update\MessageGenerationStopped($this->generationStop($update->stoppedMessageGeneration)),
             default => $this->unsupported($update),
         };
+    }
+
+    private function generationStop(W\MessageGenerationStopped $stop): GenerationStop
+    {
+        try {
+            $draftId = new DraftId($stop->draftId);
+        } catch (InvalidArgumentException $exception) {
+            throw MappingException::because('Invalid draft identifier.', $exception);
+        }
+
+        return new GenerationStop(
+            $this->users->chat($stop->chat),
+            $draftId,
+            $stop->messageThreadId === null ? null : new MessageThreadId($stop->messageThreadId),
+        );
     }
 
     private function unsupported(W\Update $update): Update\UnsupportedUpdate

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Application\Port;
 
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\DraftId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
@@ -183,4 +185,11 @@ interface MessageGateway
      * @throws TelegramExceptionInterface
      */
     public function showAction(ChatReference $chat, ChatAction $action, ?MessageThreadId $threadId, ?BusinessConnectionId $businessConnectionId): void;
+
+    /**
+     * Streams a temporary preview of a message being generated; null text shows a "Thinking..." placeholder.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function sendDraft(ChatId $chat, DraftId $draft, ?MessageText $text, ?MessageThreadId $threadId, bool $canStop, bool $keepOnStop): void;
 }

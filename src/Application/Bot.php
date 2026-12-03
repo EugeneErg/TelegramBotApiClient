@@ -29,6 +29,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\PrivateChat;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileInfo;
@@ -45,6 +46,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\DraftId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
@@ -525,6 +527,45 @@ final readonly class Bot
     public function unpin(ChatReference|int $chat, MessageId|int|null $message = null): void
     {
         $this->messages->unpin(self::chatReference($chat), is_int($message) ? new MessageId($message) : $message, null);
+    }
+
+    /**
+     * Starts streaming a message being generated (e.g. by an LLM) as an animated draft in a private chat.
+     *
+     * @param PrivateChat|User|ChatId|int $chat a private chat; a user means the private chat with them
+     * @param bool $canStop show the user a stop button; pressing it sends a MessageGenerationStopped update
+     * @param bool $keepOnStop keep the draft visible for a while after the stop button is pressed
+     * @param DraftId|int|null $id a fixed identifier; a random one by default
+     */
+    public function draft(
+        PrivateChat|User|ChatId|int $chat,
+        ?MessageThreadId $threadId = null,
+        bool $canStop = false,
+        bool $keepOnStop = false,
+        DraftId|int|null $id = null,
+    ): DraftStream {
+        if ($keepOnStop && !$canStop) {
+            throw new InvalidArgumentException('keepOnStop needs canStop: without the stop button there is nothing to keep the draft on.');
+        }
+
+        return new DraftStream(
+            $this->messages,
+            match (true) {
+                $chat instanceof PrivateChat => $chat->id,
+                // The private chat with a user has the user's id.
+                $chat instanceof User => new ChatId($chat->id->value),
+                is_int($chat) => new ChatId($chat),
+                default => $chat,
+            },
+            match (true) {
+                $id === null => DraftId::random(),
+                is_int($id) => new DraftId($id),
+                default => $id,
+            },
+            $threadId,
+            $canStop,
+            $keepOnStop,
+        );
     }
 
     /**
