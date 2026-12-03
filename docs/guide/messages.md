@@ -69,7 +69,19 @@ $bot->send(RichMessage::markdown("# Итоги\n\n- раз\n- два", rightToLe
 
 Медиа подключаются ссылками `tg://photo?id=…`, `tg://video?id=…`, `tg://document?id=…`, `tg://audio?id=…`. Подпись у самого медиа запрещена (Telegram её бы молча выбросил) — текст пишется в разметке. В черновике (`$stream->show(RichMessage …)`) допустимы только файлы, уже лежащие на серверах Telegram (`FileId`).
 
-Конструктор из блоков и чтение полученных rich-сообщений — следующие шаги; пока полученное rich-сообщение приходит как `UnsupportedContent`.
+Полученное rich-сообщение приходит как `RichContent` — дерево блоков (`Paragraph`, `Heading`, `ListBlock`, `Table`, `Quotation`, `Gallery`, `Details`, `MapBlock`, `ButtonRow`, `MediaBlock`…) с форматированным текстом (`Styled`, `Linked`, `UserMention`, `FormattedDate`…). У любого текста есть `plainText()`:
+
+```php
+if ($message->content instanceof RichContent) {
+    foreach ($message->content->blocks as $block) {
+        if ($block instanceof Heading) {
+            echo str_repeat('#', $block->level), ' ', $block->text->plainText(), "\n";
+        }
+    }
+}
+```
+
+Неизвестные новые виды блоков и текста приходят как `UnsupportedBlock` / `UnsupportedRichText` с исходными данными, не ломая всё сообщение. Конструктор сообщений из блоков — следующий шаг.
 
 ## Реакции, правка медиа, живая геопозиция, пачки
 

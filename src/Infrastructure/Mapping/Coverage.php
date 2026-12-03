@@ -19,6 +19,289 @@ final class Coverage
 {
     /** @var array<string, array<string, string>> */
     public const TYPES = [
+        'RichMessage' => [
+            'blocks' => 'mapped',
+            'is_rtl' => 'mapped',
+        ],
+        'RichBlockCaption' => [
+            'text' => 'mapped',
+            'credit' => 'mapped',
+        ],
+        'RichBlockTableCell' => [
+            'text' => 'mapped',
+            'is_header' => 'mapped',
+            'colspan' => 'mapped',
+            'rowspan' => 'mapped',
+            'align' => 'mapped',
+            'valign' => 'mapped',
+        ],
+        'RichBlockListItem' => [
+            'label' => 'mapped',
+            'blocks' => 'mapped',
+            'has_checkbox' => 'mapped',
+            'is_checked' => 'mapped',
+            'value' => 'mapped',
+            'type' => 'mapped',
+        ],
+        'RichMessageButton' => [
+            'text' => 'mapped',
+            'style' => 'mapped',
+            'url' => 'mapped',
+            'callback_data' => 'mapped',
+            'web_app' => 'mapped',
+            'login_url' => 'mapped',
+            'switch_inline_query' => 'mapped',
+            'switch_inline_query_current_chat' => 'mapped',
+            'switch_inline_query_chosen_chat' => 'mapped',
+            'copy_text' => 'mapped',
+            'disabled' => 'mapped',
+        ],
+        'RichTextBold' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'RichTextItalic' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'RichTextUnderline' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'RichTextStrikethrough' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'RichTextSpoiler' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'RichTextDateTime' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'unix_time' => 'mapped',
+            'date_time_format' => 'mapped',
+        ],
+        'RichTextTextMention' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'user' => 'mapped',
+        ],
+        'RichTextSubscript' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'RichTextSuperscript' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'RichTextMarked' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'RichTextCode' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'RichTextCustomEmoji' => [
+            'type' => 'mapped',
+            'custom_emoji_id' => 'mapped',
+            'alternative_text' => 'mapped',
+        ],
+        'RichTextMathematicalExpression' => [
+            'type' => 'mapped',
+            'expression' => 'mapped',
+        ],
+        'RichTextUrl' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'url' => 'mapped',
+        ],
+        'RichTextEmailAddress' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'email_address' => 'mapped',
+        ],
+        'RichTextPhoneNumber' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'phone_number' => 'mapped',
+        ],
+        'RichTextBankCardNumber' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'bank_card_number' => 'mapped',
+        ],
+        'RichTextTonAddress' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'address' => 'mapped',
+        ],
+        'RichTextMention' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'username' => 'mapped',
+        ],
+        'RichTextHashtag' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'hashtag' => 'mapped',
+        ],
+        'RichTextCashtag' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'cashtag' => 'mapped',
+        ],
+        'RichTextBotCommand' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'bot_command' => 'mapped',
+        ],
+        'RichTextButton' => [
+            'type' => 'mapped',
+            'button' => 'mapped',
+        ],
+        'RichTextAnchor' => [
+            'type' => 'mapped',
+            'name' => 'mapped',
+        ],
+        'RichTextAnchorLink' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'anchor_name' => 'mapped',
+        ],
+        'RichTextReference' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'name' => 'mapped',
+        ],
+        'RichTextReferenceLink' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'reference_name' => 'mapped',
+        ],
+        'RichBlockParagraph' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'RichBlockSectionHeading' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'size' => 'mapped',
+        ],
+        'RichBlockPreformatted' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'language' => 'mapped',
+        ],
+        'RichBlockFooter' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'RichBlockDivider' => [
+            'type' => 'mapped',
+        ],
+        'RichBlockMathematicalExpression' => [
+            'type' => 'mapped',
+            'expression' => 'mapped',
+        ],
+        'RichBlockAnchor' => [
+            'type' => 'mapped',
+            'name' => 'mapped',
+        ],
+        'RichBlockList' => [
+            'type' => 'mapped',
+            'items' => 'mapped',
+        ],
+        'RichBlockBlockQuotation' => [
+            'type' => 'mapped',
+            'blocks' => 'mapped',
+            'credit' => 'mapped',
+        ],
+        'RichBlockExpandableBlockQuotation' => [
+            'type' => 'mapped',
+            'blocks' => 'mapped',
+            'credit' => 'mapped',
+        ],
+        'RichBlockPullQuotation' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'credit' => 'mapped',
+        ],
+        'RichBlockCollage' => [
+            'type' => 'mapped',
+            'blocks' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'RichBlockSlideshow' => [
+            'type' => 'mapped',
+            'blocks' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'RichBlockTable' => [
+            'type' => 'mapped',
+            'cells' => 'mapped',
+            'is_bordered' => 'mapped',
+            'is_striped' => 'mapped',
+            'is_compact' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'RichBlockDetails' => [
+            'type' => 'mapped',
+            'summary' => 'mapped',
+            'blocks' => 'mapped',
+            'is_open' => 'mapped',
+        ],
+        'RichBlockMap' => [
+            'type' => 'mapped',
+            'location' => 'mapped',
+            'zoom' => 'mapped',
+            'width' => 'mapped',
+            'height' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'RichBlockButtons' => [
+            'type' => 'mapped',
+            'buttons' => 'mapped',
+            'align' => 'mapped',
+        ],
+        'RichBlockAnimation' => [
+            'type' => 'mapped',
+            'animation' => 'mapped',
+            'has_spoiler' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'RichBlockAudio' => [
+            'type' => 'mapped',
+            'audio' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'RichBlockDocument' => [
+            'type' => 'mapped',
+            'document' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'RichBlockPhoto' => [
+            'type' => 'mapped',
+            'photo' => 'mapped',
+            'has_spoiler' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'RichBlockVideo' => [
+            'type' => 'mapped',
+            'video' => 'mapped',
+            'has_spoiler' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'RichBlockVoiceNote' => [
+            'type' => 'mapped',
+            'voice_note' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'RichBlockThinking' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
         'Message' => [
             'message_id' => 'mapped',
             'message_thread_id' => 'mapped',
@@ -58,7 +341,7 @@ final class Coverage
             'link_preview_options' => 'mapped',
             'suggested_post_info' => 'pending:3',
             'effect_id' => 'mapped',
-            'rich_message' => 'pending:3',
+            'rich_message' => 'mapped',
             'animation' => 'mapped',
             'audio' => 'mapped',
             'document' => 'mapped',

@@ -52,6 +52,8 @@ final readonly class MessageMapper
         'show_caption_above_media', 'has_media_spoiler', 'entities', 'link_preview_options',
     ];
 
+    private RichMessageMapper $rich;
+
     public function __construct(
         private UserMapper $users,
         private TextMapper $text,
@@ -62,7 +64,9 @@ final readonly class MessageMapper
         private PaymentMapper $payments,
         private GiftMapper $gifts,
         private Normalizer $normalizer,
-    ) {}
+    ) {
+        $this->rich = new RichMessageMapper($users, $files, $keyboards, $normalizer);
+    }
 
     public function message(W\Message $message): Message
     {
@@ -261,6 +265,7 @@ final readonly class MessageMapper
                 $message->contact->userId === null ? null : new UserId($message->contact->userId),
                 $message->contact->vcard,
             ),
+            $message->richMessage !== null => $this->rich->content($message->richMessage),
             $message->dice !== null => ($emoji = Content\DiceEmoji::tryFrom($message->dice->emoji)) === null
                 ? null
                 : new Content\Dice($emoji, $message->dice->value),

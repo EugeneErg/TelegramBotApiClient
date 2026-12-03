@@ -15,12 +15,14 @@ use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Document;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Photo;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PollContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\RichContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PollMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Heading;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMedia;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
@@ -188,7 +190,9 @@ final class LiveTelegramTest extends TestCase
             '<h1>[live test] Отчёт</h1><p><b>Жирный</b> абзац</p><img src="tg://photo?id=chart">',
             [new RichMedia('chart', new PhotoMessage(self::png(64, 48, [200, 120, 40])))],
         ), $this->chat));
-        self::assertGreaterThan(0, $html->id->value);
+        self::assertInstanceOf(RichContent::class, $html->content);
+        self::assertInstanceOf(Heading::class, $html->content->blocks[0]);
+        self::assertSame('[live test] Отчёт', $html->content->blocks[0]->text->plainText());
 
         $markdown = $this->keep($this->bot()->send(RichMessage::markdown("# [live test] Markdown\n\n- раз\n- два"), $this->chat));
         self::assertGreaterThan(0, $markdown->id->value);
