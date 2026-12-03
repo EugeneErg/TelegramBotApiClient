@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Tests\Live;
 use EugeneErg\TelegramBotApiClient\Application\Bot;
 use EugeneErg\TelegramBotApiClient\Domain\Bot\BotCommand;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatUsername;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\BadRequestException;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\UnauthorizedException;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
@@ -234,18 +235,25 @@ final class LiveTelegramTest extends TestCase
 
     /**
      * Ephemeral messages need a group where the bot is an administrator (in a private chat Telegram
-     * answers BOT_NOT_ADMIN): set TELEGRAM_TEST_GROUP_ID to such a group that the test user is in.
+     * answers BOT_NOT_ADMIN): set TELEGRAM_TEST_GROUP_ID to the id or @username of such a group that the test user is in.
      */
     public function testEphemeralMessageIsSentEditedAndDeleted(): void
     {
         $group = self::env('TELEGRAM_TEST_GROUP_ID');
 
-        if ($group === null || preg_match('/^-\d+$/D', $group) !== 1) {
-            self::markTestSkipped('TELEGRAM_TEST_GROUP_ID (a group where the bot is an administrator) is not set.');
+        $chat = match (true) {
+            $group === null => null,
+            preg_match('/^-\d+$/D', $group) === 1 => new ChatId((int) $group),
+            preg_match('/^@[A-Za-z0-9_]{5,32}$/D', $group) === 1 => new ChatUsername($group),
+            default => null,
+        };
+
+        if ($chat === null) {
+            self::markTestSkipped('TELEGRAM_TEST_GROUP_ID (id or @username of a group where the bot is an administrator) is not set.');
         }
 
         $me = $this->chat->value;
-        $sent = $this->bot()->send(TextMessage::plain(self::PREFIX . 'только тебе'), new ChatId((int) $group), options: (new SendOptions())->ephemeral(Ephemeral::for($me)));
+        $sent = $this->bot()->send(TextMessage::plain(self::PREFIX . 'только тебе'), $chat, options: (new SendOptions())->ephemeral(Ephemeral::for($me)));
         self::assertTrue($sent->isEphemeral());
 
         $target = EphemeralMessage::of($sent, $me);
