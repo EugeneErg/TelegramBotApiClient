@@ -174,7 +174,7 @@ final class Coverage
             'removed_chat_boost' => 'mapped',
             'managed_bot' => 'pending:3',
             'subscription' => 'pending:3',
-            'stopped_message_generation' => 'pending:3',
+            'stopped_message_generation' => 'mapped',
         ],
         'User' => [
             'id' => 'mapped',
@@ -1744,6 +1744,11 @@ final class Coverage
             'chat' => 'mapped',
             'boost' => 'mapped',
         ],
+        'MessageGenerationStopped' => [
+            'chat' => 'mapped',
+            'message_thread_id' => 'mapped',
+            'draft_id' => 'mapped',
+        ],
         'ChatBoostRemoved' => [
             'chat' => 'mapped',
             'boost_id' => 'mapped',
@@ -2295,6 +2300,16 @@ final class Coverage
             'business_connection_id' => 'mapped',
             'chat_id' => 'mapped',
             'message_id' => 'mapped',
+        ],
+        'sendMessageDraft' => [
+            'chat_id' => 'mapped',
+            'message_thread_id' => 'mapped',
+            'draft_id' => 'mapped',
+            'text' => 'mapped',
+            'parse_mode' => 'mapped',
+            'entities' => 'mapped',
+            'can_stop' => 'mapped',
+            'keep_on_stop' => 'mapped',
         ],
         'sendChatAction' => [
             'business_connection_id' => 'mapped',

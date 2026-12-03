@@ -33,6 +33,11 @@ final readonly class SendOptions
         return new self($replyTo, $this->silent, $this->protectContent, $this->allowPaidBroadcast, $this->threadId, $this->effect, $this->businessConnectionId);
     }
 
+    public function withThreadId(?MessageThreadId $threadId): self
+    {
+        return new self($this->replyTo, $this->silent, $this->protectContent, $this->allowPaidBroadcast, $threadId, $this->effect, $this->businessConnectionId);
+    }
+
     public function silently(): self
     {
         return new self($this->replyTo, true, $this->protectContent, $this->allowPaidBroadcast, $this->threadId, $this->effect, $this->businessConnectionId);

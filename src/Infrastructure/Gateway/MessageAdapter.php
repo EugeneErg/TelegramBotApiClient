@@ -6,11 +6,13 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Gateway;
 
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\DraftId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
@@ -260,6 +262,18 @@ final readonly class MessageAdapter implements MessageGateway
     public function showAction(ChatReference $chat, ChatAction $action, ?MessageThreadId $threadId, ?BusinessConnectionId $businessConnectionId): void
     {
         $this->client->call(new M\SendChatAction($this->users->chat($chat), $action->value, $businessConnectionId?->value, $threadId?->value));
+    }
+
+    public function sendDraft(ChatId $chat, DraftId $draft, ?MessageText $text, ?MessageThreadId $threadId, bool $canStop, bool $keepOnStop): void
+    {
+        $this->client->call(new M\SendMessageDraft(...[
+            'chatId' => $chat->value,
+            'draftId' => $draft->value,
+            'messageThreadId' => $threadId?->value,
+            ...($text === null ? ['text' => ''] : $this->texts->text($text)),
+            'canStop' => Flag::orNull($canStop),
+            'keepOnStop' => Flag::orNull($keepOnStop),
+        ]));
     }
 
     /**

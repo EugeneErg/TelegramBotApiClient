@@ -34,6 +34,24 @@ $bot->editText(new InlineMessageId($id), MessageText::plain('...'));     // null
 $bot->deleteMany($chatId, ...$ids);  // любое количество, пачками по 100
 ```
 
+## Потоковые черновики
+
+Пока ответ генерируется (например, LLM), его можно показывать в личном чате анимированным черновиком. Черновик — временный предпросмотр на 30 секунд, поэтому `finish()` отправляет настоящее сообщение и закрывает поток:
+
+```php
+$stream = $bot->draft($user, canStop: true);   // личный чат: PrivateChat, User, ChatId или int
+$stream->thinking();                             // «Думаю…»
+foreach ($llm->stream($prompt) as $chunk) {
+    $text .= $chunk;
+    $stream->show($text);                        // весь текст, а не приращение
+}
+$stream->finish(MessageText::markdownV2($text));
+```
+
+С `canStop: true` у пользователя есть кнопка «стоп»; нажатие приходит событием `MessageGenerationStopped`, а `$stream->isStoppedBy($event->stop)` говорит, к какому потоку оно относится. `keepOnStop` без `canStop` бессмыслен и отклоняется исключением.
+
+Событие остановки — обычный update: при однопоточном long polling оно будет обработано только после того, как текущий обработчик закончит генерацию. Чтобы реально прерывать генерацию, обрабатывайте updates отдельно от генерации (webhook, очередь, воркеры) и передавайте генератору сигнал отмены по `draftId`.
+
 ## Реакции, правка медиа, живая геопозиция, пачки
 
 ```php
