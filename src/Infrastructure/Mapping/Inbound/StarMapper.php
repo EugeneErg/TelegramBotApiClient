@@ -50,6 +50,15 @@ final readonly class StarMapper
                     $partner->gift === null ? null : $this->gifts->gift($partner->gift),
                     $partner->premiumSubscriptionDuration,
                     array_values(array_filter(array_map($this->media->paidMediaItem(...), $partner->paidMedia ?? []))),
+                    $partner->affiliate === null ? null : new T\Affiliate(
+                        match (true) {
+                            $partner->affiliate->affiliateUser !== null => $this->users->user($partner->affiliate->affiliateUser),
+                            $partner->affiliate->affiliateChat !== null => $this->users->chat($partner->affiliate->affiliateChat),
+                            default => null,
+                        },
+                        $partner->affiliate->commissionPerMille,
+                        new StarBalance($partner->affiliate->amount, $partner->affiliate->nanostarAmount ?? 0),
+                    ),
                 ),
                 $partner instanceof W\TransactionPartnerChat => new T\ChatPartner(
                     $this->users->chat($partner->chat),

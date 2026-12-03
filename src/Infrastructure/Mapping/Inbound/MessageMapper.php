@@ -43,6 +43,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetId;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\UnknownFields;
 use InvalidArgumentException;
 use Money\Currency;
 use Money\Money;
@@ -517,6 +518,7 @@ final readonly class MessageMapper
     {
         /** @var array<string, mixed> $data */
         $data = $this->normalizer->normalize($message, null);
+        $data += UnknownFields::of($message);
         $kind = 'unknown';
 
         foreach (array_keys($data) as $field) {

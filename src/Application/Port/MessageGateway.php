@@ -34,6 +34,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VideoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\Reaction;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
 /**
@@ -59,7 +60,7 @@ interface MessageGateway
     /**
      * @throws TelegramExceptionInterface
      */
-    public function forward(ChatMessage $message, ChatReference $to, SendOptions $options): Message;
+    public function forward(ChatMessage $message, ChatReference $to, SendOptions $options, ?Duration $videoStartAt = null): Message;
 
     /**
      * Sends a copy without the link to the original message.
@@ -68,7 +69,7 @@ interface MessageGateway
      *
      * @throws TelegramExceptionInterface
      */
-    public function copy(ChatMessage $message, ChatReference $to, ?MessageText $caption, ?ReplyMarkup $markup, SendOptions $options): MessageId;
+    public function copy(ChatMessage $message, ChatReference $to, ?MessageText $caption, ?ReplyMarkup $markup, SendOptions $options, ?Duration $videoStartAt = null): MessageId;
 
     /**
      * @throws TelegramExceptionInterface

@@ -6,8 +6,11 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 
 use EugeneErg\TelegramBotApiClient\Domain\Gift;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service;
+use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
+use Money\Currency;
+use Money\Money;
 
 final readonly class GiftMapper
 {
@@ -28,6 +31,9 @@ final readonly class GiftMapper
             $gift->totalCount === null || $gift->remainingCount === null ? null : new Gift\GiftLimit($gift->totalCount, $gift->remainingCount),
             $gift->personalTotalCount === null || $gift->personalRemainingCount === null ? null : new Gift\GiftLimit($gift->personalTotalCount, $gift->personalRemainingCount),
             $gift->publisherChat === null ? null : $this->users->chat($gift->publisherChat),
+            $gift->hasColors ?? false,
+            $gift->background === null ? null : new Gift\GiftBackground($gift->background->centerColor, $gift->background->edgeColor, $gift->background->textColor),
+            $gift->uniqueGiftVariantCount,
         );
     }
 
@@ -38,13 +44,26 @@ final readonly class GiftMapper
             $gift->baseName,
             $gift->name,
             $gift->number,
-            new Gift\UniqueGiftPart($gift->model->name, $gift->model->rarityPerMille, $this->files->sticker($gift->model->sticker)),
+            new Gift\UniqueGiftPart(
+                $gift->model->name,
+                $gift->model->rarityPerMille,
+                $this->files->sticker($gift->model->sticker),
+                rarity: $gift->model->rarity === null ? null : Gift\GiftRarity::tryFrom($gift->model->rarity),
+            ),
             new Gift\UniqueGiftPart($gift->symbol->name, $gift->symbol->rarityPerMille, $this->files->sticker($gift->symbol->sticker)),
             new Gift\UniqueGiftPart($gift->backdrop->name, $gift->backdrop->rarityPerMille, colors: self::backdropColors($gift->backdrop->colors)),
             $gift->isPremium ?? false,
             $gift->isBurned ?? false,
             $gift->isFromBlockchain ?? false,
             $gift->publisherChat === null ? null : $this->users->chat($gift->publisherChat),
+            $gift->colors === null ? null : new Gift\UniqueGiftColors(
+                new CustomEmojiId($gift->colors->modelCustomEmojiId),
+                new CustomEmojiId($gift->colors->symbolCustomEmojiId),
+                $gift->colors->lightThemeMainColor,
+                $gift->colors->lightThemeOtherColors,
+                $gift->colors->darkThemeMainColor,
+                $gift->colors->darkThemeOtherColors,
+            ),
         );
     }
 
@@ -111,6 +130,9 @@ final readonly class GiftMapper
             $info->isPrivate ?? false,
             $info->transferStarCount,
             $info->nextTransferDate === null ? null : UserMapper::date($info->nextTransferDate),
+            $info->lastResaleCurrency === null || $info->lastResaleCurrency === '' || $info->lastResaleAmount === null
+                ? null
+                : new Money($info->lastResaleAmount, new Currency($info->lastResaleCurrency)),
         );
     }
 

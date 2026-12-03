@@ -12,12 +12,15 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\DraftId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\GenerationStop;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\InvoicePayload;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\SubscriptionState;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\Update;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookStatus;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\UnknownFields;
 use InvalidArgumentException;
 
 final readonly class UpdateMapper
@@ -117,6 +120,7 @@ final readonly class UpdateMapper
             $update->sharedWidgetQuery !== null => new Update\SharedWidgetQueryReceived($this->widgets->sharedQuery($update->sharedWidgetQuery)),
             $update->managedBot !== null => new Update\ManagedBotChanged($this->users->user($update->managedBot->user), $this->users->user($update->managedBot->bot)),
             $update->guestMessage !== null => new Update\GuestMessageReceived($this->messages->message($update->guestMessage)),
+            $update->subscription !== null => $this->subscription($update->subscription),
             default => $this->unsupported($update),
         };
     }
@@ -136,10 +140,22 @@ final readonly class UpdateMapper
         );
     }
 
+    private function subscription(W\BotSubscriptionUpdated $subscription): Update\SubscriptionChanged
+    {
+        try {
+            $payload = new InvoicePayload($subscription->invoicePayload);
+        } catch (InvalidArgumentException $exception) {
+            throw MappingException::because('Invalid subscription invoice payload.', $exception);
+        }
+
+        return new Update\SubscriptionChanged($this->users->user($subscription->user), $payload, SubscriptionState::tryFrom($subscription->state));
+    }
+
     private function unsupported(W\Update $update): Update\UnsupportedUpdate
     {
         /** @var array<string, mixed> $data */
         $data = $this->normalizer->normalize($update, null);
+        $data += UnknownFields::of($update);
         $type = 'unknown';
 
         foreach (array_keys($data) as $field) {
@@ -152,4 +168,5 @@ final readonly class UpdateMapper
 
         return new Update\UnsupportedUpdate($type, $data);
     }
+
 }

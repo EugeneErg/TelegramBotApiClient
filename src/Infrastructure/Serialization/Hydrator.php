@@ -16,8 +16,9 @@ use LogicException;
 /**
  * Builds domain objects from decoded JSON (associative arrays) according to the schema.
  *
- * Fields that are not described in the schema are ignored, so responses of newer Bot API
- * versions remain readable; unknown variants of polymorphic types are kept as raw data.
+ * Fields that are not described in the schema do not break hydration, so responses of newer
+ * Bot API versions remain readable; they are kept in {@see UnknownFields}, and unknown variants
+ * of polymorphic types are kept as raw data.
  */
 final readonly class Hydrator
 {
@@ -151,9 +152,16 @@ final readonly class Hydrator
             }
 
             $arguments[$field->property] = $this->hydrate($fieldValue, $field->type, $path . '.' . $field->wireName);
+            unset($value[$field->wireName]);
         }
 
-        return $this->instantiate($this->schema->classOf($name), $arguments, $path);
+        $object = $this->instantiate($this->schema->classOf($name), $arguments, $path);
+
+        if ($value !== []) {
+            UnknownFields::remember($object, $value);
+        }
+
+        return $object;
     }
 
     /**

@@ -33,5 +33,6 @@ final readonly class UserPartner implements TransactionPartner
         public ?Gift $gift = null,
         public ?int $premiumMonths = null,
         public array $paidMedia = [],
+        public ?Affiliate $affiliate = null,
     ) {}
 }

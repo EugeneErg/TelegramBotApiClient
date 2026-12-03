@@ -434,7 +434,7 @@ final readonly class SendMethodFactory
         );
     }
 
-    public function forward(ChatMessage $message, ChatReference $to, Outgoing\SendOptions $options): M\ForwardMessage
+    public function forward(ChatMessage $message, ChatReference $to, Outgoing\SendOptions $options, ?Duration $videoStartAt = null): M\ForwardMessage
     {
         UnsupportedOptions::reject($options, 'A forwarded message', UnsupportedOptions::REPLY_TO, UnsupportedOptions::PAID_BROADCAST, UnsupportedOptions::BUSINESS_CONNECTION, UnsupportedOptions::EPHEMERAL);
 
@@ -448,10 +448,11 @@ final readonly class SendMethodFactory
             messageEffectId: $options->effect?->value,
             directMessagesTopicId: $options->directMessagesTopic?->value,
             suggestedPostParameters: $options->suggestedPost === null ? null : $this->suggestedPost($options->suggestedPost),
+            videoStartTimestamp: $videoStartAt?->seconds,
         );
     }
 
-    public function copy(ChatMessage $message, ChatReference $to, ?MessageText $caption, ?ReplyMarkup $markup, Outgoing\SendOptions $options): M\CopyMessage
+    public function copy(ChatMessage $message, ChatReference $to, ?MessageText $caption, ?ReplyMarkup $markup, Outgoing\SendOptions $options, ?Duration $videoStartAt = null): M\CopyMessage
     {
         UnsupportedOptions::reject($options, 'A copied message', UnsupportedOptions::BUSINESS_CONNECTION, UnsupportedOptions::EPHEMERAL);
 
@@ -467,6 +468,7 @@ final readonly class SendMethodFactory
             'messageEffectId' => $options->effect?->value,
             'replyParameters' => $options->replyTo === null ? null : $this->replyParameters($options->replyTo),
             'replyMarkup' => $markup === null ? null : $this->keyboards->markup($markup),
+            'videoStartTimestamp' => $videoStartAt?->seconds,
             ...$this->direct($options),
         ]);
     }

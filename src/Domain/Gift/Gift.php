@@ -19,6 +19,8 @@ final readonly class Gift
      * @param ?GiftLimit $limit for limited gifts: in total
      * @param ?GiftLimit $personalLimit for limited gifts: by the bot
      * @param ?Chat $publisher the chat that published the gift
+     * @param bool $canCustomizeAppearance once upgraded, the gift can customize the owner's appearance
+     * @param ?int $uniqueVariants how many different unique gifts an upgrade can produce
      */
     public function __construct(
         public GiftId $id,
@@ -29,5 +31,8 @@ final readonly class Gift
         public ?GiftLimit $limit = null,
         public ?GiftLimit $personalLimit = null,
         public ?Chat $publisher = null,
+        public bool $canCustomizeAppearance = false,
+        public ?GiftBackground $background = null,
+        public ?int $uniqueVariants = null,
     ) {}
 }

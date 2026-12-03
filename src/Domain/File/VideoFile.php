@@ -8,6 +8,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 
 final readonly class VideoFile
 {
+    /**
+     * @param list<VideoQuality> $qualities other encodings of the video
+     */
     public function __construct(
         public MediaFile $file,
         public int $width,
@@ -16,5 +19,6 @@ final readonly class VideoFile
         public ?PhotoSize $thumbnail = null,
         public ?PhotoSizes $cover = null,
         public ?Duration $startTimestamp = null,
+        public array $qualities = [],
     ) {}
 }
