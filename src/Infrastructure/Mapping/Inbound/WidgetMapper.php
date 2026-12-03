@@ -11,6 +11,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Widget;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
 
+/**
+ * @internal
+ */
 final readonly class WidgetMapper
 {
     public function __construct(private UserMapper $users, private Normalizer $normalizer) {}

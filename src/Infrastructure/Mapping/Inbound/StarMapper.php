@@ -13,6 +13,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 
+/**
+ * @internal
+ */
 final readonly class StarMapper
 {
     public function __construct(

@@ -51,6 +51,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 
+/**
+ * @internal
+ */
 final readonly class MessageAdapter implements MessageGateway
 {
     private const DELETE_BATCH = 100;

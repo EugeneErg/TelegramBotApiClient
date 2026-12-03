@@ -20,6 +20,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 use LogicException;
 
+/**
+ * @internal
+ */
 final readonly class InlineMapper
 {
     public function __construct(

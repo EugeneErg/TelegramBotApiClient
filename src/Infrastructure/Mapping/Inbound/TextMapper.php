@@ -12,6 +12,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
 use InvalidArgumentException;
 
+/**
+ * @internal
+ */
 final readonly class TextMapper
 {
     private const SIMPLE_ENTITIES = [

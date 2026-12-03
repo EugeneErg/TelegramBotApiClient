@@ -10,6 +10,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatPermission;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatPermissions;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 
+/**
+ * @internal
+ */
 final readonly class ChatMapper
 {
     /**

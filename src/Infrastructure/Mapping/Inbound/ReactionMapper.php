@@ -11,6 +11,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 
+/**
+ * @internal
+ */
 final readonly class ReactionMapper
 {
     public function __construct(private UserMapper $users) {}

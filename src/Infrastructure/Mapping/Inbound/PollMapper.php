@@ -11,6 +11,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 
+/**
+ * @internal
+ */
 final readonly class PollMapper
 {
     public function __construct(

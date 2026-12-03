@@ -12,6 +12,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\StarMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 
+/**
+ * @internal
+ */
 final readonly class StarAdapter implements StarGateway
 {
     public function __construct(

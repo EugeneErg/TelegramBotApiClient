@@ -12,6 +12,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\FileMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\GetFile;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 
+/**
+ * @internal
+ */
 final readonly class FileAdapter implements FileGateway
 {
     public function __construct(

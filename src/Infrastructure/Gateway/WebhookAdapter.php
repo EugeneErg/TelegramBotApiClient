@@ -16,6 +16,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\GetWebhookInfo;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\SetWebhook;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 
+/**
+ * @internal
+ */
 final readonly class WebhookAdapter implements WebhookGateway
 {
     public function __construct(

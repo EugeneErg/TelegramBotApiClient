@@ -11,6 +11,9 @@ use EugeneErg\TelegramBotApiClient\Domain\File\RemoteFile;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
 use LogicException;
 
+/**
+ * @internal
+ */
 final readonly class FileMapper
 {
     public function source(FileSource $source): InputFile|string

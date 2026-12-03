@@ -24,6 +24,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use LogicException;
 
+/**
+ * @internal
+ */
 final readonly class UserAdapter implements UserGateway
 {
     public function __construct(

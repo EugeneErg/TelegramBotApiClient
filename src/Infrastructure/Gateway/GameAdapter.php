@@ -20,6 +20,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 
+/**
+ * @internal
+ */
 final readonly class GameAdapter implements GameGateway
 {
     public function __construct(

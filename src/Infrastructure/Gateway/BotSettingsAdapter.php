@@ -21,6 +21,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 use LogicException;
 
+/**
+ * @internal
+ */
 final readonly class BotSettingsAdapter implements BotSettingsGateway
 {
     public function __construct(

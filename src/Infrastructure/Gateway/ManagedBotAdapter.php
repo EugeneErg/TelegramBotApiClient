@@ -14,6 +14,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use InvalidArgumentException;
 
+/**
+ * @internal
+ */
 final readonly class ManagedBotAdapter implements ManagedBotGateway
 {
     public function __construct(private RawClientInterface $client, private UserMapper $users) {}

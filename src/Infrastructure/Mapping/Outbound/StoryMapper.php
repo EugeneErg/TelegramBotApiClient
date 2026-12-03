@@ -9,6 +9,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Story\Area;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use LogicException;
 
+/**
+ * @internal
+ */
 final readonly class StoryMapper
 {
     public function __construct(

@@ -8,6 +8,8 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
 
 /**
  * Collects files that must be uploaded as separate multipart/form-data parts.
+ *
+ * @internal
  */
 final class AttachmentCollector
 {

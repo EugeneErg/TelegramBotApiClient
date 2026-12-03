@@ -8,6 +8,8 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\TypeRef;
 
 /**
  * Abstract Bot API type whose concrete variant is chosen by the value of a discriminator field.
+ *
+ * @internal
  */
 final readonly class UnionDefinition
 {

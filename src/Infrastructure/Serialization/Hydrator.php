@@ -19,6 +19,8 @@ use LogicException;
  * Fields that are not described in the schema do not break hydration, so responses of newer
  * Bot API versions remain readable; they are kept in {@see UnknownFields}, and unknown variants
  * of polymorphic types are kept as raw data.
+ *
+ * @internal
  */
 final readonly class Hydrator
 {

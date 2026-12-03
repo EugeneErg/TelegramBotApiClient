@@ -11,6 +11,9 @@ use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use LogicException;
 
+/**
+ * @internal
+ */
 final readonly class UserMapper
 {
     public function chat(ChatReference $chat): int|string

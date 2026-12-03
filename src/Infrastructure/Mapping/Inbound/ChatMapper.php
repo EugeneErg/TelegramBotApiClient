@@ -45,6 +45,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use Exception;
 use InvalidArgumentException;
 
+/**
+ * @internal
+ */
 final readonly class ChatMapper
 {
     public function __construct(

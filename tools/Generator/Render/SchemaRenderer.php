@@ -75,6 +75,8 @@ final class SchemaRenderer extends PhpRenderer
             '@phpstan-import-type FieldMap from Schema',
             '@phpstan-import-type UnionMap from Schema',
             '@phpstan-import-type MethodMap from Schema',
+            '',
+            '@internal',
         ];
 
         $body = '    public const VERSION = ' . $this->export($this->model->spec->version) . ";\n"

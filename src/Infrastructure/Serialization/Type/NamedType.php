@@ -6,6 +6,8 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type;
 
 /**
  * A Bot API object type or an abstract (polymorphic) type, referenced by its name, e.g. "Message".
+ *
+ * @internal
  */
 final readonly class NamedType implements TypeRef
 {

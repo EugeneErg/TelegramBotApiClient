@@ -19,6 +19,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\Flag;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 
+/**
+ * @internal
+ */
 final readonly class InlineAdapter implements InlineGateway
 {
     public function __construct(

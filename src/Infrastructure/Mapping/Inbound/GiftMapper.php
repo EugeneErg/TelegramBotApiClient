@@ -12,6 +12,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use Money\Currency;
 use Money\Money;
 
+/**
+ * @internal
+ */
 final readonly class GiftMapper
 {
     public function __construct(

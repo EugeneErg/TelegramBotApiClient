@@ -8,6 +8,8 @@ use InvalidArgumentException;
 
 /**
  * Parses type expressions used by the schema: "int", "Message", "list<list<PhotoSize>>", "int|string".
+ *
+ * @internal
  */
 final class TypeParser
 {

@@ -9,6 +9,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use LogicException;
 
+/**
+ * @internal
+ */
 final readonly class TextMapper
 {
     private const SIMPLE_ENTITIES = [

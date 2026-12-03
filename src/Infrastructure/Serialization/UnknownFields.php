@@ -9,6 +9,8 @@ use WeakMap;
 /**
  * Fields of hydrated objects that the bundled specification does not know: a newer Bot API sends
  * them, and they would otherwise be lost. Kept only as long as the object lives.
+ *
+ * @internal
  */
 final class UnknownFields
 {

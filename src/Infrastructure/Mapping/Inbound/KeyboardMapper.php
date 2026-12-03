@@ -16,6 +16,8 @@ use InvalidArgumentException;
 
 /**
  * Inline keyboards attached to received messages.
+ *
+ * @internal
  */
 final readonly class KeyboardMapper
 {

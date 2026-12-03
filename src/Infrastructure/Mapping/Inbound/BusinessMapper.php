@@ -14,6 +14,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 
+/**
+ * @internal
+ */
 final readonly class BusinessMapper
 {
     public function __construct(private UserMapper $users) {}

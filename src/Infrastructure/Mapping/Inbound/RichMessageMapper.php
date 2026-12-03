@@ -19,6 +19,8 @@ use ValueError;
 /**
  * Received rich messages. Unknown or malformed blocks and text fragments become
  * Unsupported* values instead of failing the whole message.
+ *
+ * @internal
  */
 final readonly class RichMessageMapper
 {

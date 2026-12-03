@@ -10,6 +10,8 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Schema;
 
 /**
  * Builds the object graph of the anticorruption layer once, in one place.
+ *
+ * @internal
  */
 final class Mappers
 {

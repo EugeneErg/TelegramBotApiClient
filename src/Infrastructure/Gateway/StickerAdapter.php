@@ -27,6 +27,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 use ValueError;
 
+/**
+ * @internal
+ */
 final readonly class StickerAdapter implements StickerGateway
 {
     public function __construct(

@@ -10,6 +10,8 @@ use RuntimeException;
 
 /**
  * cURL failed before sending any byte of the request: the server never received it.
+ *
+ * @internal
  */
 final class CurlConnectionException extends RuntimeException implements NetworkExceptionInterface
 {

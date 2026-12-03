@@ -11,6 +11,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Payment\ShippingOption;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use Money\Money;
 
+/**
+ * @internal
+ */
 final readonly class InvoiceMapper
 {
     /**

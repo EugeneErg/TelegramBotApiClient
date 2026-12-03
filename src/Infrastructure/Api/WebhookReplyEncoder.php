@@ -19,6 +19,9 @@ final readonly class WebhookReplyEncoder
 {
     public const CONTENT_TYPE = 'application/json';
 
+    /**
+     * @internal get the encoder from Telegram::webhookReplyEncoder()
+     */
     public function __construct(private Normalizer $normalizer) {}
 
     /**
