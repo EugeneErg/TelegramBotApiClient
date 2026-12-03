@@ -142,6 +142,18 @@ $bot->answerWidgetQuery($event->query, '{"ok":true}');
 
 Ограничения Telegram проверяются при создании: HTML — до 32768 байт и до 4096 байт после сжатия zlib, данные — до 1024 байт. Запрос несёт `DataQuery` (с карточкой TON-кошелька, если пользователь её приложил), `SignedDataQuery` (данные, подписанные кошельком — проверьте подпись) или `SentTransactionQuery`. Виджеты и rich-сообщения можно отдавать и как inline-результаты (без загрузки новых файлов).
 
+## Живые фото
+
+Короткое видео (до 10 секунд и 10 МБ) вместе со статичным кадром:
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\{LivePhotoMessage, PaidLivePhoto};
+
+$bot->send(new LivePhotoMessage(LocalFile::fromPath('/tmp/live.mp4'), LocalFile::fromPath('/tmp/still.jpg'), 'Подпись'), $chat);
+```
+
+`LivePhotoMessage` годится везде, где фото и видео: в альбомах, в `editMedia()`, в медиа опроса и вариантов ответа; в платном контенте — `PaidLivePhoto`. Полученное приходит как `LivePhoto` (`$content->livePhoto`: видео, размеры, длительность и кадр `photo`).
+
 ## Реакции, правка медиа, живая геопозиция, пачки
 
 ```php

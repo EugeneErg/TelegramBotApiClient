@@ -26,6 +26,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AudioMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ChecklistMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\LiveLocationUpdate;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\LivePhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
@@ -138,7 +139,7 @@ interface MessageGateway
      */
     public function editMedia(
         ChatMessage|InlineMessageId|EphemeralMessage $target,
-        PhotoMessage|VideoMessage|AnimationMessage|AudioMessage|DocumentMessage $media,
+        PhotoMessage|VideoMessage|LivePhotoMessage|AnimationMessage|AudioMessage|DocumentMessage $media,
         ?InlineKeyboard $keyboard,
         ?BusinessConnectionId $businessConnectionId,
     ): ?Message;

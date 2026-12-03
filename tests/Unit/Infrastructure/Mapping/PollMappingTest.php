@@ -53,8 +53,11 @@ final class PollMappingTest extends TestCase
         self::assertSame('https://example.com', $poll->options[0]->media->url->value);
         self::assertInstanceOf(UserSender::class, $poll->options[2]->addedBy);
         self::assertSame(1_700_000_500, $poll->options[2]->addedAt?->getTimestamp());
-        self::assertInstanceOf(Content\UnsupportedContent::class, $poll->media);
-        self::assertSame('live_photo', $poll->media->kind);
+        self::assertInstanceOf(Content\LivePhoto::class, $poll->media);
+        self::assertSame(2, $poll->media->livePhoto->duration->seconds);
+
+        $empty = Mappers::graph()->media()->pollMedia(new W\PollMedia());
+        self::assertInstanceOf(Content\UnsupportedContent::class, $empty);
     }
 
     public function testPollUpdatesAndAnswers(): void

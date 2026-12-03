@@ -12,10 +12,10 @@ use InvalidArgumentException;
  */
 final readonly class Album
 {
-    /** @var non-empty-list<PhotoMessage|VideoMessage|AudioMessage|DocumentMessage> */
+    /** @var non-empty-list<PhotoMessage|VideoMessage|LivePhotoMessage|AudioMessage|DocumentMessage> */
     public array $items;
 
-    public function __construct(PhotoMessage|VideoMessage|AudioMessage|DocumentMessage ...$items)
+    public function __construct(PhotoMessage|VideoMessage|LivePhotoMessage|AudioMessage|DocumentMessage ...$items)
     {
         if (count($items) < 2 || count($items) > 10) {
             throw new InvalidArgumentException('An album must contain 2-10 items.');

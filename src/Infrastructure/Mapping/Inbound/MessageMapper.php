@@ -224,6 +224,12 @@ final readonly class MessageMapper
                 $message->hasMediaSpoiler ?? false,
                 $message->showCaptionAboveMedia ?? false,
             ),
+            $message->livePhoto !== null => new Content\LivePhoto(
+                $this->files->livePhoto($message->livePhoto),
+                $caption,
+                $message->hasMediaSpoiler ?? false,
+                $message->showCaptionAboveMedia ?? false,
+            ),
             $message->video !== null => new Content\Video(
                 $this->files->video($message->video),
                 $caption,
