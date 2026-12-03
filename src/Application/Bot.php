@@ -51,6 +51,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\DraftId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\Ephemeral;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\GuestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
@@ -771,6 +772,19 @@ final readonly class Bot
     }
 
     /**
+     * Answers a guest message (GuestMessageReceived) with an inline result posted into the chat
+     * where the bot was summoned.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function answerGuestQuery(Message|GuestQueryId $query, InlineResult $result): InlineMessageId
+    {
+        return $this->inline->answerGuestQuery($query instanceof Message
+            ? ($query->guestQuery ?? throw new InvalidArgumentException('The message is not a guest message: reply to it with Bot::reply().'))
+            : $query, $result);
+    }
+
+    /**
      * Sends the result to the chat the Web App was opened from, on behalf of the user.
      *
      * @param WebAppQueryId|string $query query_id from Telegram.WebApp.initData
@@ -872,6 +886,10 @@ final readonly class Bot
 
     private function replyOptions(Message $to, SendOptions $options): SendOptions
     {
+        if ($to->guestQuery !== null) {
+            throw new InvalidArgumentException('A guest message is answered with Bot::answerGuestQuery(): the bot is not a member of that chat.');
+        }
+
         if ($to->ephemeralId !== null) {
             // A reply to an ephemeral message must itself be ephemeral; by default only its author sees it.
             $author = $to->author();

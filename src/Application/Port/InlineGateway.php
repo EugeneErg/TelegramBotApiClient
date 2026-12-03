@@ -10,6 +10,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\PreparedInlineMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\Result\InlineResult;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\WebAppQueryId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\GuestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 
@@ -24,6 +25,11 @@ interface InlineGateway
      * @throws TelegramExceptionInterface
      */
     public function answerWebAppQuery(WebAppQueryId $query, InlineResult $result): ?InlineMessageId;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function answerGuestQuery(GuestQueryId $query, InlineResult $result): InlineMessageId;
 
     /**
      * @throws TelegramExceptionInterface

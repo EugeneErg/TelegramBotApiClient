@@ -115,6 +115,7 @@ final readonly class UpdateMapper
             $update->stoppedMessageGeneration !== null => new Update\MessageGenerationStopped($this->generationStop($update->stoppedMessageGeneration)),
             $update->widgetQuery !== null => new Update\WidgetQueryReceived($this->widgets->query($update->widgetQuery)),
             $update->sharedWidgetQuery !== null => new Update\SharedWidgetQueryReceived($this->widgets->sharedQuery($update->sharedWidgetQuery)),
+            $update->guestMessage !== null => new Update\GuestMessageReceived($this->messages->message($update->guestMessage)),
             default => $this->unsupported($update),
         };
     }

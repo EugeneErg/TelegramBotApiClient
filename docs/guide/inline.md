@@ -26,3 +26,16 @@ $listeners->listen(InlineQueryReceived::class, function (InlineQueryReceived $e)
 - `InlineAnswer` проверяет лимиты Telegram: не больше 50 результатов, уникальные id, смещение 1–64 байта.
 - Выбранный результат — событие `InlineResultChosen` (нужно включить inline feedback в @BotFather).
 - Mini Apps: `$bot->answerWebAppQuery($queryId, $result)` и `$bot->savePreparedInlineMessage($user, $result, allowUsers: true)`.
+
+## Гостевые сообщения
+
+Бота можно позвать «в гости» в чат, где его нет. Такое сообщение приходит отдельным событием `GuestMessageReceived` (не `MessageEvent`, чтобы общие обработчики не пытались ответить обычным сообщением), а ответ — inline-результат:
+
+```php
+$listeners->listen(GuestMessageReceived::class, function (GuestMessageReceived $event) use ($bot): void {
+    $bot->answerGuestQuery($event->message, new Article('w', 'Погода', new TextMessage('+5 и солнце')));
+});
+```
+
+`$message->guestCaller` — кто вызвал бота (пользователь или чат). `Bot::reply()` на гостевое сообщение бросает исключение с подсказкой: обычный ответ туда не дойдёт.
+
