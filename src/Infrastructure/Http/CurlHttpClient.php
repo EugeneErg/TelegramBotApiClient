@@ -87,7 +87,12 @@ final class CurlHttpClient implements ClientInterface
         $body = curl_exec($handle);
 
         if (!is_string($body)) {
-            throw new CurlNetworkException(sprintf('cURL error %d: %s', curl_errno($handle), curl_error($handle)), $request);
+            $message = sprintf('cURL error %d: %s', curl_errno($handle), curl_error($handle));
+
+            // Nothing of the request went out (DNS, connect, TLS handshake): the server cannot have processed it.
+            throw curl_getinfo($handle, CURLINFO_REQUEST_SIZE) === 0
+                ? new CurlConnectionException($message, $request)
+                : new CurlNetworkException($message, $request);
         }
 
         /** @var array{int, string}|null $status */

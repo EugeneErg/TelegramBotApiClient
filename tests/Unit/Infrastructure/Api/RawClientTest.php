@@ -10,8 +10,11 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Api\ApiEndpoint;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\HttpRawClient;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\RequestBuilder;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\ResponseDecoder;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\DeliveryUnknownException;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\RequestNotSentException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\SerializationException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\TransportException;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Http\CurlConnectionException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\GetMe;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\SendMessage;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\SendPhoto;
@@ -25,6 +28,7 @@ use EugeneErg\TelegramBotApiClient\Tests\Double\Fixtures;
 use EugeneErg\TelegramBotApiClient\Tests\Double\MemoryLogger;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Wire;
 use Nyholm\Psr7\Factory\Psr17Factory;
+use Nyholm\Psr7\Request;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -121,6 +125,30 @@ final class RawClientTest extends TestCase
             self::assertStringNotContainsString(Fixtures::TOKEN, $exception->getMessage());
             self::assertNull($exception->getPrevious());
             self::assertStringNotContainsString(Fixtures::TOKEN, json_encode($this->logger->records, JSON_THROW_ON_ERROR));
+        }
+    }
+
+    public function testTransportErrorsSayWhetherTheRequestWasSent(): void
+    {
+        $request = new Request('POST', 'https://api.telegram.org/bot' . Fixtures::TOKEN . '/close');
+
+        $this->http->willReturn(new CurlConnectionException('cURL error 7: Failed to connect', $request));
+        $this->assertTransportFailure(RequestNotSentException::class);
+
+        $this->http->willReturn(new FakeNetworkException('Connection reset by peer'));
+        $this->assertTransportFailure(DeliveryUnknownException::class);
+    }
+
+    /**
+     * @param class-string<TransportException> $expected
+     */
+    private function assertTransportFailure(string $expected): void
+    {
+        try {
+            $this->client->call(new GetMe());
+            self::fail('Exception expected');
+        } catch (TransportException $exception) {
+            self::assertInstanceOf($expected, $exception);
         }
     }
 }

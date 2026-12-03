@@ -38,8 +38,13 @@ $telegram->raw()->deleteEphemeralMessage(chatId: 42, receiverUserId: 7, ephemera
 | `BadRequestException`, `UnauthorizedException`, `ForbiddenException`, `NotFoundException`, `ConflictException` | API вернул ошибку с соответствующим кодом |
 | `TooManyRequestsException` | флуд-контроль, `getRetryAfter(): DateInterval` |
 | `ChatMigratedException` | группа стала супергруппой, `getMigrateToChatId(): ChatId` |
-| `ServerErrorException`, `TransportException` | 5xx, сеть, таймаут |
+| `ServerErrorException` | 5xx |
+| `TransportException` → `RequestNotSentException` | запрос не ушёл (DNS, соединение, TLS): повтор безопасен |
+| `TransportException` → `DeliveryUnknownException` | запрос ушёл или мог уйти, ответа нет (обрыв, таймаут): Telegram мог его выполнить, повтор отправки может дать дубль |
+| `TransportException` → `DownloadFailedException` | файл не скачать: локального файла нет или сервер ответил ошибкой |
 | `MappingException`, `HydrationException` | ответ не соответствует модели |
+
+Различить «не ушёл» и «мог дойти» умеет только встроенный cURL-клиент. С другим PSR-18 клиентом сетевая ошибка всегда `DeliveryUnknownException`. Методы `get*` клиент сам повторяет при любой сетевой ошибке; остальные повторы — решение приложения.
 
 ## Архитектура
 

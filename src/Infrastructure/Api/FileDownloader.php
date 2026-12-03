@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Api;
 
+use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\DownloadFailedException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\TransportException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
@@ -32,7 +33,7 @@ final readonly class FileDownloader
         if ($this->allowLocalFiles && str_starts_with($filePath, '/')) {
             $contents = is_file($filePath) ? @file_get_contents($filePath) : false;
 
-            return $contents !== false ? $contents : throw new TransportException(sprintf('Unable to read local file "%s".', $filePath));
+            return $contents !== false ? $contents : throw new DownloadFailedException(sprintf('Unable to read local file "%s".', $filePath));
         }
 
         try {
@@ -40,11 +41,11 @@ final readonly class FileDownloader
                 $this->requestFactory->createRequest('GET', $this->endpoint->fileUrl($filePath)),
             );
         } catch (ClientExceptionInterface $exception) {
-            throw new TransportException($this->endpoint->token->redact($exception->getMessage()), (int) $exception->getCode());
+            throw TransportException::fromClient($exception, $this->endpoint->token->redact($exception->getMessage()));
         }
 
         if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {
-            throw new TransportException(sprintf('Unable to download file "%s": HTTP %d.', $filePath, $response->getStatusCode()));
+            throw new DownloadFailedException(sprintf('Unable to download file "%s": HTTP %d.', $filePath, $response->getStatusCode()));
         }
 
         return (string) $response->getBody();

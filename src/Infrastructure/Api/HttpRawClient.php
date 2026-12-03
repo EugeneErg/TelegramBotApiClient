@@ -40,7 +40,7 @@ final readonly class HttpRawClient implements RawClientInterface
             $message = $this->token->redact($exception->getMessage());
             $this->logger->error('Telegram API request failed: {error}', ['method' => $name, 'error' => $message]);
 
-            throw new TransportException($message, (int) $exception->getCode());
+            throw TransportException::fromClient($exception, $message);
         }
 
         $context = ['method' => $name, 'status' => $response->getStatusCode(), 'duration_ms' => intdiv(hrtime(true) - $startedAt, 1_000_000)];

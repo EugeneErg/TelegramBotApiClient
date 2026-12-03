@@ -19,8 +19,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSecret;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Event\EventDispatcher;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Event\ListenerProvider;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\DeliveryUnknownException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\HydrationException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\TransportException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Gateway\JsonUpdateDeserializer;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Gateway\UpdateAdapter;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\GetUpdates;
@@ -55,7 +55,7 @@ final class UpdatesTest extends TestCase
     {
         $client = (new FakeRawClient())->willReturn(
             ApiException::fromResponse('getUpdates', 429, 'Flood', retryAfter: 4),
-            new TransportException('timeout'),
+            new DeliveryUnknownException('timeout'),
             [$this->update(1), $this->update(2)],
             [$this->update(3)],
         );
