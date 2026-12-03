@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Background;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\DirectMessages\DirectMessagesTopic;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\DirectMessages\DirectMessagesTopicId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Forum\TopicIconColor;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Profile\Community;
+use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
+use EugeneErg\TelegramBotApiClient\Domain\File\FileUniqueId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\ChecklistTaskId;
@@ -30,6 +34,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Sender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostInfo;
 use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostRefundReason;
 use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostState;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\EncryptedCredentials;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\EncryptedPassportElement;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportElementType;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportFile;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Stars;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Ton;
@@ -129,6 +137,8 @@ final readonly class MessageMapper
             },
             receiver: $message->receiverUser === null ? null : $this->users->user($message->receiverUser),
             senderTag: $message->senderTag,
+            paidPost: $message->isPaidPost ?? false,
+            paidPrice: $message->paidStarCount === null ? null : Stars::amount($message->paidStarCount),
         );
     }
 
@@ -502,8 +512,93 @@ final readonly class MessageMapper
                 $this->optionalMessage($message->suggestedPostRefunded->suggestedPostMessage),
                 $reason,
             ),
+            $message->chatBackgroundSet !== null => new Service\ChatBackgroundSet($this->background($message->chatBackgroundSet->type)),
+            $message->communityChatAdded !== null => new Service\CommunityChatAdded(new Community($message->communityChatAdded->community->id, $message->communityChatAdded->community->name)),
+            $message->communityChatJoined !== null => new Service\CommunityChatJoined(new Community($message->communityChatJoined->community->id, $message->communityChatJoined->community->name)),
+            $message->communityChatRemoved !== null => new Service\CommunityChatRemoved(),
+            $message->directMessagePriceChanged !== null => new Service\DirectMessagePriceChanged(
+                $message->directMessagePriceChanged->areDirectMessagesEnabled,
+                $message->directMessagePriceChanged->directMessageStarCount === null ? null : Stars::amount($message->directMessagePriceChanged->directMessageStarCount),
+            ),
+            $message->paidMessagePriceChanged !== null => new Service\PaidMessagePriceChanged(Stars::amount($message->paidMessagePriceChanged->paidMessageStarCount)),
+            $message->paidMessagesWaived !== null => new Service\PaidMessagesWaived(),
+            $message->tonWalletTransfer !== null => new Service\TonWalletTransferred(
+                $message->tonWalletTransfer->transactionId === '' ? null : $message->tonWalletTransfer->transactionId,
+                $message->tonWalletTransfer->peerAddress,
+                self::nanotons($message->tonWalletTransfer->amount),
+                $message->tonWalletTransfer->comment,
+            ),
+            $message->connectedWebsite !== null => new Service\WebsiteConnected($message->connectedWebsite),
+            $message->passportData !== null => new Service\PassportDataReceived(
+                array_map($this->passportElement(...), $message->passportData->data),
+                new EncryptedCredentials($message->passportData->credentials->data, $message->passportData->credentials->hash, $message->passportData->credentials->secret),
+            ),
             default => null,
         };
+    }
+
+    private static function nanotons(string $amount): Money
+    {
+        if (!is_numeric($amount) || preg_match('/^-?\d+$/', $amount) !== 1) {
+            throw MappingException::because('Invalid TON transfer amount.');
+        }
+
+        return new Money($amount, Ton::currency());
+    }
+
+    private function background(W\BackgroundType $type): Background\Background
+    {
+        return match (true) {
+            $type instanceof W\BackgroundTypeFill => new Background\FillBackground(self::fill($type->fill), $type->darkThemeDimming),
+            $type instanceof W\BackgroundTypeWallpaper => new Background\WallpaperBackground(
+                $this->files->document($type->document),
+                $type->darkThemeDimming,
+                $type->isBlurred ?? false,
+                $type->isMoving ?? false,
+            ),
+            $type instanceof W\BackgroundTypePattern => new Background\PatternBackground(
+                $this->files->document($type->document),
+                self::fill($type->fill),
+                $type->intensity,
+                $type->isInverted ?? false,
+                $type->isMoving ?? false,
+            ),
+            $type instanceof W\BackgroundTypeChatTheme => new Background\ChatThemeBackground($type->themeName),
+            default => throw MappingException::because('Unsupported background type ' . $type::class . '.'),
+        };
+    }
+
+    private static function fill(W\BackgroundFill $fill): Background\BackgroundFill
+    {
+        return match (true) {
+            $fill instanceof W\BackgroundFillSolid => new Background\SolidFill($fill->color),
+            $fill instanceof W\BackgroundFillGradient => new Background\GradientFill($fill->topColor, $fill->bottomColor, $fill->rotationAngle),
+            $fill instanceof W\BackgroundFillFreeformGradient => new Background\FreeformGradientFill($fill->colors),
+            default => throw MappingException::because('Unsupported background fill ' . $fill::class . '.'),
+        };
+    }
+
+    private function passportElement(W\EncryptedPassportElement $element): EncryptedPassportElement
+    {
+        $file = static fn(W\PassportFile $file): PassportFile => new PassportFile(
+            new FileId($file->fileId),
+            new FileUniqueId($file->fileUniqueId),
+            $file->fileSize,
+            UserMapper::date($file->fileDate),
+        );
+
+        return new EncryptedPassportElement(
+            PassportElementType::tryFrom($element->type) ?? throw MappingException::because(sprintf('Unknown passport element type "%s".', $element->type)),
+            $element->hash,
+            $element->data,
+            $element->phoneNumber,
+            $element->email,
+            array_map($file, $element->files ?? []),
+            $element->frontSide === null ? null : $file($element->frontSide),
+            $element->reverseSide === null ? null : $file($element->reverseSide),
+            $element->selfie === null ? null : $file($element->selfie),
+            array_map($file, $element->translation ?? []),
+        );
     }
 
     private function optionalMessage(?W\Message $message): ?Message
