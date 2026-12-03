@@ -8,10 +8,13 @@ use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Application\Port\MemberGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestDecision;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\AdministratorRights;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatMember;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatPermissions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
@@ -108,6 +111,16 @@ final readonly class MemberAdapter implements MemberGateway
             userId: $by instanceof UserId ? $by->value : null,
             actorChatId: $by instanceof ChatId ? $by->value : null,
         ));
+    }
+
+    public function answerJoinRequestQuery(JoinRequestQueryId $query, JoinRequestDecision $decision): void
+    {
+        $this->client->call(new M\AnswerChatJoinRequestQuery($query->value, $decision->value));
+    }
+
+    public function showJoinRequestWebApp(JoinRequestQueryId $query, Url $url): void
+    {
+        $this->client->call(new M\SendChatJoinRequestWebApp($query->value, $url->value));
     }
 
     public function approveJoinRequest(ChatReference $chat, UserId $user): void

@@ -62,3 +62,20 @@ if ($message->suggestedPost?->state === SuggestedPostState::Pending) {
 
 Цена — 5–100000 звёзд (`Stars::amount()`) или 0.01–10000 TON (`Ton::nanotons()`); другие валюты и суммы вне пределов отклоняются при создании `SuggestedPost`. Ход сделки приходит служебными событиями `SuggestedPostApproved`, `SuggestedPostApprovalFailed`, `SuggestedPostDeclined`, `SuggestedPostPaid` (звёзды — `StarBalance`, TON — `Money`), `SuggestedPostRefunded`. Предлагать нельзя опросы, игры, чек-листы, альбомы и пачки сообщений; тему личных сообщений не поддерживают опросы, игры и чек-листы — такие опции отклоняются исключением.
 
+## Заявки на вступление, назначенные боту
+
+Если боту поручено обрабатывать заявки, у `JoinRequest` есть `$query`, и ответить нужно в течение 10 секунд — решением или Mini App, после которой решение принимается отдельно:
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestDecision;
+
+$request = $event->request;                       // JoinRequestReceived
+if ($request->query !== null) {
+    $bot->showJoinRequestWebApp($request, 'https://example.com/captcha');
+    // … позже, по результату проверки:
+    $bot->decideJoinRequest($request, JoinRequestDecision::Approve);   // Decline, Queue — оставить админам
+}
+```
+
+Обычная заявка без `$query` обрабатывается как раньше — `$bot->chat($chat)->approveJoinRequest($user)`; передать её в `decideJoinRequest()` нельзя, исключение подскажет нужный метод.
+
