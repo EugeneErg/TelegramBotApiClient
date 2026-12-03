@@ -29,6 +29,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VideoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\Reaction;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 
@@ -192,4 +193,11 @@ interface MessageGateway
      * @throws TelegramExceptionInterface
      */
     public function sendDraft(ChatId $chat, DraftId $draft, ?MessageText $text, ?MessageThreadId $threadId, bool $canStop, bool $keepOnStop): void;
+
+    /**
+     * Streams a temporary preview of a rich message being generated.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function sendRichDraft(ChatId $chat, DraftId $draft, RichMessage $message, ?MessageThreadId $threadId, bool $canStop, bool $keepOnStop): void;
 }

@@ -21,6 +21,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PollMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMedia;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Bold;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Italic;
@@ -178,6 +180,22 @@ final class LiveTelegramTest extends TestCase
 
         $message = $this->keep($stream->finish(self::PREFIX . 'готово'));
         self::assertSame(self::PREFIX . 'готово', (string) $message->text());
+    }
+
+    public function testRichMessagesAndRichDraft(): void
+    {
+        $html = $this->keep($this->bot()->send(RichMessage::html(
+            '<h1>[live test] Отчёт</h1><p><b>Жирный</b> абзац</p><img src="tg://photo?id=chart">',
+            [new RichMedia('chart', new PhotoMessage(self::png(64, 48, [200, 120, 40])))],
+        ), $this->chat));
+        self::assertGreaterThan(0, $html->id->value);
+
+        $markdown = $this->keep($this->bot()->send(RichMessage::markdown("# [live test] Markdown\n\n- раз\n- два"), $this->chat));
+        self::assertGreaterThan(0, $markdown->id->value);
+
+        $stream = $this->bot()->draft($this->chat->value);
+        $stream->show(RichMessage::html('<p>[live test] черновик</p>'));
+        $this->keep($stream->finish(RichMessage::html('<p>[live test] готово</p>')));
     }
 
     public function testCommandsAreSetReadAndRemoved(): void

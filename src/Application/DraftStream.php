@@ -15,6 +15,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use InvalidArgumentException;
 use LogicException;
@@ -71,12 +72,26 @@ final class DraftStream
 
     /**
      * Shows the text generated so far; pass the whole text each time, not the increment.
+     * A rich draft may embed only files already on Telegram's servers (FileId).
      *
      * @throws TelegramExceptionInterface
      */
-    public function show(MessageText|string $text): void
+    public function show(MessageText|RichMessage|string $text): void
     {
-        $this->stream(MessageText::of($text));
+        if (!$text instanceof RichMessage) {
+            $this->stream(MessageText::of($text));
+
+            return;
+        }
+
+        foreach ($text->media as $media) {
+            if (!$media->isStoredOnTelegram()) {
+                throw new InvalidArgumentException(sprintf('Rich media "%s" of a draft must refer to files already on Telegram by FileId: drafts cannot upload files or fetch URLs.', $media->id));
+            }
+        }
+
+        $this->assertOpen();
+        $this->messages->sendRichDraft($this->chat, $this->id, $text, $this->threadId, $this->canStop, $this->keepOnStop);
     }
 
     /**
