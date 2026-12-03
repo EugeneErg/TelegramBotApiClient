@@ -6,6 +6,6 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 
 /**
  * Media for a poll description or a quiz explanation: {@see PhotoMessage}, {@see VideoMessage},
- * {@see AnimationMessage}, {@see AudioMessage}, {@see DocumentMessage}, {@see LocationMessage}, {@see VenueMessage}.
+ * {@see AnimationMessage}, {@see LivePhotoMessage}, {@see AudioMessage}, {@see DocumentMessage}, {@see LocationMessage}, {@see VenueMessage}.
  */
 interface PollMedia {}

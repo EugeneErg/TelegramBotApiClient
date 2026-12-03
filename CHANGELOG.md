@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Добавлено
+
+- Живые фото: `LivePhotoMessage` (`sendLivePhoto`, альбомы, `editMedia()`, медиа опросов), `PaidLivePhoto`, полученные — `LivePhoto`, `PaidMediaLivePhoto`.
+
 ## [0.2.0] — 2026-12-03
 
 Покрывает Bot API 10.5: 182 из 194 методов доступны через доменную модель, остальные — через `raw()`.

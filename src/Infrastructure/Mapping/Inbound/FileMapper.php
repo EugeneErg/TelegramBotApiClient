@@ -73,6 +73,17 @@ final readonly class FileMapper
         );
     }
 
+    public function livePhoto(W\LivePhoto $live): File\LivePhotoFile
+    {
+        return new File\LivePhotoFile(
+            new File\MediaFile($this->info($live->fileId, $live->fileUniqueId, $live->fileSize), null, $live->mimeType),
+            $live->width,
+            $live->height,
+            Duration::seconds($live->duration),
+            $live->photo === null || $live->photo === [] ? null : $this->photoSizes($live->photo),
+        );
+    }
+
     public function voice(W\Voice $voice): File\VoiceFile
     {
         return new File\VoiceFile($this->info($voice->fileId, $voice->fileUniqueId, $voice->fileSize), Duration::seconds($voice->duration), $voice->mimeType);

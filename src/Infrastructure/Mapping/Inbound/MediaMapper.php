@@ -57,6 +57,7 @@ final readonly class MediaMapper
             $item instanceof W\PaidMediaPreview => new Content\PaidMediaPreview($item->width, $item->height, $item->duration === null ? null : Duration::seconds($item->duration)),
             $item instanceof W\PaidMediaPhoto => new Content\PaidMediaPhoto($this->files->photoSizes($item->photo)),
             $item instanceof W\PaidMediaVideo => new Content\PaidMediaVideo($this->files->video($item->video)),
+            $item instanceof W\PaidMediaLivePhoto => new Content\PaidMediaLivePhoto($this->files->livePhoto($item->livePhoto)),
             default => null,
         };
     }
@@ -67,6 +68,7 @@ final readonly class MediaMapper
             return match (true) {
                 $media->photo !== null => new Content\Photo($this->files->photoSizes($media->photo)),
                 $media->video !== null => new Content\Video($this->files->video($media->video)),
+                $media->livePhoto !== null => new Content\LivePhoto($this->files->livePhoto($media->livePhoto)),
                 $media->animation !== null => new Content\Animation($this->files->animation($media->animation)),
                 $media->audio !== null => new Content\Audio($this->files->audio($media->audio)),
                 $media->document !== null => new Content\Document($this->files->document($media->document)),

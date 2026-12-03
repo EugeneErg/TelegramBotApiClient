@@ -100,6 +100,16 @@ final readonly class SendMethodFactory
                 ...$direct,
                 ...$ephemeral,
             ]),
+            $content instanceof Outgoing\LivePhotoMessage => new M\SendLivePhoto(...[
+                'livePhoto' => $this->files->source($content->video),
+                'photo' => $this->files->source($content->photo),
+                ...$this->caption($content->caption),
+                'showCaptionAboveMedia' => Flag::orNull($content->captionAboveMedia),
+                'hasSpoiler' => Flag::orNull($content->hasSpoiler),
+                ...$common,
+                ...$direct,
+                ...$ephemeral,
+            ]),
             $content instanceof Outgoing\VideoMessage => new M\SendVideo(...[
                 'video' => $this->files->source($content->video),
                 'duration' => $content->duration?->seconds,
@@ -332,6 +342,7 @@ final readonly class SendMethodFactory
         return $content instanceof Outgoing\TextMessage
             || $content instanceof Outgoing\PhotoMessage
             || $content instanceof Outgoing\VideoMessage
+            || $content instanceof Outgoing\LivePhotoMessage
             || $content instanceof Outgoing\AnimationMessage
             || $content instanceof Outgoing\AudioMessage
             || $content instanceof Outgoing\DocumentMessage
@@ -386,9 +397,10 @@ final readonly class SendMethodFactory
             : throw new InvalidArgumentException(sprintf('%s can only have an inline keyboard.', $what));
     }
 
-    private function paidMedia(Outgoing\PaidMediaFile $item): W\InputPaidMediaPhoto|W\InputPaidMediaVideo
+    private function paidMedia(Outgoing\PaidMediaFile $item): W\InputPaidMediaPhoto|W\InputPaidMediaVideo|W\InputPaidMediaLivePhoto
     {
         return match (true) {
+            $item instanceof Outgoing\PaidLivePhoto => new W\InputPaidMediaLivePhoto($this->files->source($item->video), $this->files->source($item->photo)),
             $item instanceof Outgoing\PaidPhoto => new W\InputPaidMediaPhoto($this->files->source($item->photo)),
             $item instanceof Outgoing\PaidVideo => new W\InputPaidMediaVideo(
                 media: $this->files->source($item->video),
@@ -511,26 +523,41 @@ final readonly class SendMethodFactory
         return match (true) {
             $media instanceof Outgoing\AnimationMessage => $this->animation($media),
             $media instanceof Outgoing\VoiceMessage => new W\InputMediaVoiceNote($this->files->source($media->voice), duration: $media->duration?->seconds),
-            default => $this->albumItem($media),
+            $media instanceof Outgoing\PhotoMessage => $this->photoMedia($media),
+            $media instanceof Outgoing\VideoMessage => $this->videoMedia($media),
+            $media instanceof Outgoing\AudioMessage => $this->audioMedia($media),
+            $media instanceof Outgoing\DocumentMessage => $this->documentMedia($media),
         };
     }
 
     /**
      * New media of a message (editMessageMedia).
      */
-    public function media(Outgoing\PhotoMessage|Outgoing\VideoMessage|Outgoing\AnimationMessage|Outgoing\AudioMessage|Outgoing\DocumentMessage $media): W\InputMediaPhoto|W\InputMediaVideo|W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument
+    public function media(Outgoing\PhotoMessage|Outgoing\VideoMessage|Outgoing\LivePhotoMessage|Outgoing\AnimationMessage|Outgoing\AudioMessage|Outgoing\DocumentMessage $media): W\InputMediaPhoto|W\InputMediaVideo|W\InputMediaLivePhoto|W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument
     {
         return $media instanceof Outgoing\AnimationMessage ? $this->animation($media) : $this->albumItem($media);
     }
 
-    private function albumItem(Outgoing\PhotoMessage|Outgoing\VideoMessage|Outgoing\AudioMessage|Outgoing\DocumentMessage $item): W\InputMediaPhoto|W\InputMediaVideo|W\InputMediaAudio|W\InputMediaDocument
+    private function albumItem(Outgoing\PhotoMessage|Outgoing\VideoMessage|Outgoing\LivePhotoMessage|Outgoing\AudioMessage|Outgoing\DocumentMessage $item): W\InputMediaPhoto|W\InputMediaVideo|W\InputMediaLivePhoto|W\InputMediaAudio|W\InputMediaDocument
     {
         return match (true) {
+            $item instanceof Outgoing\LivePhotoMessage => $this->livePhotoMedia($item),
             $item instanceof Outgoing\PhotoMessage => $this->photoMedia($item),
             $item instanceof Outgoing\VideoMessage => $this->videoMedia($item),
             $item instanceof Outgoing\AudioMessage => $this->audioMedia($item),
             $item instanceof Outgoing\DocumentMessage => $this->documentMedia($item),
         };
+    }
+
+    private function livePhotoMedia(Outgoing\LivePhotoMessage $live): W\InputMediaLivePhoto
+    {
+        return new W\InputMediaLivePhoto(...[
+            'media' => $this->files->source($live->video),
+            'photo' => $this->files->source($live->photo),
+            ...$this->caption($live->caption),
+            'showCaptionAboveMedia' => Flag::orNull($live->captionAboveMedia),
+            'hasSpoiler' => Flag::orNull($live->hasSpoiler),
+        ]);
     }
 
     private function photoMedia(Outgoing\PhotoMessage $photo): W\InputMediaPhoto
@@ -583,7 +610,7 @@ final readonly class SendMethodFactory
     }
 
     /**
-     * @return array{question: string, questionParseMode: ?string, questionEntities: ?list<W\MessageEntity>, options: list<W\InputPollOption>, isAnonymous: ?bool, type: string, allowsMultipleAnswers: ?bool, allowsRevoting: ?bool, shuffleOptions: ?bool, allowAddingOptions: ?bool, hideResultsUntilCloses: ?bool, membersOnly: ?bool, countryCodes: ?list<string>, correctOptionIds: ?list<int>, explanation: ?string, explanationParseMode: ?string, explanationEntities: ?list<W\MessageEntity>, explanationMedia: (W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaVenue|W\InputMediaVideo)|null, openPeriod: ?int, closeDate: ?int, isClosed: ?bool, description: ?string, descriptionParseMode: ?string, descriptionEntities: ?list<W\MessageEntity>, media: (W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaVenue|W\InputMediaVideo)|null}
+     * @return array{question: string, questionParseMode: ?string, questionEntities: ?list<W\MessageEntity>, options: list<W\InputPollOption>, isAnonymous: ?bool, type: string, allowsMultipleAnswers: ?bool, allowsRevoting: ?bool, shuffleOptions: ?bool, allowAddingOptions: ?bool, hideResultsUntilCloses: ?bool, membersOnly: ?bool, countryCodes: ?list<string>, correctOptionIds: ?list<int>, explanation: ?string, explanationParseMode: ?string, explanationEntities: ?list<W\MessageEntity>, explanationMedia: (W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument|W\InputMediaLivePhoto|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaVenue|W\InputMediaVideo)|null, openPeriod: ?int, closeDate: ?int, isClosed: ?bool, description: ?string, descriptionParseMode: ?string, descriptionEntities: ?list<W\MessageEntity>, media: (W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument|W\InputMediaLivePhoto|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaVenue|W\InputMediaVideo)|null}
      */
     private function poll(Outgoing\PollMessage $poll): array
     {
@@ -629,9 +656,10 @@ final readonly class SendMethodFactory
         ];
     }
 
-    private function pollMedia(Outgoing\PollMedia $media): W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaVenue|W\InputMediaVideo
+    private function pollMedia(Outgoing\PollMedia $media): W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument|W\InputMediaLivePhoto|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaVenue|W\InputMediaVideo
     {
         return match (true) {
+            $media instanceof Outgoing\LivePhotoMessage,
             $media instanceof Outgoing\PhotoMessage,
             $media instanceof Outgoing\VideoMessage,
             $media instanceof Outgoing\AudioMessage,
@@ -643,9 +671,10 @@ final readonly class SendMethodFactory
         };
     }
 
-    private function pollChoiceMedia(Outgoing\PollChoiceMedia $media): W\InputMediaAnimation|W\InputMediaLink|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaSticker|W\InputMediaVenue|W\InputMediaVideo
+    private function pollChoiceMedia(Outgoing\PollChoiceMedia $media): W\InputMediaAnimation|W\InputMediaLink|W\InputMediaLivePhoto|W\InputMediaLocation|W\InputMediaPhoto|W\InputMediaSticker|W\InputMediaVenue|W\InputMediaVideo
     {
         return match (true) {
+            $media instanceof Outgoing\LivePhotoMessage => $this->livePhotoMedia($media),
             $media instanceof Outgoing\PhotoMessage => $this->photoMedia($media),
             $media instanceof Outgoing\VideoMessage => $this->videoMedia($media),
             $media instanceof Outgoing\AnimationMessage => $this->animation($media),
