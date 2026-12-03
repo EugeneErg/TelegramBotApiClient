@@ -11,6 +11,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\PreparedKeyboardButtonI
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestChatButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestManagedBotButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestUsersButton;
+use EugeneErg\TelegramBotApiClient\Domain\Passport;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\User\ProfileAudios;
@@ -20,6 +21,8 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
+use LogicException;
 
 final readonly class UserAdapter implements UserGateway
 {
@@ -30,7 +33,36 @@ final readonly class UserAdapter implements UserGateway
         private Outbound\UserMapper $users,
         private Outbound\TextMapper $texts,
         private Outbound\KeyboardMapper $keyboards,
+        private Inbound\MessageMapper $messages,
     ) {}
+
+    public function personalChatMessages(UserId $user, int $limit): array
+    {
+        return array_map($this->messages->message(...), $this->client->call(new M\GetUserPersonalChatMessages($user->value, $limit)));
+    }
+
+    public function setPassportErrors(UserId $user, array $errors): void
+    {
+        $this->client->call(new M\SetPassportDataErrors($user->value, array_map(self::passportError(...), $errors)));
+    }
+
+    private static function passportError(Passport\PassportElementError $error): W\PassportElementError
+    {
+        $type = $error->type->value;
+
+        return match (true) {
+            $error instanceof Passport\DataFieldError => new W\PassportElementErrorDataField($type, $error->fieldName, $error->dataHash, $error->message),
+            $error instanceof Passport\FrontSideError => new W\PassportElementErrorFrontSide($type, $error->fileHash, $error->message),
+            $error instanceof Passport\ReverseSideError => new W\PassportElementErrorReverseSide($type, $error->fileHash, $error->message),
+            $error instanceof Passport\SelfieError => new W\PassportElementErrorSelfie($type, $error->fileHash, $error->message),
+            $error instanceof Passport\FileError => new W\PassportElementErrorFile($type, $error->fileHash, $error->message),
+            $error instanceof Passport\FilesError => new W\PassportElementErrorFiles($type, $error->fileHashes, $error->message),
+            $error instanceof Passport\TranslationFileError => new W\PassportElementErrorTranslationFile($type, $error->fileHash, $error->message),
+            $error instanceof Passport\TranslationFilesError => new W\PassportElementErrorTranslationFiles($type, $error->fileHashes, $error->message),
+            $error instanceof Passport\UnspecifiedError => new W\PassportElementErrorUnspecified($type, $error->elementHash, $error->message),
+            default => throw new LogicException(sprintf('Unsupported Passport error %s.', $error::class)),
+        };
+    }
 
     public function prepareKeyboardButton(UserId $user, RequestUsersButton|RequestChatButton|RequestManagedBotButton $button): PreparedKeyboardButtonId
     {

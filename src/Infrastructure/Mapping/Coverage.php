@@ -419,6 +419,75 @@ final class Coverage
             'user' => 'mapped',
             'bot' => 'mapped',
         ],
+        'ChatShareThemeBackdrops' => [
+            'backdrops' => 'mapped',
+        ],
+        'ChatShareThemeBackdrop' => [
+            'id' => 'mapped',
+            'name' => 'mapped',
+            'colors' => 'mapped',
+        ],
+        'UniqueGiftBackdropColors' => [
+            'center_color' => 'mapped',
+            'edge_color' => 'mapped',
+            'symbol_color' => 'mapped',
+            'text_color' => 'mapped',
+        ],
+        'PassportElementErrorDataField' => [
+            'source' => 'mapped',
+            'type' => 'mapped',
+            'field_name' => 'mapped',
+            'data_hash' => 'mapped',
+            'message' => 'mapped',
+        ],
+        'PassportElementErrorFrontSide' => [
+            'source' => 'mapped',
+            'type' => 'mapped',
+            'file_hash' => 'mapped',
+            'message' => 'mapped',
+        ],
+        'PassportElementErrorReverseSide' => [
+            'source' => 'mapped',
+            'type' => 'mapped',
+            'file_hash' => 'mapped',
+            'message' => 'mapped',
+        ],
+        'PassportElementErrorSelfie' => [
+            'source' => 'mapped',
+            'type' => 'mapped',
+            'file_hash' => 'mapped',
+            'message' => 'mapped',
+        ],
+        'PassportElementErrorFile' => [
+            'source' => 'mapped',
+            'type' => 'mapped',
+            'file_hash' => 'mapped',
+            'message' => 'mapped',
+        ],
+        'PassportElementErrorFiles' => [
+            'source' => 'mapped',
+            'type' => 'mapped',
+            'file_hashes' => 'mapped',
+            'message' => 'mapped',
+        ],
+        'PassportElementErrorTranslationFile' => [
+            'source' => 'mapped',
+            'type' => 'mapped',
+            'file_hash' => 'mapped',
+            'message' => 'mapped',
+        ],
+        'PassportElementErrorTranslationFiles' => [
+            'source' => 'mapped',
+            'type' => 'mapped',
+            'file_hashes' => 'mapped',
+            'message' => 'mapped',
+        ],
+        'PassportElementErrorUnspecified' => [
+            'source' => 'mapped',
+            'type' => 'mapped',
+            'element_hash' => 'mapped',
+            'message' => 'mapped',
+        ],
         'Message' => [
             'message_id' => 'mapped',
             'message_thread_id' => 'mapped',
@@ -2038,7 +2107,7 @@ final class Coverage
         ],
         'UniqueGiftBackdrop' => [
             'name' => 'mapped',
-            'colors' => 'pending:3',
+            'colors' => 'mapped',
             'rarity_per_mille' => 'mapped',
         ],
         'GiftInfo' => [
@@ -2999,6 +3068,16 @@ final class Coverage
         'savePreparedKeyboardButton' => [
             'user_id' => 'mapped',
             'button' => 'mapped',
+        ],
+        'getChatShareThemeBackdrops' => [
+        ],
+        'getUserPersonalChatMessages' => [
+            'user_id' => 'mapped',
+            'limit' => 'mapped',
+        ],
+        'setPassportDataErrors' => [
+            'user_id' => 'mapped',
+            'errors' => 'mapped',
         ],
         'sendChatAction' => [
             'business_connection_id' => 'mapped',

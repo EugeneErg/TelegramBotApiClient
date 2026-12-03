@@ -19,5 +19,6 @@ final readonly class UniqueGiftPart
         public string $name,
         public int $rarityPerMille,
         public ?StickerFile $sticker = null,
+        public ?BackdropColors $colors = null,
     ) {}
 }

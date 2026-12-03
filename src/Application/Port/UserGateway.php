@@ -12,6 +12,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\PreparedKeyboardButtonI
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestChatButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestManagedBotButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestUsersButton;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportElementError;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\User\ProfileAudios;
@@ -44,4 +46,20 @@ interface UserGateway
      * @throws TelegramExceptionInterface
      */
     public function prepareKeyboardButton(UserId $user, RequestUsersButton|RequestChatButton|RequestManagedBotButton $button): PreparedKeyboardButtonId;
+
+    /**
+     * @param int<1, 20> $limit
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return list<Message>
+     */
+    public function personalChatMessages(UserId $user, int $limit): array;
+
+    /**
+     * @param non-empty-list<PassportElementError> $errors
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function setPassportErrors(UserId $user, array $errors): void;
 }

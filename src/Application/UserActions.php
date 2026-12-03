@@ -15,6 +15,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\PreparedKeyboardButtonI
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestChatButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestManagedBotButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestUsersButton;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportElementError;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\User\ProfileAudios;
@@ -113,6 +116,44 @@ final readonly class UserActions
     public function prepareKeyboardButton(RequestUsersButton|RequestChatButton|RequestManagedBotButton $button): PreparedKeyboardButtonId
     {
         return $this->users->prepareKeyboardButton($this->user, $button);
+    }
+
+    /**
+     * The latest messages of the user's personal channel (the one shown on their profile).
+     *
+     * @param int $limit 1-20
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return list<Message>
+     */
+    public function personalChatMessages(int $limit = 20): array
+    {
+        if ($limit < 1 || $limit > 20) {
+            throw new InvalidArgumentException('Personal chat messages can be fetched 1-20 at a time.');
+        }
+
+        return $this->users->personalChatMessages($this->user, $limit);
+    }
+
+    /**
+     * Tells the user which parts of their Telegram Passport data need fixing; they cannot submit it again until then.
+     *
+     * @param array<mixed> $errors PassportElementError each, at least one
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function setPassportErrors(array $errors): void
+    {
+        Elements::check($errors, 'Passport errors', PassportElementError::class);
+        /** @var list<PassportElementError> $errors */
+        $errors = array_values($errors);
+
+        if ($errors === []) {
+            throw new InvalidArgumentException('Pass at least one Passport error.');
+        }
+
+        $this->users->setPassportErrors($this->user, $errors);
     }
 
     private static function page(int $offset, int $limit): void
