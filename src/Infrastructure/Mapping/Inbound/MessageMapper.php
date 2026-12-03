@@ -13,6 +13,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Content;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Forward;
+use EugeneErg\TelegramBotApiClient\Domain\Message\GuestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InaccessibleMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MaybeInaccessibleMessage;
@@ -117,6 +118,14 @@ final readonly class MessageMapper
                 $message->directMessagesTopic->user === null ? null : $this->users->user($message->directMessagesTopic->user),
             ),
             suggestedPost: $this->suggestedPostInfo($message->suggestedPostInfo),
+            guestQuery: $message->guestQueryId === null || $message->guestQueryId === '' ? null : new GuestQueryId($message->guestQueryId),
+            guestCaller: match (true) {
+                $message->guestBotCallerUser !== null => $this->users->user($message->guestBotCallerUser),
+                $message->guestBotCallerChat !== null => $this->users->chat($message->guestBotCallerChat),
+                default => null,
+            },
+            receiver: $message->receiverUser === null ? null : $this->users->user($message->receiverUser),
+            senderTag: $message->senderTag,
         );
     }
 
