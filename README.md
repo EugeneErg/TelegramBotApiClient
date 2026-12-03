@@ -74,3 +74,7 @@ php tools/generate.php --update && composer cs-fix   # обновить спец
 ```
 
 После обновления спецификации `CoverageTest` покажет новые поля Bot API, которым нужно назначить статус в реестре покрытия.
+
+## Лицензия
+
+[MIT](LICENSE).
