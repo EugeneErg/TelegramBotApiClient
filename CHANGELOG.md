@@ -11,6 +11,7 @@
 - `SendOptions::withThreadId()`.
 - Rich-сообщения в HTML и Markdown со встроенными медиа: `RichMessage::html()` / `::markdown()`, `RichMedia`; отправка через `Bot::send()`, rich-черновики через `DraftStream::show()` (`sendRichMessage`, `sendRichMessageDraft`).
 - Чтение полученных rich-сообщений: `RichContent` с блоками (`Domain\Message\Rich\Block`) и форматированным текстом (`Domain\Message\Rich\Text`), `plainText()`; неизвестное — `UnsupportedBlock` / `UnsupportedRichText`.
+- Rich-сообщения из блоков: `RichMessage::blocks()` на той же модели, `MediaEmbed` для отправляемых медиа, `Thinking` в черновиках; полученный `RichContent` отправляется обратно по `FileId`.
 
 ## [0.1.0] — 2026-12-03
 

@@ -11,4 +11,5 @@ enum RichFormat
 {
     case Html;
     case Markdown;
+    case Blocks;
 }

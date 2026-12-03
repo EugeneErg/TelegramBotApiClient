@@ -340,27 +340,31 @@ final readonly class SendMethodFactory
         ], static fn(mixed $value): bool => $value !== null);
     }
 
-    public function richMessage(Rich\RichMessage $message): W\InputRichMessage
+    public function richMessage(Rich\RichMessage $message, bool $draft = false): W\InputRichMessage
     {
         return new W\InputRichMessage(...[
             ...match ($message->format) {
                 Rich\RichFormat::Html => ['html' => $message->source],
                 Rich\RichFormat::Markdown => ['markdown' => $message->source],
+                Rich\RichFormat::Blocks => ['blocks' => (new RichBlockMapper($this->users, $this->richMedia(...)))->blocks($message->blocks, $draft)],
             },
             'media' => $message->media === [] ? null : array_map(
-                fn(Rich\RichMedia $item): W\InputRichMessageMedia => new W\InputRichMessageMedia($item->id, match (true) {
-                    $item->media instanceof Outgoing\AnimationMessage => $this->animation($item->media),
-                    $item->media instanceof Outgoing\VoiceMessage => new W\InputMediaVoiceNote(
-                        $this->files->source($item->media->voice),
-                        duration: $item->media->duration?->seconds,
-                    ),
-                    default => $this->albumItem($item->media),
-                }),
+                fn(Rich\RichMedia $item): W\InputRichMessageMedia => new W\InputRichMessageMedia($item->id, $this->richMedia($item->media)),
                 $message->media,
             ),
             'isRtl' => Flag::orNull($message->rightToLeft),
             'skipEntityDetection' => $message->detectEntities ? null : true,
         ]);
+    }
+
+    private function richMedia(
+        Outgoing\PhotoMessage|Outgoing\VideoMessage|Outgoing\AnimationMessage|Outgoing\AudioMessage|Outgoing\DocumentMessage|Outgoing\VoiceMessage $media,
+    ): W\InputMediaPhoto|W\InputMediaVideo|W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument|W\InputMediaVoiceNote {
+        return match (true) {
+            $media instanceof Outgoing\AnimationMessage => $this->animation($media),
+            $media instanceof Outgoing\VoiceMessage => new W\InputMediaVoiceNote($this->files->source($media->voice), duration: $media->duration?->seconds),
+            default => $this->albumItem($media),
+        };
     }
 
     /**

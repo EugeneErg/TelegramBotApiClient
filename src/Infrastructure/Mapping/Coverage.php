@@ -2027,8 +2027,134 @@ final class Coverage
             'chat' => 'mapped',
             'boost' => 'mapped',
         ],
+        'InputRichBlockListItem' => [
+            'blocks' => 'mapped',
+            'has_checkbox' => 'mapped',
+            'is_checked' => 'mapped',
+            'value' => 'mapped',
+            'type' => 'mapped',
+        ],
+        'InputRichBlockParagraph' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'InputRichBlockSectionHeading' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'size' => 'mapped',
+        ],
+        'InputRichBlockPreformatted' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'language' => 'mapped',
+        ],
+        'InputRichBlockFooter' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
+        'InputRichBlockDivider' => [
+            'type' => 'mapped',
+        ],
+        'InputRichBlockMathematicalExpression' => [
+            'type' => 'mapped',
+            'expression' => 'mapped',
+        ],
+        'InputRichBlockAnchor' => [
+            'type' => 'mapped',
+            'name' => 'mapped',
+        ],
+        'InputRichBlockList' => [
+            'type' => 'mapped',
+            'items' => 'mapped',
+        ],
+        'InputRichBlockBlockQuotation' => [
+            'type' => 'mapped',
+            'blocks' => 'mapped',
+            'credit' => 'mapped',
+        ],
+        'InputRichBlockExpandableBlockQuotation' => [
+            'type' => 'mapped',
+            'blocks' => 'mapped',
+            'credit' => 'mapped',
+        ],
+        'InputRichBlockPullQuotation' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+            'credit' => 'mapped',
+        ],
+        'InputRichBlockCollage' => [
+            'type' => 'mapped',
+            'blocks' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'InputRichBlockSlideshow' => [
+            'type' => 'mapped',
+            'blocks' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'InputRichBlockTable' => [
+            'type' => 'mapped',
+            'cells' => 'mapped',
+            'is_bordered' => 'mapped',
+            'is_striped' => 'mapped',
+            'is_compact' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'InputRichBlockDetails' => [
+            'type' => 'mapped',
+            'summary' => 'mapped',
+            'blocks' => 'mapped',
+            'is_open' => 'mapped',
+        ],
+        'InputRichBlockMap' => [
+            'type' => 'mapped',
+            'location' => 'mapped',
+            'zoom' => 'mapped',
+            'width' => 'mapped',
+            'height' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'InputRichBlockButtons' => [
+            'type' => 'mapped',
+            'buttons' => 'mapped',
+            'align' => 'mapped',
+        ],
+        'InputRichBlockAnimation' => [
+            'type' => 'mapped',
+            'animation' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'InputRichBlockAudio' => [
+            'type' => 'mapped',
+            'audio' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'InputRichBlockDocument' => [
+            'type' => 'mapped',
+            'document' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'InputRichBlockPhoto' => [
+            'type' => 'mapped',
+            'photo' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'InputRichBlockVideo' => [
+            'type' => 'mapped',
+            'video' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'InputRichBlockVoiceNote' => [
+            'type' => 'mapped',
+            'voice_note' => 'mapped',
+            'caption' => 'mapped',
+        ],
+        'InputRichBlockThinking' => [
+            'type' => 'mapped',
+            'text' => 'mapped',
+        ],
         'InputRichMessage' => [
-            'blocks' => 'pending:3',
+            'blocks' => 'mapped',
             'html' => 'mapped',
             'markdown' => 'mapped',
             'media' => 'mapped',

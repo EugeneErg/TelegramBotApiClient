@@ -84,10 +84,8 @@ final class DraftStream
             return;
         }
 
-        foreach ($text->media as $media) {
-            if (!$media->isStoredOnTelegram()) {
-                throw new InvalidArgumentException(sprintf('Rich media "%s" of a draft must refer to files already on Telegram by FileId: drafts cannot upload files or fetch URLs.', $media->id));
-            }
+        if ($text->uploadsFiles()) {
+            throw new InvalidArgumentException('Media of a rich draft must refer to files already on Telegram by FileId: drafts cannot upload files or fetch URLs.');
         }
 
         $this->assertOpen();

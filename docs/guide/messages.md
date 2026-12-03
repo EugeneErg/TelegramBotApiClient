@@ -81,7 +81,27 @@ if ($message->content instanceof RichContent) {
 }
 ```
 
-Неизвестные новые виды блоков и текста приходят как `UnsupportedBlock` / `UnsupportedRichText` с исходными данными, не ломая всё сообщение. Конструктор сообщений из блоков — следующий шаг.
+Неизвестные новые виды блоков и текста приходят как `UnsupportedBlock` / `UnsupportedRichText` с исходными данными, не ломая всё сообщение.
+
+### Из блоков
+
+Те же классы собирают сообщение без разметки и экранирования:
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\{Heading, Paragraph, ListBlock, ListItem, MediaEmbed, Caption, ButtonRow};
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text\{PlainText, Fragments, Styled, TextStyle};
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichButton;
+
+$bot->send(RichMessage::blocks([
+    new Heading(new PlainText('Отчёт'), 2),
+    new Paragraph(new Fragments(new PlainText('Рост '), new Styled(TextStyle::Bold, new PlainText($growth)))),
+    new ListBlock([new ListItem([new Paragraph(new PlainText('готово'))], checked: true)]),
+    new MediaEmbed(new PhotoMessage(LocalFile::fromPath('/tmp/chart.png')), new Caption(new PlainText('График'))),
+    new ButtonRow([new RichButton(new PlainText('Подробнее'), new CallbackButton('Подробнее', 'details'))]),
+]), $chat);
+```
+
+Полученный `RichContent` можно отправить обратно: `RichMessage::blocks($content->blocks)` — медиа уйдут по их `FileId`. Что Telegram не примет или молча проигнорирует, отклоняется до запроса: неизвестные блоки, подпись у самого медиа, метка пункта списка из полученного сообщения, иконка/стиль/`disabled` у действия кнопки (вид задаёт `RichButton`), игровая и платёжная кнопки, блок `Thinking` вне черновика. `Thinking` — плейсхолдер «Думаю…» для `$stream->show(RichMessage::blocks([...]))`.
 
 ## Реакции, правка медиа, живая геопозиция, пачки
 
