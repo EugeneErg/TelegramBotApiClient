@@ -8,6 +8,8 @@ use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Boost\ChatBoost;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportElementError;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\User\ProfileAudios;
@@ -35,4 +37,20 @@ interface UserGateway
     public function verify(UserId|ChatReference $target, ?MessageText $description): void;
 
     public function removeVerification(UserId|ChatReference $target): void;
+
+    /**
+     * @param int<1, 20> $limit
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return list<Message>
+     */
+    public function personalChatMessages(UserId $user, int $limit): array;
+
+    /**
+     * @param non-empty-list<PassportElementError> $errors
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function setPassportErrors(UserId $user, array $errors): void;
 }
