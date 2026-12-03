@@ -79,3 +79,19 @@ if ($request->query !== null) {
 
 Обычная заявка без `$query` обрабатывается как раньше — `$bot->chat($chat)->approveJoinRequest($user)`; передать её в `decideJoinRequest()` нельзя, исключение подскажет нужный метод.
 
+## Прочее о пользователях
+
+```php
+$posts = $bot->user($user)->personalChatMessages(10);      // последние сообщения личного канала из профиля, 1-20
+$backdrops = $bot->shareThemeBackdrops();                  // фоны для темы экрана «поделиться ссылкой»
+
+// Telegram Passport: что исправить пользователю (до исправления он не сможет отправить данные снова)
+use EugeneErg\TelegramBotApiClient\Domain\Passport\{DataFieldError, FrontSideError, PassportElementType};
+$bot->user($user)->setPassportErrors([
+    new DataFieldError(PassportElementType::Passport, 'expiry_date', $dataHash, 'Срок действия истёк'),
+    new FrontSideError(PassportElementType::DriverLicense, $fileHash, 'Фото размыто'),
+]);
+```
+
+Каждый вид ошибки Passport принимает только те разделы, которые для него разрешает Telegram (например, оборотная сторона — только у прав и ID-карты); остальное отклоняется при создании.
+

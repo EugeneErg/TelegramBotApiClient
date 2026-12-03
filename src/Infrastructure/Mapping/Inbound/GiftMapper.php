@@ -40,7 +40,7 @@ final readonly class GiftMapper
             $gift->number,
             new Gift\UniqueGiftPart($gift->model->name, $gift->model->rarityPerMille, $this->files->sticker($gift->model->sticker)),
             new Gift\UniqueGiftPart($gift->symbol->name, $gift->symbol->rarityPerMille, $this->files->sticker($gift->symbol->sticker)),
-            new Gift\UniqueGiftPart($gift->backdrop->name, $gift->backdrop->rarityPerMille),
+            new Gift\UniqueGiftPart($gift->backdrop->name, $gift->backdrop->rarityPerMille, colors: self::backdropColors($gift->backdrop->colors)),
             $gift->isPremium ?? false,
             $gift->isBurned ?? false,
             $gift->isFromBlockchain ?? false,
@@ -117,5 +117,10 @@ final readonly class GiftMapper
     private static function ownedId(?string $id): ?Gift\OwnedGiftId
     {
         return $id === null || $id === '' ? null : new Gift\OwnedGiftId($id);
+    }
+
+    public static function backdropColors(W\UniqueGiftBackdropColors $colors): Gift\BackdropColors
+    {
+        return new Gift\BackdropColors($colors->centerColor, $colors->edgeColor, $colors->symbolColor, $colors->textColor);
     }
 }
