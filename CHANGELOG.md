@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-03
+
+Покрывает Bot API 10.5 полностью: все 194 метода и все поля типов доступны через доменную модель.
+
 ### Добавлено
 
 - Живые фото: `LivePhotoMessage` (`sendLivePhoto`, альбомы, `editMedia()`, медиа опросов), `PaidLivePhoto`, полученные — `LivePhoto`, `PaidMediaLivePhoto`.
@@ -16,12 +20,12 @@
 - Полная информация о чате: `ChatInfo` с `ChatAppearance`, `Birthdate`, `UserRating`, `BusinessProfile`, `Community`, `ShareTheme`, кошельком TON, ценой сообщений и другими полями.
 - Ответы: `Reply::$external` (сообщение из другого чата), ответы на истории, задачи чек-листа и варианты опроса; цитаты из rich-сообщений — входящие и исходящие (`ReplyTo` с `RichText`).
 - Служебные события: `ChatBackgroundSet`, `CommunityChat{Added,Joined,Removed}`, `DirectMessagePriceChanged`, `PaidMessagePriceChanged`, `PaidMessagesWaived`, `TonWalletTransferred`, `WebsiteConnected`, `PassportDataReceived`; поля сообщения `paidPost` и `paidPrice`.
-- Все 194 метода Bot API и все поля типов покрыты: в реестре покрытия не осталось отложенных полей.
 
 ### Изменено
 
 - `TransportException` стал абстрактным; сетевые ошибки делятся на `RequestNotSentException` (запрос не ушёл, повтор безопасен) и `DeliveryUnknownException` (запрос мог дойти), ошибки скачивания — `DownloadFailedException`. Код с `catch (TransportException)` работает как прежде.
 - Неизвестные виды обновлений и содержимого сохраняют исходные данные, включая поля, которых нет в схеме.
+- `Bot::__construct()` принимает ещё `ManagedBotGateway`, порты `MessageGateway`, `UserGateway` и др. получили новые методы: затрагивает только тех, кто собирает `Bot` или реализует порты сам; `Telegram::create()` не изменился.
 
 ## [0.2.0] — 2026-12-03
 
@@ -72,6 +76,7 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/EugeneErg/TelegramBotApiClient/releases/tag/0.1.0
