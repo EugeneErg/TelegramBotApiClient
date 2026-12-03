@@ -8,6 +8,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Exception\ApiException;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\ServerErrorException;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TooManyRequestsException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\RetryingRawClient;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\DeliveryUnknownException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\TransportException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\GetMe;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\SendMessage;
@@ -31,7 +32,7 @@ final class RetryingRawClientTest extends TestCase
     {
         $inner = (new FakeRawClient())->willReturn(
             ApiException::fromResponse('getMe', 502, 'Bad Gateway'),
-            new TransportException('timeout'),
+            new DeliveryUnknownException('timeout'),
             'me',
         );
         $sleeper = new FakeSleeper();
@@ -42,7 +43,7 @@ final class RetryingRawClientTest extends TestCase
 
     public function testDoesNotRepeatSendingAfterAmbiguousFailure(): void
     {
-        $inner = (new FakeRawClient())->willReturn(new TransportException('timeout'));
+        $inner = (new FakeRawClient())->willReturn(new DeliveryUnknownException('timeout'));
         $sleeper = new FakeSleeper();
 
         try {

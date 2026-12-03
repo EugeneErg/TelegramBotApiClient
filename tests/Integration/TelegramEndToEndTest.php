@@ -18,7 +18,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\Update\MessageReceived;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\TransportException;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\DeliveryUnknownException;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\RequestNotSentException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Http\CurlHttpClient;
 use EugeneErg\TelegramBotApiClient\Telegram;
 use EugeneErg\TelegramBotApiClient\Tests\Double\FakeSleeper;
@@ -155,10 +156,23 @@ final class TelegramEndToEndTest extends TestCase
         try {
             $telegram->raw()->close();
             self::fail('Exception expected');
-        } catch (TransportException $exception) {
+        } catch (DeliveryUnknownException $exception) {
             self::assertStringContainsString('cURL error 28', $exception->getMessage());
             self::assertStringNotContainsString(Fixtures::TOKEN, $exception->getMessage());
         }
+    }
+
+    public function testRefusedConnectionMeansTheRequestWasNotSent(): void
+    {
+        $socket = stream_socket_server('tcp://127.0.0.1:0');
+        self::assertIsResource($socket);
+        $address = stream_socket_get_name($socket, false);
+        fclose($socket);
+
+        $telegram = Telegram::create(Fixtures::TOKEN, $this->httpClient(), baseUrl: 'http://' . $address, maxAttempts: 1, sleeper: new FakeSleeper());
+
+        $this->expectException(RequestNotSentException::class);
+        $telegram->raw()->close();
     }
 
     private function telegram(?FakeSleeper $sleeper = null): Telegram
