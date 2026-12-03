@@ -71,7 +71,10 @@ $listeners = (new ListenerProvider())->listen(MessageReceived::class, function (
 composer check      # php-cs-fixer + phpstan (level max, strict rules) + phpunit
 composer generate   # перегенерировать нижний слой из tools/spec/api.json
 php tools/generate.php --update && composer cs-fix   # обновить спецификацию Bot API
+php tools/coverage-report.php   # что из спецификации ещё не учтено в реестре покрытия
 ```
+
+Раз в неделю workflow `Bot API updates` скачивает свежую спецификацию. Если она изменилась, он открывает PR с перегенерированным нижним слоем и списком новых методов и полей. CI в таком PR сам не запускается: закрой и снова открой PR.
 
 Тесты против настоящего Telegram лежат в `tests/Live` и в `composer check` не входят. Им нужен тестовый бот и чат, где он может писать (например, личка после `/start`):
 
