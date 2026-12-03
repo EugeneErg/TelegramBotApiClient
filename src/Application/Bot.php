@@ -16,6 +16,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\ForumGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\GameGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\GiftGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\InlineGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\ManagedBotGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MemberGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\PaymentGateway;
@@ -130,6 +131,7 @@ final readonly class Bot
         private StarGateway $stars,
         private UserGateway $users,
         private WidgetGateway $widgets,
+        private ManagedBotGateway $managedBots,
     ) {}
 
     /**
@@ -206,6 +208,14 @@ final readonly class Bot
     /**
      * One user: profile photos, boosts, emoji status, verification.
      */
+    /**
+     * A bot created by a user to be managed by this bot: its token and access settings.
+     */
+    public function managedBot(User|UserId|int $bot): ManagedBotActions
+    {
+        return new ManagedBotActions(self::userId($bot), $this->managedBots);
+    }
+
     public function user(User|UserId|int $user): UserActions
     {
         return new UserActions(self::userId($user), $this->users);
