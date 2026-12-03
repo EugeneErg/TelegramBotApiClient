@@ -9,6 +9,7 @@
 
 - Потоковые черновики: `Bot::draft()` → `DraftStream` (`thinking()`, `show()`, `finish()`), событие `MessageGenerationStopped` (`sendMessageDraft`, `stopped_message_generation`).
 - `SendOptions::withThreadId()`.
+- Rich-сообщения в HTML и Markdown со встроенными медиа: `RichMessage::html()` / `::markdown()`, `RichMedia`; отправка через `Bot::send()`, rich-черновики через `DraftStream::show()` (`sendRichMessage`, `sendRichMessageDraft`).
 
 ## [0.1.0] — 2026-12-03
 

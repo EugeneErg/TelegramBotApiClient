@@ -12,6 +12,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PlaceProvider;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
@@ -190,6 +191,10 @@ final readonly class SendMethodFactory
             ]),
             $content instanceof Outgoing\InvoiceMessage,
             $content instanceof Outgoing\DeepLinkedInvoiceMessage => $this->invoice($content, $to, $markup, $options),
+            $content instanceof Rich\RichMessage => new M\SendRichMessage(...[
+                ...$common,
+                'richMessage' => $this->richMessage($content),
+            ]),
             $content instanceof Outgoing\DiceMessage => new M\SendDice(...[
                 'emoji' => $content->emoji->value,
                 ...$common,
@@ -333,6 +338,29 @@ final readonly class SendMethodFactory
             'parseMode' => $text['parseMode'],
             'captionEntities' => $text['entities'],
         ], static fn(mixed $value): bool => $value !== null);
+    }
+
+    public function richMessage(Rich\RichMessage $message): W\InputRichMessage
+    {
+        return new W\InputRichMessage(...[
+            ...match ($message->format) {
+                Rich\RichFormat::Html => ['html' => $message->source],
+                Rich\RichFormat::Markdown => ['markdown' => $message->source],
+            },
+            'media' => $message->media === [] ? null : array_map(
+                fn(Rich\RichMedia $item): W\InputRichMessageMedia => new W\InputRichMessageMedia($item->id, match (true) {
+                    $item->media instanceof Outgoing\AnimationMessage => $this->animation($item->media),
+                    $item->media instanceof Outgoing\VoiceMessage => new W\InputMediaVoiceNote(
+                        $this->files->source($item->media->voice),
+                        duration: $item->media->duration?->seconds,
+                    ),
+                    default => $this->albumItem($item->media),
+                }),
+                $message->media,
+            ),
+            'isRtl' => Flag::orNull($message->rightToLeft),
+            'skipEntityDetection' => $message->detectEntities ? null : true,
+        ]);
     }
 
     /**

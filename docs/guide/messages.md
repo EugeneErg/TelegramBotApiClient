@@ -52,6 +52,25 @@ $stream->finish(MessageText::markdownV2($text));
 
 Событие остановки — обычный update: при однопоточном long polling оно будет обработано только после того, как текущий обработчик закончит генерацию. Чтобы реально прерывать генерацию, обрабатывайте updates отдельно от генерации (webhook, очередь, воркеры) и передавайте генератору сигнал отмены по `draftId`.
 
+## Rich-сообщения
+
+Заголовки, списки, таблицы и встроенные медиа описываются rich-разметкой Telegram (HTML или Markdown — это отдельные диалекты, не `parse_mode` обычных сообщений). Отправляются как любой другой контент:
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\{RichMessage, RichMedia};
+
+$bot->send(RichMessage::html(
+    '<h1>Отчёт</h1><p>Продажи выросли</p><img src="tg://photo?id=chart">',
+    [new RichMedia('chart', new PhotoMessage(LocalFile::fromPath('/tmp/chart.png')))],
+), $chat);
+
+$bot->send(RichMessage::markdown("# Итоги\n\n- раз\n- два", rightToLeft: false, detectEntities: true), $chat);
+```
+
+Медиа подключаются ссылками `tg://photo?id=…`, `tg://video?id=…`, `tg://document?id=…`, `tg://audio?id=…`. Подпись у самого медиа запрещена (Telegram её бы молча выбросил) — текст пишется в разметке. В черновике (`$stream->show(RichMessage …)`) допустимы только файлы, уже лежащие на серверах Telegram (`FileId`).
+
+Конструктор из блоков и чтение полученных rich-сообщений — следующие шаги; пока полученное rich-сообщение приходит как `UnsupportedContent`.
+
 ## Реакции, правка медиа, живая геопозиция, пачки
 
 ```php
