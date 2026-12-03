@@ -6,6 +6,9 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Serialization;
 
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\TypeRef;
 
+/**
+ * @internal
+ */
 final readonly class FieldDefinition
 {
     public function __construct(

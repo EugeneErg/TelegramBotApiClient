@@ -15,6 +15,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\UserMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 
+/**
+ * @internal
+ */
 final readonly class ForumAdapter implements ForumGateway
 {
     public function __construct(

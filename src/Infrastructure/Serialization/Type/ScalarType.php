@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type;
 
+/**
+ * @internal
+ */
 enum ScalarType: string implements TypeRef
 {
     case Int = 'int';

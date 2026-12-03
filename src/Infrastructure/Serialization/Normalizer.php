@@ -15,6 +15,8 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\UnknownVariantInterfa
  *
  * Null values are omitted. Files are moved to the attachment collector; without a collector
  * (e.g. in a webhook reply) files are not allowed.
+ *
+ * @internal
  */
 final readonly class Normalizer
 {

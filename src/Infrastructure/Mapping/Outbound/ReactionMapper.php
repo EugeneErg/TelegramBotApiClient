@@ -8,6 +8,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use LogicException;
 
+/**
+ * @internal
+ */
 final readonly class ReactionMapper
 {
     public function reaction(Reaction\Reaction $reaction): W\ReactionType

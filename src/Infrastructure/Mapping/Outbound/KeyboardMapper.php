@@ -12,6 +12,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Hydrator;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\NamedType;
 use LogicException;
 
+/**
+ * @internal
+ */
 final readonly class KeyboardMapper
 {
     public function __construct(

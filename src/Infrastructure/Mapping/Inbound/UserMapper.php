@@ -22,6 +22,8 @@ use InvalidArgumentException;
 
 /**
  * Users, chats and the bot profile.
+ *
+ * @internal
  */
 final readonly class UserMapper
 {

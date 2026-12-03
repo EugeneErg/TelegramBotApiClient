@@ -16,6 +16,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\LogOut;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 
+/**
+ * @internal
+ */
 final readonly class BotAdapter implements BotGateway
 {
     public function __construct(

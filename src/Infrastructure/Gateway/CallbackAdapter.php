@@ -12,6 +12,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\Flag;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\AnswerCallbackQuery;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 
+/**
+ * @internal
+ */
 final readonly class CallbackAdapter implements CallbackGateway
 {
     public function __construct(private RawClientInterface $client) {}

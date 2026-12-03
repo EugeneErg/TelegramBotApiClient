@@ -9,6 +9,8 @@ use InvalidArgumentException;
 
 /**
  * Rejects send options a Bot API method does not have, instead of silently dropping them.
+ *
+ * @internal
  */
 final class UnsupportedOptions
 {

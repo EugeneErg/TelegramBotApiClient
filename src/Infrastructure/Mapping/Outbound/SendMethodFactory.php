@@ -29,6 +29,8 @@ use ReflectionClass;
 
 /**
  * Builds the Bot API method that sends the given content.
+ *
+ * @internal
  */
 final readonly class SendMethodFactory
 {

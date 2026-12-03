@@ -24,6 +24,8 @@ use ReflectionClass;
  * Blocks of a rich message to send. What Telegram would not accept, or would silently
  * ignore, is rejected here: unknown parts, received-only details, the thinking placeholder
  * outside drafts, button features rich buttons do not have.
+ *
+ * @internal
  */
 final readonly class RichBlockMapper
 {

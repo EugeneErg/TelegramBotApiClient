@@ -16,6 +16,8 @@ use Psr\Log\NullLogger;
 
 /**
  * Calls Bot API methods over any PSR-18 client.
+ *
+ * @internal
  */
 final readonly class HttpRawClient implements RawClientInterface
 {

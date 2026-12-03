@@ -6,6 +6,9 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type;
 
 use InvalidArgumentException;
 
+/**
+ * @internal
+ */
 final readonly class UnionType implements TypeRef
 {
     /** @var non-empty-list<TypeRef> */

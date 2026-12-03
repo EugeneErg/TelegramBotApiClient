@@ -23,6 +23,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\UnknownFields;
 use InvalidArgumentException;
 
+/**
+ * @internal
+ */
 final readonly class UpdateMapper
 {
     private WidgetMapper $widgets;

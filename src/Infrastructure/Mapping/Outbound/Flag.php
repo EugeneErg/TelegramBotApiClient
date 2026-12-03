@@ -6,6 +6,8 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
 
 /**
  * Optional boolean parameters are omitted when false, as the Bot API treats a missing flag as false.
+ *
+ * @internal
  */
 final class Flag
 {

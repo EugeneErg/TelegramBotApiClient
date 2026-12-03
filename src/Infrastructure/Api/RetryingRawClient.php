@@ -20,6 +20,8 @@ use Psr\Log\NullLogger;
  *
  * A sending method that timed out may have been executed by Telegram; repeating it
  * could deliver a message twice, so such failures are always rethrown.
+ *
+ * @internal
  */
 final readonly class RetryingRawClient implements RawClientInterface
 {

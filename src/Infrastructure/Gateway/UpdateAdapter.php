@@ -14,6 +14,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\GetUpdates;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\Update as RawUpdate;
 
+/**
+ * @internal
+ */
 final readonly class UpdateAdapter implements UpdateGateway
 {
     public function __construct(

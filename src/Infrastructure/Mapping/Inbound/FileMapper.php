@@ -10,6 +10,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 
+/**
+ * @internal
+ */
 final readonly class FileMapper
 {
     public function info(string $fileId, string $uniqueId, ?int $size = null): File\FileInfo

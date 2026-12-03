@@ -8,6 +8,8 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
 
 /**
  * multipart/form-data body (RFC 7578).
+ *
+ * @internal
  */
 final readonly class MultipartFormData
 {

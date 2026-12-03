@@ -14,6 +14,8 @@ use InvalidArgumentException;
 
 /**
  * Media shared by messages and polls.
+ *
+ * @internal
  */
 final readonly class MediaMapper
 {

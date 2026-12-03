@@ -31,6 +31,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 
+/**
+ * @internal
+ */
 final readonly class BusinessAdapter implements BusinessGateway
 {
     public function __construct(

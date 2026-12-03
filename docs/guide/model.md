@@ -64,3 +64,16 @@ src/
 ```
 
 Правило зависимостей (Domain ← Application ← Infrastructure) проверяется тестом. Решения и отвергнутые альтернативы — в [`docs/decisions.md`](docs/decisions.md).
+
+## Публичный API и совместимость
+
+Обещание совместимости ([SemVer](https://semver.org/lang/ru/)) распространяется на:
+
+- `Telegram`, всё в `Domain` и `Application`;
+- `Infrastructure\Exception` (исключения, которые вы ловите), `Infrastructure\Event` (PSR-14), `Infrastructure\Http\CurlHttpClient`, `Infrastructure\Api\WebhookReplyEncoder`, `Infrastructure\SystemSleeper`;
+- `Infrastructure\Raw` — через `$telegram->raw()`; эти классы повторяют Bot API один в один и меняются вместе с ним.
+
+Остальное помечено `@internal` и может меняться в любом релизе: Gateway, Mapping, Serialization, внутренние классы Api и Http. PHPStan и IDE предупреждают об их использовании. Публичные методы публичных классов не принимают и не возвращают внутренние типы — это проверяет архитектурный тест.
+
+Порты в `Application\Port` публичны, но в них добавляются методы вместе с новыми возможностями Bot API. Если реализуете порт сами, учитывайте, что минорный релиз может потребовать дописать методы; через `Telegram::create()` это вас не касается.
+

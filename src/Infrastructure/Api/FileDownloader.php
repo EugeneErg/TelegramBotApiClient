@@ -15,6 +15,8 @@ use Psr\Http\Message\RequestFactoryInterface;
  *
  * A self-hosted Bot API server started with --local returns absolute local paths;
  * reading them directly is allowed only when $allowLocalFiles is enabled.
+ *
+ * @internal
  */
 final readonly class FileDownloader
 {

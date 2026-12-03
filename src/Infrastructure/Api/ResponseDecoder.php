@@ -17,6 +17,8 @@ use Psr\Http\Message\ResponseInterface;
 
 /**
  * Unwraps the {"ok": ..., "result": ...} envelope and builds the typed result or the API exception.
+ *
+ * @internal
  */
 final readonly class ResponseDecoder
 {

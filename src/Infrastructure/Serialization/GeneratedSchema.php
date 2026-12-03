@@ -12,6 +12,8 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Serialization;
  * @phpstan-import-type FieldMap from Schema
  * @phpstan-import-type UnionMap from Schema
  * @phpstan-import-type MethodMap from Schema
+ *
+ * @internal
  */
 final class GeneratedSchema
 {

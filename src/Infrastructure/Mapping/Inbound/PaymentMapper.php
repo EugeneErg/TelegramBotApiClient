@@ -11,6 +11,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use Money\Currency;
 use Money\Money;
 
+/**
+ * @internal
+ */
 final readonly class PaymentMapper
 {
     public function __construct(private UserMapper $users) {}

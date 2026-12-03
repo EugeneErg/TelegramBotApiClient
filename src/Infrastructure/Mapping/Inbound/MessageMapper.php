@@ -60,6 +60,8 @@ use Money\Money;
 
 /**
  * Messages: the envelope, the content and service events.
+ *
+ * @internal
  */
 final readonly class MessageMapper
 {

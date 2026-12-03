@@ -9,6 +9,8 @@ use InvalidArgumentException;
 
 /**
  * Builds Bot API URLs. Supports a self-hosted Bot API server and the test environment.
+ *
+ * @internal
  */
 final readonly class ApiEndpoint
 {

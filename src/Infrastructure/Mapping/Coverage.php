@@ -14,6 +14,8 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping;
  *
  * A test compares this registry with the specification, so a field added to the Bot API
  * cannot go unnoticed: it fails the build until it gets a status here.
+ *
+ * @internal
  */
 final class Coverage
 {

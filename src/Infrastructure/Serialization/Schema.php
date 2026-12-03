@@ -14,6 +14,8 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\TypeRef;
  * @phpstan-type FieldMap array<string, array{0: string, 1: string, 2: bool}>
  * @phpstan-type UnionMap array{discriminator: string, variants: array<int|string, string>, default: ?string, fallback: ?string, alternatives: list<string>}
  * @phpstan-type MethodMap array{returns: string, parameters: FieldMap}
+ *
+ * @internal
  */
 final class Schema
 {

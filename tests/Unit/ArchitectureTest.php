@@ -8,6 +8,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionClass;
+use ReflectionIntersectionType;
+use ReflectionMethod;
+use ReflectionNamedType;
+use ReflectionParameter;
+use ReflectionType;
+use ReflectionUnionType;
 use SplFileInfo;
 
 /**
@@ -51,5 +58,124 @@ final class ArchitectureTest extends TestCase
         }
 
         self::assertSame([], $violations);
+    }
+
+    /**
+     * Not covered by semantic versioning: free to change in any release.
+     */
+    private const INTERNAL = [
+        'Infrastructure/Gateway/',
+        'Infrastructure/Mapping/',
+        'Infrastructure/Serialization/',
+        'Infrastructure/Api/ApiEndpoint.php',
+        'Infrastructure/Api/FileDownloader.php',
+        'Infrastructure/Api/HttpRawClient.php',
+        'Infrastructure/Api/RequestBuilder.php',
+        'Infrastructure/Api/ResponseDecoder.php',
+        'Infrastructure/Api/RetryingRawClient.php',
+        'Infrastructure/Http/CurlConnectionException.php',
+        'Infrastructure/Http/CurlNetworkException.php',
+        'Infrastructure/Http/CurlRequestException.php',
+        'Infrastructure/Http/MultipartFormData.php',
+    ];
+
+    public function testInternalClassesAreMarked(): void
+    {
+        $unmarked = [];
+
+        foreach ($this->classes() as $path => $class) {
+            if (self::isInternalPath($path) && !str_contains((string) (new ReflectionClass($class))->getDocComment(), '@internal')) {
+                $unmarked[] = $path;
+            }
+        }
+
+        self::assertSame([], $unmarked);
+    }
+
+    public function testPublicSignaturesDoNotExposeInternalClasses(): void
+    {
+        $internal = [];
+        $public = [];
+
+        foreach ($this->classes() as $path => $class) {
+            if (self::isInternalPath($path)) {
+                $internal[$class] = true;
+            } else {
+                $public[] = $class;
+            }
+        }
+
+        $exposed = [];
+
+        foreach ($public as $class) {
+            foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+                if ($method->getDeclaringClass()->getName() !== $class || str_contains((string) $method->getDocComment(), '@internal')) {
+                    continue;
+                }
+
+                $types = [$method->getReturnType(), ...array_map(static fn(ReflectionParameter $parameter) => $parameter->getType(), $method->getParameters())];
+
+                foreach ($types as $type) {
+                    foreach (self::typeNames($type) as $name) {
+                        if (isset($internal[$name])) {
+                            $exposed[] = $class . '::' . $method->getName() . ' -> ' . $name;
+                        }
+                    }
+                }
+            }
+        }
+
+        self::assertSame([], $exposed);
+    }
+
+    private static function isInternalPath(string $path): bool
+    {
+        foreach (self::INTERNAL as $prefix) {
+            if (str_starts_with($path, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function typeNames(?ReflectionType $type): array
+    {
+        return match (true) {
+            $type instanceof ReflectionNamedType => [$type->getName()],
+            $type instanceof ReflectionUnionType, $type instanceof ReflectionIntersectionType => array_merge(...array_map(self::typeNames(...), $type->getTypes())),
+            default => [],
+        };
+    }
+
+    /**
+     * @return array<string, class-string> path relative to src => class
+     */
+    private function classes(): array
+    {
+        $root = dirname(__DIR__, 2) . '/src/';
+        $classes = [];
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root));
+
+        /** @var SplFileInfo $file */
+        foreach ($files as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $path = substr($file->getPathname(), strlen($root));
+            $class = self::ROOT . str_replace('/', '\\', substr($path, 0, -4));
+
+            if (class_exists($class) || interface_exists($class) || enum_exists($class) || trait_exists($class)) {
+                $classes[$path] = $class;
+            }
+        }
+
+        ksort($classes);
+
+        return $classes;
     }
 }

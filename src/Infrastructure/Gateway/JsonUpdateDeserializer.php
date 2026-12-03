@@ -13,6 +13,9 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Hydrator;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\NamedType;
 use JsonException;
 
+/**
+ * @internal
+ */
 final readonly class JsonUpdateDeserializer implements UpdateDeserializer
 {
     public function __construct(

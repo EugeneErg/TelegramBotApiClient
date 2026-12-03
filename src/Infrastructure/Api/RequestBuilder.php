@@ -18,6 +18,8 @@ use stdClass;
 
 /**
  * Builds a PSR-7 request for a method: a JSON body, or multipart/form-data when files are uploaded.
+ *
+ * @internal
  */
 final readonly class RequestBuilder
 {
