@@ -8,6 +8,19 @@
 ### Добавлено
 
 - Живые фото: `LivePhotoMessage` (`sendLivePhoto`, альбомы, `editMedia()`, медиа опросов), `PaidLivePhoto`, полученные — `LivePhoto`, `PaidMediaLivePhoto`.
+- Заявки на вступление через бота: `Bot::decideJoinRequest()`, `Bot::showJoinRequestWebApp()`.
+- Управляемые боты: `RequestManagedBotButton`, `Bot::managedBot()`, `UserActions::prepareKeyboardButton()`, событие `ManagedBotCreated`, обновление `ManagedBotChanged`.
+- Гостевые сообщения: обновление `GuestMessageReceived`, `Bot::answerGuestQuery()`; поля сообщения `guestQuery`, `guestCaller`, `receiver`, `senderTag`.
+- Фоны экрана «поделиться»: `Bot::shareThemeBackdrops()`; личный канал пользователя: `UserActions::personalChatMessages()`; ошибки Telegram Passport: `UserActions::setPassportErrors()`.
+- Подарки: оформление, варианты уникальных, цвета и редкость частей, цена последней перепродажи; качества видео (`VideoFile::$qualities`); партнёрские транзакции; обновление `SubscriptionChanged`; `videoStartAt` у `forward()` и `copy()`.
+- Полная информация о чате: `ChatInfo` с `ChatAppearance`, `Birthdate`, `UserRating`, `BusinessProfile`, `Community`, `ShareTheme`, кошельком TON, ценой сообщений и другими полями.
+- Ответы: `Reply::$external` (сообщение из другого чата), ответы на истории, задачи чек-листа и варианты опроса; цитаты из rich-сообщений — входящие и исходящие (`ReplyTo` с `RichText`).
+- Служебные события: `ChatBackgroundSet`, `CommunityChat{Added,Joined,Removed}`, `DirectMessagePriceChanged`, `PaidMessagePriceChanged`, `PaidMessagesWaived`, `TonWalletTransferred`, `WebsiteConnected`, `PassportDataReceived`; поля сообщения `paidPost` и `paidPrice`.
+- Все 194 метода Bot API и все поля типов покрыты: в реестре покрытия не осталось отложенных полей.
+
+### Изменено
+
+- Неизвестные виды обновлений и содержимого сохраняют исходные данные, включая поля, которых нет в схеме.
 
 ## [0.2.0] — 2026-12-03
 
