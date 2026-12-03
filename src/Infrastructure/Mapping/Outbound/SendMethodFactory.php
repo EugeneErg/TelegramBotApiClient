@@ -14,6 +14,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich;
+use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPost;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
@@ -65,6 +66,11 @@ final readonly class SendMethodFactory
             UnsupportedOptions::reject($options, (new ReflectionClass($content))->getShortName(), UnsupportedOptions::EPHEMERAL);
         }
 
+        if ($content instanceof Outgoing\PollMessage || $content instanceof Outgoing\GameMessage || $content instanceof Outgoing\ChecklistMessage) {
+            UnsupportedOptions::reject($options, (new ReflectionClass($content))->getShortName(), UnsupportedOptions::DIRECT_MESSAGES_TOPIC, UnsupportedOptions::SUGGESTED_POST);
+        }
+
+        $direct = $this->direct($options);
         $ephemeral = ['ephemeralMessageParameters' => $options->ephemeral === null ? null : new W\EphemeralMessageParameters(
             $options->ephemeral->receiver?->value,
             $options->ephemeral->callbackQuery?->value,
@@ -76,6 +82,7 @@ final readonly class SendMethodFactory
                 ...$this->texts->text($content->text),
                 'linkPreviewOptions' => $content->linkPreview === null ? null : $this->linkPreview($content->linkPreview),
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\PhotoMessage => new M\SendPhoto(...[
@@ -84,6 +91,7 @@ final readonly class SendMethodFactory
                 'showCaptionAboveMedia' => Flag::orNull($content->captionAboveMedia),
                 'hasSpoiler' => Flag::orNull($content->hasSpoiler),
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\VideoMessage => new M\SendVideo(...[
@@ -99,6 +107,7 @@ final readonly class SendMethodFactory
                 'hasSpoiler' => Flag::orNull($content->hasSpoiler),
                 'supportsStreaming' => Flag::orNull($content->supportsStreaming),
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\AnimationMessage => new M\SendAnimation(...[
@@ -111,6 +120,7 @@ final readonly class SendMethodFactory
                 'showCaptionAboveMedia' => Flag::orNull($content->captionAboveMedia),
                 'hasSpoiler' => Flag::orNull($content->hasSpoiler),
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\AudioMessage => new M\SendAudio(...[
@@ -121,6 +131,7 @@ final readonly class SendMethodFactory
                 'title' => $content->title,
                 'thumbnail' => $this->files->optionalUpload($content->thumbnail),
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\DocumentMessage => new M\SendDocument(...[
@@ -129,6 +140,7 @@ final readonly class SendMethodFactory
                 ...$this->caption($content->caption),
                 'disableContentTypeDetection' => Flag::orNull($content->disableContentTypeDetection),
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\VoiceMessage => new M\SendVoice(...[
@@ -136,6 +148,7 @@ final readonly class SendMethodFactory
                 ...$this->caption($content->caption),
                 'duration' => $content->duration?->seconds,
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\VideoNoteMessage => new M\SendVideoNote(...[
@@ -144,12 +157,14 @@ final readonly class SendMethodFactory
                 'length' => $content->length,
                 'thumbnail' => $this->files->optionalUpload($content->thumbnail),
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\StickerMessage => new M\SendSticker(...[
                 'sticker' => $this->files->source($content->sticker),
                 'emoji' => $content->emoji,
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\LocationMessage => new M\SendLocation(...[
@@ -160,6 +175,7 @@ final readonly class SendMethodFactory
                 'heading' => $content->heading,
                 'proximityAlertRadius' => $content->proximityAlertRadius,
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\VenueMessage => new M\SendVenue(...[
@@ -169,6 +185,7 @@ final readonly class SendMethodFactory
                 'address' => $content->address,
                 ...$this->places($content),
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\ContactMessage => new M\SendContact(...[
@@ -177,6 +194,7 @@ final readonly class SendMethodFactory
                 'lastName' => $content->lastName,
                 'vcard' => $content->vcard,
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
             ]),
             $content instanceof Outgoing\PollMessage => new M\SendPoll(...[
@@ -197,6 +215,7 @@ final readonly class SendMethodFactory
                 'allowPaidBroadcast' => $common['allowPaidBroadcast'],
                 'replyParameters' => $common['replyParameters'],
                 'replyMarkup' => $common['replyMarkup'],
+                ...$direct,
             ]),
             $content instanceof Outgoing\ChecklistMessage => new M\SendChecklist(
                 businessConnectionId: $options->businessConnectionId->value ?? throw new InvalidArgumentException('Checklists are sent only on behalf of a business account.'),
@@ -217,15 +236,36 @@ final readonly class SendMethodFactory
             $content instanceof Outgoing\DeepLinkedInvoiceMessage => $this->invoice($content, $to, $markup, $options),
             $content instanceof Rich\RichMessage => new M\SendRichMessage(...[
                 ...$common,
+                ...$direct,
                 ...$ephemeral,
                 'richMessage' => $this->richMessage($content),
             ]),
             $content instanceof Outgoing\DiceMessage => new M\SendDice(...[
                 'emoji' => $content->emoji->value,
                 ...$common,
+                ...$direct,
             ]),
             default => throw new LogicException(sprintf('Unsupported outgoing content %s.', $content::class)),
         };
+    }
+
+    /**
+     * @return array{directMessagesTopicId: ?int, suggestedPostParameters: ?W\SuggestedPostParameters}
+     */
+    private function direct(Outgoing\SendOptions $options): array
+    {
+        return [
+            'directMessagesTopicId' => $options->directMessagesTopic?->value,
+            'suggestedPostParameters' => $options->suggestedPost === null ? null : $this->suggestedPost($options->suggestedPost),
+        ];
+    }
+
+    private function suggestedPost(SuggestedPost $post): W\SuggestedPostParameters
+    {
+        return new W\SuggestedPostParameters(
+            $post->price === null ? null : new W\SuggestedPostPrice($post->price->getCurrency()->getCode(), (int) $post->price->getAmount()),
+            $post->publishAt?->getTimestamp(),
+        );
     }
 
     private static function canBeEphemeral(Outgoing\OutgoingContent $content): bool
@@ -258,6 +298,7 @@ final readonly class SendMethodFactory
             'messageEffectId' => $options->effect?->value,
             'replyParameters' => $options->replyTo === null ? null : $this->replyParameters($options->replyTo),
             'replyMarkup' => $markup === null ? null : $this->inlineOnly($markup, 'An invoice'),
+            ...$this->direct($options),
         ]);
     }
 
@@ -306,7 +347,7 @@ final readonly class SendMethodFactory
 
     public function album(Outgoing\Album $album, ChatReference $to, Outgoing\SendOptions $options): M\SendMediaGroup
     {
-        UnsupportedOptions::reject($options, 'An album', UnsupportedOptions::EPHEMERAL);
+        UnsupportedOptions::reject($options, 'An album', UnsupportedOptions::EPHEMERAL, UnsupportedOptions::SUGGESTED_POST);
 
         return new M\SendMediaGroup(
             chatId: $this->users->chat($to),
@@ -318,6 +359,7 @@ final readonly class SendMethodFactory
             allowPaidBroadcast: Flag::orNull($options->allowPaidBroadcast),
             messageEffectId: $options->effect?->value,
             replyParameters: $options->replyTo === null ? null : $this->replyParameters($options->replyTo),
+            directMessagesTopicId: $options->directMessagesTopic?->value,
         );
     }
 
@@ -333,6 +375,8 @@ final readonly class SendMethodFactory
             disableNotification: Flag::orNull($options->silent),
             protectContent: Flag::orNull($options->protectContent),
             messageEffectId: $options->effect?->value,
+            directMessagesTopicId: $options->directMessagesTopic?->value,
+            suggestedPostParameters: $options->suggestedPost === null ? null : $this->suggestedPost($options->suggestedPost),
         );
     }
 
@@ -352,6 +396,7 @@ final readonly class SendMethodFactory
             'messageEffectId' => $options->effect?->value,
             'replyParameters' => $options->replyTo === null ? null : $this->replyParameters($options->replyTo),
             'replyMarkup' => $markup === null ? null : $this->keyboards->markup($markup),
+            ...$this->direct($options),
         ]);
     }
 

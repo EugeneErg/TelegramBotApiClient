@@ -39,3 +39,26 @@ $bot->user($userId)->verify('Сотрудник');                   // для �
 ```
 
 События `ChatBoosted` и `ChatBoostRemoved` — с источником буста: `PremiumBoost`, `GiftCodeBoost`, `GiveawayBoost`.
+
+## Личные сообщения канала и предложенные посты
+
+В чате личных сообщений канала каждый пользователь — отдельная тема `DirectMessagesTopic` (`$message->directMessagesTopic`); `$bot->reply()` отвечает в неё сам, иначе — `SendOptions::inDirectMessagesTopic()`.
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPost;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\{Stars, Ton};
+
+// бот предлагает пост каналу: 50 звёзд, публикация в заданное время
+$bot->send(TextMessage::plain('Текст поста'), $directMessagesChat, options: (new SendOptions())
+    ->inDirectMessagesTopic($topic)
+    ->suggestingPost(new SuggestedPost(Stars::amount(50), new DateTimeImmutable('+1 day'))));
+
+// модерация предложенного поста (нужны права «публикация» / «управление личными сообщениями»)
+if ($message->suggestedPost?->state === SuggestedPostState::Pending) {
+    $bot->approveSuggestedPost($message, new DateTimeImmutable('+2 hours'));
+    // или $bot->declineSuggestedPost($message, 'Не по теме');
+}
+```
+
+Цена — 5–100000 звёзд (`Stars::amount()`) или 0.01–10000 TON (`Ton::nanotons()`); другие валюты и суммы вне пределов отклоняются при создании `SuggestedPost`. Ход сделки приходит служебными событиями `SuggestedPostApproved`, `SuggestedPostApprovalFailed`, `SuggestedPostDeclined`, `SuggestedPostPaid` (звёзды — `StarBalance`, TON — `Money`), `SuggestedPostRefunded`. Предлагать нельзя опросы, игры, чек-листы, альбомы и пачки сообщений; тему личных сообщений не поддерживают опросы, игры и чек-листы — такие опции отклоняются исключением.
+

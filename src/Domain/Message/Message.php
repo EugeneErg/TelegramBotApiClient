@@ -6,6 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message;
 
 use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\DirectMessages\DirectMessagesTopic;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\MessageContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessageId;
@@ -13,6 +14,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Forward\Forward;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\ChatSender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\Sender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\UserSender;
+use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostInfo;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Command;
 use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
@@ -46,6 +48,8 @@ final readonly class Message implements MaybeInaccessibleMessage
         public bool $isFromOffline = false,
         public ?InlineKeyboard $keyboard = null,
         public ?EphemeralMessageId $ephemeralId = null,
+        public ?DirectMessagesTopic $directMessagesTopic = null,
+        public ?SuggestedPostInfo $suggestedPost = null,
     ) {}
 
     /**
