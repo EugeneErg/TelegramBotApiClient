@@ -87,7 +87,7 @@ final readonly class KeyboardMapper
         }]);
     }
 
-    private function keyboardButton(Reply\KeyboardButton $button): W\KeyboardButton
+    public function keyboardButton(Reply\KeyboardButton $button): W\KeyboardButton
     {
         $common = [
             'text' => $button->text,
@@ -122,6 +122,11 @@ final readonly class KeyboardMapper
                 requestTitle: Flag::orNull($button->requestTitle),
                 requestUsername: Flag::orNull($button->requestUsername),
                 requestPhoto: Flag::orNull($button->requestPhoto),
+            )],
+            $button instanceof Reply\RequestManagedBotButton => ['requestManagedBot' => new W\KeyboardButtonRequestManagedBot(
+                $button->requestId,
+                $button->suggestedName,
+                $button->suggestedUsername,
             )],
             default => throw new LogicException(sprintf('Unsupported keyboard button %s.', $button::class)),
         }]);

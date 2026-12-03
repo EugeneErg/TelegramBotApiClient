@@ -410,6 +410,25 @@ final class Coverage
             'mime_type' => 'mapped',
             'file_size' => 'mapped',
         ],
+        'BotAccessSettings' => [
+            'is_access_restricted' => 'mapped',
+            'added_users' => 'mapped',
+        ],
+        'KeyboardButtonRequestManagedBot' => [
+            'request_id' => 'mapped',
+            'suggested_name' => 'mapped',
+            'suggested_username' => 'mapped',
+        ],
+        'PreparedKeyboardButton' => [
+            'id' => 'mapped',
+        ],
+        'ManagedBotCreated' => [
+            'bot' => 'mapped',
+        ],
+        'ManagedBotUpdated' => [
+            'user' => 'mapped',
+            'bot' => 'mapped',
+        ],
         'SentGuestMessage' => [
             'inline_message_id' => 'mapped',
         ],
@@ -589,7 +608,7 @@ final class Coverage
             'giveaway' => 'mapped',
             'giveaway_winners' => 'mapped',
             'giveaway_completed' => 'mapped',
-            'managed_bot_created' => 'pending:3',
+            'managed_bot_created' => 'mapped',
             'paid_message_price_changed' => 'pending:3',
             'paid_messages_waived' => 'pending:3',
             'poll_option_added' => 'mapped',
@@ -635,7 +654,7 @@ final class Coverage
             'chat_join_request' => 'mapped',
             'chat_boost' => 'mapped',
             'removed_chat_boost' => 'mapped',
-            'managed_bot' => 'pending:3',
+            'managed_bot' => 'mapped',
             'subscription' => 'pending:3',
             'stopped_message_generation' => 'mapped',
         ],
@@ -1002,7 +1021,7 @@ final class Coverage
             'style' => 'mapped',
             'request_users' => 'mapped',
             'request_chat' => 'mapped',
-            'request_managed_bot' => 'pending:3',
+            'request_managed_bot' => 'mapped',
             'request_contact' => 'mapped',
             'request_location' => 'mapped',
             'request_poll' => 'mapped',
@@ -3065,6 +3084,24 @@ final class Coverage
             'suggested_post_parameters' => 'mapped',
             'reply_parameters' => 'mapped',
             'reply_markup' => 'mapped',
+        ],
+        'getManagedBotToken' => [
+            'user_id' => 'mapped',
+        ],
+        'replaceManagedBotToken' => [
+            'user_id' => 'mapped',
+        ],
+        'getManagedBotAccessSettings' => [
+            'user_id' => 'mapped',
+        ],
+        'setManagedBotAccessSettings' => [
+            'user_id' => 'mapped',
+            'is_access_restricted' => 'mapped',
+            'added_user_ids' => 'mapped',
+        ],
+        'savePreparedKeyboardButton' => [
+            'user_id' => 'mapped',
+            'button' => 'mapped',
         ],
         'answerGuestQuery' => [
             'guest_query_id' => 'mapped',

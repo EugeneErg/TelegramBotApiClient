@@ -7,6 +7,10 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Gateway;
 use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Application\Port\UserGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\PreparedKeyboardButtonId;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestChatButton;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestManagedBotButton;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestUsersButton;
 use EugeneErg\TelegramBotApiClient\Domain\Passport;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
@@ -28,6 +32,7 @@ final readonly class UserAdapter implements UserGateway
         private Inbound\BoostMapper $boosts,
         private Outbound\UserMapper $users,
         private Outbound\TextMapper $texts,
+        private Outbound\KeyboardMapper $keyboards,
         private Inbound\MessageMapper $messages,
     ) {}
 
@@ -57,6 +62,11 @@ final readonly class UserAdapter implements UserGateway
             $error instanceof Passport\UnspecifiedError => new W\PassportElementErrorUnspecified($type, $error->elementHash, $error->message),
             default => throw new LogicException(sprintf('Unsupported Passport error %s.', $error::class)),
         };
+    }
+
+    public function prepareKeyboardButton(UserId $user, RequestUsersButton|RequestChatButton|RequestManagedBotButton $button): PreparedKeyboardButtonId
+    {
+        return new PreparedKeyboardButtonId($this->client->call(new M\SavePreparedKeyboardButton($user->value, $this->keyboards->keyboardButton($button)))->id);
     }
 
     public function profilePhotos(UserId $user, int $offset, int $limit): ProfilePhotos
