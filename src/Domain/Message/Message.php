@@ -50,10 +50,14 @@ final readonly class Message implements MaybeInaccessibleMessage
         public ?EphemeralMessageId $ephemeralId = null,
         public ?DirectMessagesTopic $directMessagesTopic = null,
         public ?SuggestedPostInfo $suggestedPost = null,
+        public ?GuestQueryId $guestQuery = null,
+        public User|Chat|null $guestCaller = null,
+        public ?User $receiver = null,
+        public ?string $senderTag = null,
     ) {}
 
     /**
-     * Seen only by one user; edit and delete it through EphemeralMessage::of().
+     * Seen only by one user ($receiver, when Telegram says who); edit and delete it through EphemeralMessage::of().
      */
     public function isEphemeral(): bool
     {

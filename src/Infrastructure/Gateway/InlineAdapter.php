@@ -10,6 +10,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\PreparedInlineMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\Result\InlineResult;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\WebAppQueryId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\GuestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
@@ -36,6 +37,11 @@ final readonly class InlineAdapter implements InlineGateway
         $sent = $this->client->call(new M\AnswerWebAppQuery($query->value, $this->outbound->result($result)));
 
         return $sent->inlineMessageId === null ? null : new InlineMessageId($sent->inlineMessageId);
+    }
+
+    public function answerGuestQuery(GuestQueryId $query, InlineResult $result): InlineMessageId
+    {
+        return new InlineMessageId($this->client->call(new M\AnswerGuestQuery($query->value, $this->outbound->result($result)))->inlineMessageId);
     }
 
     public function savePreparedInlineMessage(
