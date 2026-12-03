@@ -32,6 +32,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\PrivateChat;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ShareTheme\ShareThemeBackdrop;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileInfo;
@@ -262,6 +263,18 @@ final readonly class Bot
     /**
      * @throws TelegramExceptionInterface
      */
+    /**
+     * Backgrounds available for the theme of the screen for sharing a link to a user or a chat.
+     *
+     * @throws TelegramExceptionInterface
+     *
+     * @return list<ShareThemeBackdrop>
+     */
+    public function shareThemeBackdrops(): array
+    {
+        return $this->bots->shareThemeBackdrops();
+    }
+
     public function me(): BotProfile
     {
         return $this->bots->me();
