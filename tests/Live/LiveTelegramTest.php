@@ -161,7 +161,7 @@ final class LiveTelegramTest extends TestCase
 
         self::assertInstanceOf(Document::class, $message->content);
         self::assertSame('live-test.txt', $message->content->document->file->name);
-        self::assertSame($contents, $this->bot()->download($message->content->document->file->file->id));
+        self::assertSame($contents, $this->bot()->download($message->content->document));
     }
 
     public function testPhotoAndAlbumUploads(): void

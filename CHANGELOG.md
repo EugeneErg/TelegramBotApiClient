@@ -5,18 +5,21 @@
 
 ## [Unreleased]
 
-### Добавлено
+## [0.4.0] — 2026-12-03
 
-- Граница публичного API описана в руководстве («Публичный API и совместимость»); внутренние классы инфраструктуры помечены `@internal`, а архитектурный тест следит, чтобы публичные сигнатуры их не раскрывали.
+### Добавлено
 
 - `UpdateDispatcher::dispatchAll($updates, $onError)`: ошибка в слушателе передаётся обработчику, update подтверждается, цикл идёт дальше — один сбойный update больше не роняет бота навсегда.
 - `Bot::download()`, `downloadTo()` и `prepareFile()` принимают любой файл (`TelegramFile`: документ, фото, видео, голосовое, стикер…), а не только `FileInfo`.
 - `Message::isCommand('start', ...)` — `bool` вместо `$message->command()?->is(...)`.
 - `CallbackQuery::message()` — сообщение с нажатой кнопкой для `editText()` и `editKeyboard()`, в чате или inline.
 - Пример бота: `examples/bot.php`.
-
 - Ежедневная проверка новых версий Bot API (workflow `Bot API updates`): PR с перегенерированным нижним слоем и отчётом `tools/coverage-report.php`.
 - Тест покрытия проверяет и обратное: каждый метод и поле спецификации учтены в `Coverage`.
+
+### Изменено
+
+- Граница публичного API описана в руководстве («Публичный API и совместимость»). Классы Gateway, Mapping, Serialization и внутренние классы Api и Http помечены `@internal`: на них больше не распространяется обещание совместимости. Архитектурный тест следит, чтобы публичные сигнатуры их не раскрывали.
 
 ## [0.3.0] — 2026-12-03
 
@@ -89,7 +92,8 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.3.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.4.0...HEAD
+[0.4.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/EugeneErg/TelegramBotApiClient/releases/tag/0.1.0
