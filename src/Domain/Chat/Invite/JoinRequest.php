@@ -10,7 +10,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 
 /**
- * A user asks to join the chat; answer with Bot::approveJoinRequest() or declineJoinRequest().
+ * A user asks to join the chat; answer with $bot->chat($chat)->approveJoinRequest() or declineJoinRequest().
+ * A request with a $query is assigned to the bot to process: within 10 seconds call
+ * Bot::decideJoinRequest() or Bot::showJoinRequestWebApp().
  */
 final readonly class JoinRequest
 {
@@ -25,5 +27,6 @@ final readonly class JoinRequest
         public DateTimeImmutable $at,
         public ?string $bio = null,
         public ?InviteLink $inviteLink = null,
+        public ?JoinRequestQueryId $query = null,
     ) {}
 }

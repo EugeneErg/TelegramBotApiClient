@@ -32,6 +32,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequest;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestDecision;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\PrivateChat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ShareTheme\ShareThemeBackdrop;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
@@ -686,6 +689,33 @@ final readonly class Bot
     }
 
     /**
+     * Answers a join request assigned to the bot (JoinRequest::$query) within 10 seconds of receiving it.
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function decideJoinRequest(JoinRequest|JoinRequestQueryId $request, JoinRequestDecision $decision): void
+    {
+        $this->members->answerJoinRequestQuery(self::joinQuery($request), $decision);
+    }
+
+    /**
+     * Shows the user a Mini App before deciding on a join request assigned to the bot;
+     * decide afterwards with decideJoinRequest().
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function showJoinRequestWebApp(JoinRequest|JoinRequestQueryId $request, Url|string $url): void
+    {
+        $url = is_string($url) ? new Url($url) : $url;
+
+        if (!$url->isHttps()) {
+            throw new InvalidArgumentException('A Mini App URL must use HTTPS.');
+        }
+
+        $this->members->showJoinRequestWebApp(self::joinQuery($request), $url);
+    }
+
+    /**
      * Shows "typing…" or another action in the chat for 5 seconds or until a message is sent.
      *
      * @throws TelegramExceptionInterface
@@ -975,6 +1005,13 @@ final readonly class Bot
     private static function reason(string $reason): string
     {
         return trim($reason) !== '' ? $reason : throw new InvalidArgumentException('The reason is shown to the user and must not be empty.');
+    }
+
+    private static function joinQuery(JoinRequest|JoinRequestQueryId $request): JoinRequestQueryId
+    {
+        return $request instanceof JoinRequestQueryId ? $request : ($request->query ?? throw new InvalidArgumentException(
+            'The join request is not assigned to the bot: use $bot->chat($chat)->approveJoinRequest() or declineJoinRequest().',
+        ));
     }
 
     private static function address(ChatMessage|Message $message): ChatMessage

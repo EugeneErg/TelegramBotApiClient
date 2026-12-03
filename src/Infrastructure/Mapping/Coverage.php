@@ -1709,7 +1709,7 @@ final class Coverage
             'date' => 'mapped',
             'bio' => 'mapped',
             'invite_link' => 'mapped',
-            'query_id' => 'pending:3',
+            'query_id' => 'mapped',
         ],
         'ChatFullInfo' => [
             'id' => 'mapped',
@@ -3084,6 +3084,14 @@ final class Coverage
             'suggested_post_parameters' => 'mapped',
             'reply_parameters' => 'mapped',
             'reply_markup' => 'mapped',
+        ],
+        'answerChatJoinRequestQuery' => [
+            'chat_join_request_query_id' => 'mapped',
+            'result' => 'mapped',
+        ],
+        'sendChatJoinRequestWebApp' => [
+            'chat_join_request_query_id' => 'mapped',
+            'web_app_url' => 'mapped',
         ],
         'getManagedBotToken' => [
             'user_id' => 'mapped',

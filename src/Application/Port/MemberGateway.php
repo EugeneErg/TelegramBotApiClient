@@ -7,11 +7,14 @@ namespace EugeneErg\TelegramBotApiClient\Application\Port;
 use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestDecision;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\AdministratorRights;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatMember;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatPermissions;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 
 /**
@@ -54,4 +57,14 @@ interface MemberGateway
     public function approveJoinRequest(ChatReference $chat, UserId $user): void;
 
     public function declineJoinRequest(ChatReference $chat, UserId $user): void;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function answerJoinRequestQuery(JoinRequestQueryId $query, JoinRequestDecision $decision): void;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function showJoinRequestWebApp(JoinRequestQueryId $query, Url $url): void;
 }
