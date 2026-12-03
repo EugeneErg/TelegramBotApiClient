@@ -9,6 +9,7 @@ parameters:
         - src
         - tests
         - tools
+        - examples
     excludePaths:
         # standalone HTTP server script used by integration tests
         - tests/Integration/Fixture

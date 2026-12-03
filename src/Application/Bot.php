@@ -39,9 +39,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\PrivateChat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ShareTheme\ShareThemeBackdrop;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
-use EugeneErg\TelegramBotApiClient\Domain\File\FileInfo;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerFile;
 use EugeneErg\TelegramBotApiClient\Domain\File\StoredFile;
+use EugeneErg\TelegramBotApiClient\Domain\File\TelegramFile;
 use EugeneErg\TelegramBotApiClient\Domain\Game\GameHighScore;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineAnswer;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineQuery;
@@ -881,9 +881,9 @@ final readonly class Bot
     /**
      * @throws TelegramExceptionInterface
      */
-    public function prepareFile(FileId|FileInfo $file): StoredFile
+    public function prepareFile(FileId|TelegramFile $file): StoredFile
     {
-        return $this->files->prepare($file instanceof FileInfo ? $file->id : $file);
+        return $this->files->prepare($file instanceof TelegramFile ? $file->info()->id : $file);
     }
 
     /**
@@ -891,12 +891,9 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      */
-    public function download(FileId|FileInfo|StoredFile $file): string
+    public function download(FileId|TelegramFile $file): string
     {
-        $stored = $file instanceof StoredFile && $file->isDownloadable() ? $file : $this->prepareFile(match (true) {
-            $file instanceof StoredFile => $file->file,
-            default => $file,
-        });
+        $stored = $file instanceof StoredFile && $file->isDownloadable() ? $file : $this->prepareFile($file);
 
         if ($stored->path === null) {
             throw FileDownloadException::notAvailable($stored->file->id->value);
@@ -908,7 +905,7 @@ final readonly class Bot
     /**
      * @throws TelegramExceptionInterface
      */
-    public function downloadTo(FileId|FileInfo|StoredFile $file, string $destination): void
+    public function downloadTo(FileId|TelegramFile $file, string $destination): void
     {
         $contents = $this->download($file);
 

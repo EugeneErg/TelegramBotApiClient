@@ -34,6 +34,15 @@ $bot->editText(new InlineMessageId($id), MessageText::plain('...'));     // null
 $bot->deleteMany($chatId, ...$ids);  // любое количество, пачками по 100
 ```
 
+Скачать можно любой файл из сообщения — документ, фото нужного размера, голосовое, стикер — без раскопок до `FileId`:
+
+```php
+if ($message->content instanceof Document) {
+    $bytes = $bot->download($message->content->document);       // до 20 МБ
+}
+$bot->downloadTo($message->content->sizes->largest(), '/tmp/photo.jpg');
+```
+
 ## Потоковые черновики
 
 Пока ответ генерируется (например, LLM), его можно показывать в личном чате анимированным черновиком. Черновик — временный предпросмотр на 30 секунд, поэтому `finish()` отправляет настоящее сообщение и закрывает поток:

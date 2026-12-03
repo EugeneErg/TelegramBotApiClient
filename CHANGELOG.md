@@ -7,6 +7,12 @@
 
 ### Добавлено
 
+- `UpdateDispatcher::dispatchAll($updates, $onError)`: ошибка в слушателе передаётся обработчику, update подтверждается, цикл идёт дальше — один сбойный update больше не роняет бота навсегда.
+- `Bot::download()`, `downloadTo()` и `prepareFile()` принимают любой файл (`TelegramFile`: документ, фото, видео, голосовое, стикер…), а не только `FileInfo`.
+- `Message::isCommand('start', ...)` — `bool` вместо `$message->command()?->is(...)`.
+- `CallbackQuery::message()` — сообщение с нажатой кнопкой для `editText()` и `editKeyboard()`, в чате или inline.
+- Пример бота: `examples/bot.php`.
+
 - Ежедневная проверка новых версий Bot API (workflow `Bot API updates`): PR с перегенерированным нижним слоем и отчётом `tools/coverage-report.php`.
 - Тест покрытия проверяет и обратное: каждый метод и поле спецификации учтены в `Coverage`.
 

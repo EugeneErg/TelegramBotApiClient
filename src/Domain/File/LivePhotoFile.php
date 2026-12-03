@@ -9,7 +9,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 /**
  * A live photo: a short video ($file) with its static photo.
  */
-final readonly class LivePhotoFile
+final readonly class LivePhotoFile implements TelegramFile
 {
     public function __construct(
         public MediaFile $file,
@@ -18,4 +18,9 @@ final readonly class LivePhotoFile
         public Duration $duration,
         public ?PhotoSizes $photo = null,
     ) {}
+
+    public function info(): FileInfo
+    {
+        return $this->file->file;
+    }
 }

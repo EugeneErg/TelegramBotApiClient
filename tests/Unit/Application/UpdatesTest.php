@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Application;
 
+use ArrayObject;
 use EugeneErg\TelegramBotApiClient\Application\Exception\InvalidWebhookRequestException;
 use EugeneErg\TelegramBotApiClient\Application\Update\LongPolling;
 use EugeneErg\TelegramBotApiClient\Application\Update\UpdateDispatcher;
@@ -14,6 +15,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Update\CallbackQueryReceived;
 use EugeneErg\TelegramBotApiClient\Domain\Update\MessageEvent;
 use EugeneErg\TelegramBotApiClient\Domain\Update\MessageReceived;
+use EugeneErg\TelegramBotApiClient\Domain\Update\Update;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateId;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSecret;
@@ -34,6 +36,8 @@ use EugeneErg\TelegramBotApiClient\Tests\Double\Wire;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\StoppableEventInterface;
+use RuntimeException;
+use Throwable;
 
 final class UpdatesTest extends TestCase
 {
@@ -138,6 +142,59 @@ final class UpdatesTest extends TestCase
         (new UpdateDispatcher(new EventDispatcher($provider)))->dispatchAll($updates);
 
         self::assertSame(['received:1', 'any:1', 'received:2', 'any:2'], $handled);
+    }
+
+    public function testFailingUpdateIsReportedConfirmedAndSkipped(): void
+    {
+        $client = (new FakeRawClient())->willReturn(
+            [$this->update(1), $this->update(2)],
+            [$this->update(3)],
+            ApiException::fromResponse('getUpdates', 401, 'Unauthorized'),
+        );
+        $polling = $this->polling($client, new FakeSleeper());
+        $handled = [];
+        /** @var ArrayObject<int, array{int, string}> $failed */
+        $failed = new ArrayObject();
+        $provider = (new ListenerProvider())->listen(MessageReceived::class, static function (MessageReceived $event) use (&$handled): void {
+            if ($event->message->id->value === 2) {
+                throw new RuntimeException('broken');
+            }
+
+            $handled[] = $event->message->id->value;
+        });
+
+        try {
+            (new UpdateDispatcher(new EventDispatcher($provider)))->dispatchAll(
+                $polling->listen(),
+                static function (Throwable $error, Update $update) use ($failed): void {
+                    $failed[] = [$update->id->value, $error->getMessage()];
+                },
+            );
+            self::fail('The polling loop ends only on the permanent error.');
+        } catch (UnauthorizedException) {
+        }
+
+        self::assertSame([1, 3], $handled);
+        self::assertSame([[2, 'broken']], $failed->getArrayCopy());
+        self::assertSame(4, $polling->offset()?->value);
+    }
+
+    public function testWithoutErrorHandlerFailingUpdateStopsTheLoopUnconfirmed(): void
+    {
+        $polling = $this->polling((new FakeRawClient())->willReturn([$this->update(1), $this->update(2)]), new FakeSleeper());
+        $provider = (new ListenerProvider())->listen(MessageReceived::class, static function (MessageReceived $event): void {
+            if ($event->message->id->value === 2) {
+                throw new RuntimeException('broken');
+            }
+        });
+
+        try {
+            (new UpdateDispatcher(new EventDispatcher($provider)))->dispatchAll($polling->listen());
+            self::fail('Exception expected');
+        } catch (RuntimeException) {
+        }
+
+        self::assertSame(2, $polling->offset()?->value);
     }
 
     public function testDispatcherHonoursStoppableEvents(): void

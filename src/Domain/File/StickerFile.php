@@ -6,7 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\File;
 
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 
-final readonly class StickerFile
+final readonly class StickerFile implements TelegramFile
 {
     public function __construct(
         public FileInfo $file,
@@ -22,4 +22,9 @@ final readonly class StickerFile
         public ?CustomEmojiId $customEmojiId = null,
         public bool $needsRepainting = false,
     ) {}
+
+    public function info(): FileInfo
+    {
+        return $this->file;
+    }
 }
