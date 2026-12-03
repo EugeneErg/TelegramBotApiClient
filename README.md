@@ -1,92 +1,89 @@
 # Telegram Bot API Client
 
-PHP-клиент Telegram Bot API с моделью предметной области: правила API выражены в типах, а не в документации.
+A typed PHP client for the Telegram Bot API with a domain model: the rules of the API live in the types, not in the docs.
+
+**Documentation:** https://eugeneerg.github.io/telegram-bot-api-client-docs/ covers messages, updates, chats, payments, inline mode, errors and the model.
 
 ```php
 $bot = Telegram::create($token)->bot();
 
 $bot->send(
-    new PhotoMessage(LocalFile::fromPath('/tmp/cat.jpg'), MessageText::html('<b>Кот</b>'), hasSpoiler: true),
+    new PhotoMessage(LocalFile::fromPath('/tmp/cat.jpg'), MessageText::html('<b>Cat</b>'), hasSpoiler: true),
     to: 42,
-    markup: InlineKeyboard::singleButton(new CallbackButton('Ещё', 'more')),
+    markup: InlineKeyboard::singleButton(new CallbackButton('More', 'more')),
 );
 ```
 
-- **Инварианты в типах.** Кнопка делает ровно одно действие; кнопки оплаты и игры — только первыми; callback-данные — 1–64 байта; видеосообщение нельзя отправить по URL (`FileId|LocalFile`); у альбома 2–10 элементов, аудио только с аудио; текст — либо разметка, либо entities, но не то и другое.
-- **Сообщение = конверт + содержимое.** `$message->content instanceof Text` гарантирует текст; служебные события — отдельные классы.
-- **Ничего не теряется.** То, что модель ещё не покрывает, приходит как `UnsupportedContent` / `UnsupportedUpdate` с исходными данными; варианты из новых версий API — как `Unknown*`.
-- **Полнота под контролем.** Реестр покрытия перечисляет каждое поле каждого используемого типа и метода Bot API со статусом; новое поле в API валит сборку, пока ему не назначат статус.
-- **PSR:** HTTP на PSR-18/17/7 (любой клиент; встроенный cURL-клиент по умолчанию), логирование PSR-3, события update'ов через PSR-14.
-- **Надёжность:** повтор 429 всегда, а 5xx и сетевых ошибок — только для читающих методов (отправка не дублируется); токен не попадает в логи и исключения.
-- **Коротко, но однозначно.** Примитив принимается только там, где у него одно значение: `int` получателя — id чата, строка в тексте — простой текст, строка в кнопке — URL или callback-данные. Username, файл, разметка, длительность — только явным value object.
-- PHP 8.2+, PHPStan level max + strict rules, PHP CS Fixer, 400+ тестов, включая сквозные с настоящим cURL.
+- **Invariants in the types.** A button does exactly one thing; pay and game buttons can only come first; callback data is 1–64 bytes; a video note cannot be sent by URL (`FileId|LocalFile`); an album has 2–10 items and audio goes only with audio; text is either markup or entities, never both.
+- **A message is an envelope plus content.** `$message->content instanceof Text` guarantees text; every service event is a class of its own.
+- **The whole Bot API.** All 194 methods and every field of Bot API 10.5. A coverage registry lists every field with its status, a test fails the build when Telegram adds one, and a daily workflow opens a pull request for each new API version.
+- **Nothing is lost.** Whatever the model does not know yet arrives as `UnsupportedContent` or `UnsupportedUpdate` with its raw data.
+- **Short, but never ambiguous.** A primitive is accepted only where it has one meaning: an `int` recipient is a chat id, a string in a text is plain text, a string in a button is a URL or callback data. A username, a file, markup or a duration needs its value object.
+- **PSR:** HTTP on PSR-18/17/7 (any client; a built-in cURL one by default), PSR-3 logging, updates as PSR-14 events.
+- **Reliable:** 429 is always retried, 5xx and network errors only for reading methods, so nothing is sent twice; `RequestNotSentException` tells you when a retry is safe. The token never reaches logs or exceptions.
+- PHP 8.2+, PHPStan at max with strict rules, PHP CS Fixer, about 500 tests including end-to-end ones with real cURL and live ones against Telegram.
 
-## Установка
+## Install
 
 ```bash
 composer require eugeneerg/telegram-bot-api-client
 ```
 
-Нужны ext-json, ext-mbstring и ext-bcmath (для `moneyphp/money`). Для встроенного HTTP-клиента — ext-curl; иначе подойдёт любой PSR-18 клиент (Guzzle, Symfony HttpClient), его найдёт `php-http/discovery`.
+Needs `ext-json`, `ext-mbstring` and `ext-bcmath` (for `moneyphp/money`). The built-in HTTP client needs `ext-curl`; otherwise any PSR-18 client works (Guzzle, Symfony HttpClient), found by `php-http/discovery`.
 
-## Первый бот
+## A first bot
 
 ```php
 use EugeneErg\TelegramBotApiClient\Telegram;
 use EugeneErg\TelegramBotApiClient\Application\Update\UpdateDispatcher;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
-use EugeneErg\TelegramBotApiClient\Domain\Update\MessageReceived;
+use EugeneErg\TelegramBotApiClient\Domain\Update\{MessageReceived, Update};
 use EugeneErg\TelegramBotApiClient\Infrastructure\Event\{EventDispatcher, ListenerProvider};
 
 $telegram = Telegram::create(getenv('TELEGRAM_BOT_TOKEN'));
 $bot = $telegram->bot();
 
 $listeners = (new ListenerProvider())->listen(MessageReceived::class, function (MessageReceived $event) use ($bot): void {
-    if ($event->message->command()?->is('start')) {
-        $bot->reply($event->message, new TextMessage('Привет!'));
+    if ($event->message->isCommand('start')) {
+        $bot->reply($event->message, TextMessage::plain('Hi!'));
     }
 });
 
-(new UpdateDispatcher(new EventDispatcher($listeners)))->dispatchAll($telegram->longPolling()->listen());
+(new UpdateDispatcher(new EventDispatcher($listeners)))->dispatchAll(
+    $telegram->longPolling()->listen(),
+    fn(Throwable $error, Update $update) => error_log("Update {$update->id->value}: {$error->getMessage()}"),
+);
 ```
 
-## Документация
+A complete example with commands, inline buttons, files and error handling is [`examples/bot.php`](examples/bot.php).
 
-- [Сообщения](docs/guide/messages.md): отправка, ответ, правка, реакции, текст и команды, опросы, игры, чек-листы, платный контент
-- [Получение обновлений](docs/guide/updates.md): long polling, webhook, события PSR-14
-- [Чаты и пользователи](docs/guide/chats.md): участники, права, приглашения, темы форумов, бусты
-- [Inline-режим](docs/guide/inline.md)
-- [Платежи, звёзды и подарки](docs/guide/payments.md)
-- [Бизнес-аккаунты](docs/guide/business.md): сообщения, профиль, истории, подарки
-- [Настройки бота](docs/guide/bot-settings.md): команды, описания, кнопка меню
-- [Наборы стикеров](docs/guide/stickers.md)
-- [Настройка клиента](docs/guide/configuration.md): HTTP-клиент, логирование, свой сервер Bot API
-- [Модель, ошибки, архитектура](docs/guide/model.md), в том числе что ещё не покрыто
-- [Пример бота](examples/bot.php): команды, inline-кнопки, файлы, обработка ошибок
-- [Решения и отвергнутые альтернативы](docs/decisions.md)
-- [Изменения](CHANGELOG.md)
+## Documentation
 
-## Разработка
+- [Guide](https://eugeneerg.github.io/telegram-bot-api-client-docs/guide/getting-started): messages, updates, chats and users, inline mode, payments, business accounts, bot settings, stickers
+- [Errors and retries](https://eugeneerg.github.io/telegram-bot-api-client-docs/guide/errors)
+- [Model, architecture, public API](https://eugeneerg.github.io/telegram-bot-api-client-docs/guide/model)
+- [Design decisions and rejected alternatives](docs/decisions.md)
+- [Changelog](CHANGELOG.md)
+
+## Development
 
 ```bash
 composer check      # php-cs-fixer + phpstan (level max, strict rules) + phpunit
-composer generate   # перегенерировать нижний слой из tools/spec/api.json
-php tools/generate.php --update && composer cs-fix   # обновить спецификацию Bot API
-php tools/coverage-report.php   # что из спецификации ещё не учтено в реестре покрытия
+composer generate   # regenerate the Raw layer from tools/spec/api.json
+php tools/generate.php --update && composer cs-fix   # update the Bot API specification
+php tools/coverage-report.php   # what the coverage registry is missing against the specification
 ```
 
-Каждый день workflow `Bot API updates` скачивает свежую спецификацию. Если она изменилась, он открывает PR с перегенерированным нижним слоем и списком новых методов и полей. CI в таком PR сам не запускается: закрой и снова открой PR.
+Every day the `Bot API updates` workflow downloads the latest specification. If it changed, the workflow opens a pull request with the regenerated Raw layer and a list of new methods and fields. CI does not start on such a pull request by itself: close and reopen it.
 
-Тесты против настоящего Telegram лежат в `tests/Live` и в `composer check` не входят. Им нужен тестовый бот и чат, где он может писать (например, личка после `/start`):
+Tests against the real Telegram live in `tests/Live` and are not part of `composer check`. They need a test bot and a chat where it can write (for example, a private chat after `/start`):
 
 ```bash
 TELEGRAM_BOT_TOKEN=… TELEGRAM_TEST_CHAT_ID=… composer test-live
 ```
 
-Без переменных тесты пропускаются. Необязательный `TELEGRAM_TEST_GROUP_ID` — id или `@имя` группы, где бот администратор, — включает тесты эфемерных сообщений. В GitHub они берутся из секретов репозитория и запускаются workflow `Live Telegram`: вручную, после слияния в master и раз в неделю. Отправленные сообщения тесты удаляют, изменённые настройки бота возвращают.
+Without the variables the tests are skipped. The optional `TELEGRAM_TEST_GROUP_ID`, the id or `@username` of a group where the bot is an administrator, enables the ephemeral message tests. On GitHub they come from the repository secrets and run in the `Live Telegram` workflow: by hand, after a merge to master and once a week. The tests delete the messages they send and restore the bot settings they change.
 
-После обновления спецификации `CoverageTest` покажет новые поля Bot API, которым нужно назначить статус в реестре покрытия.
-
-## Лицензия
+## License
 
 [MIT](LICENSE).

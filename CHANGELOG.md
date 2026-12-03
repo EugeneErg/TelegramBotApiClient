@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Изменено
+
+- README на английском; руководство переехало на сайт https://eugeneerg.github.io/telegram-bot-api-client-docs/ (тоже на английском), папка `docs/guide` удалена.
+
 ## [0.4.0] — 2026-12-03
 
 ### Добавлено
