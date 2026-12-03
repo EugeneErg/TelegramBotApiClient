@@ -2,7 +2,7 @@
     "name": "eugeneerg/telegram-bot-api-client",
     "description": "Fully typed Telegram Bot API client generated from the official API specification",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "keywords": [
         "telegram",
         "bot",
