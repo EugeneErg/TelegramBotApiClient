@@ -62,3 +62,19 @@ if ($message->suggestedPost?->state === SuggestedPostState::Pending) {
 
 Цена — 5–100000 звёзд (`Stars::amount()`) или 0.01–10000 TON (`Ton::nanotons()`); другие валюты и суммы вне пределов отклоняются при создании `SuggestedPost`. Ход сделки приходит служебными событиями `SuggestedPostApproved`, `SuggestedPostApprovalFailed`, `SuggestedPostDeclined`, `SuggestedPostPaid` (звёзды — `StarBalance`, TON — `Money`), `SuggestedPostRefunded`. Предлагать нельзя опросы, игры, чек-листы, альбомы и пачки сообщений; тему личных сообщений не поддерживают опросы, игры и чек-листы — такие опции отклоняются исключением.
 
+## Прочее о пользователях
+
+```php
+$posts = $bot->user($user)->personalChatMessages(10);      // последние сообщения личного канала из профиля, 1-20
+$backdrops = $bot->shareThemeBackdrops();                  // фоны для темы экрана «поделиться ссылкой»
+
+// Telegram Passport: что исправить пользователю (до исправления он не сможет отправить данные снова)
+use EugeneErg\TelegramBotApiClient\Domain\Passport\{DataFieldError, FrontSideError, PassportElementType};
+$bot->user($user)->setPassportErrors([
+    new DataFieldError(PassportElementType::Passport, 'expiry_date', $dataHash, 'Срок действия истёк'),
+    new FrontSideError(PassportElementType::DriverLicense, $fileHash, 'Фото размыто'),
+]);
+```
+
+Каждый вид ошибки Passport принимает только те разделы, которые для него разрешает Telegram (например, оборотная сторона — только у прав и ID-карты); остальное отклоняется при создании.
+
