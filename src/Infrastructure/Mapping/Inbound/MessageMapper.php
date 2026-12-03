@@ -408,6 +408,7 @@ final readonly class MessageMapper
                 UserMapper::username($message->chatShared->username),
                 $message->chatShared->photo === null ? null : $this->files->photoSizes($message->chatShared->photo),
             )),
+            $message->managedBotCreated !== null => new Service\ManagedBotCreated($this->users->user($message->managedBotCreated->bot)),
             $message->suggestedPostApproved !== null => new Service\SuggestedPostApproved(
                 $this->optionalMessage($message->suggestedPostApproved->suggestedPostMessage),
                 UserMapper::date($message->suggestedPostApproved->sendDate),

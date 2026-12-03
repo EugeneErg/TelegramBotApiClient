@@ -115,6 +115,7 @@ final readonly class UpdateMapper
             $update->stoppedMessageGeneration !== null => new Update\MessageGenerationStopped($this->generationStop($update->stoppedMessageGeneration)),
             $update->widgetQuery !== null => new Update\WidgetQueryReceived($this->widgets->query($update->widgetQuery)),
             $update->sharedWidgetQuery !== null => new Update\SharedWidgetQueryReceived($this->widgets->sharedQuery($update->sharedWidgetQuery)),
+            $update->managedBot !== null => new Update\ManagedBotChanged($this->users->user($update->managedBot->user), $this->users->user($update->managedBot->bot)),
             default => $this->unsupported($update),
         };
     }

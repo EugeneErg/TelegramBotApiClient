@@ -8,6 +8,10 @@ use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Boost\ChatBoost;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\PreparedKeyboardButtonId;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestChatButton;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestManagedBotButton;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestUsersButton;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\User\ProfileAudios;
@@ -35,4 +39,9 @@ interface UserGateway
     public function verify(UserId|ChatReference $target, ?MessageText $description): void;
 
     public function removeVerification(UserId|ChatReference $target): void;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function prepareKeyboardButton(UserId $user, RequestUsersButton|RequestChatButton|RequestManagedBotButton $button): PreparedKeyboardButtonId;
 }

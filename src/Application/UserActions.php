@@ -11,6 +11,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\PreparedKeyboardButtonId;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestChatButton;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestManagedBotButton;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestUsersButton;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\User\ProfileAudios;
@@ -99,6 +103,16 @@ final readonly class UserActions
     public function removeVerification(): void
     {
         $this->users->removeVerification($this->user);
+    }
+
+    /**
+     * Stores a button that a Mini App can show to this user (requesting users, a chat or a managed bot).
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function prepareKeyboardButton(RequestUsersButton|RequestChatButton|RequestManagedBotButton $button): PreparedKeyboardButtonId
+    {
+        return $this->users->prepareKeyboardButton($this->user, $button);
     }
 
     private static function page(int $offset, int $limit): void
