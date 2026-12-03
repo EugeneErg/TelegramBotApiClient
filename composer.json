@@ -64,6 +64,7 @@
         "cs-fix": "php-cs-fixer fix",
         "phpstan": "phpstan analyse --memory-limit=2G",
         "test": "phpunit",
+        "test-live": "phpunit --testsuite live",
         "check": [
             "@cs-check",
             "@phpstan",

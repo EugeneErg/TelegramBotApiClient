@@ -1,0 +1,258 @@
+<?php
+
+declare(strict_types=1);
+
+namespace EugeneErg\TelegramBotApiClient\Tests\Live;
+
+use EugeneErg\TelegramBotApiClient\Application\Bot;
+use EugeneErg\TelegramBotApiClient\Domain\Bot\BotCommand;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
+use EugeneErg\TelegramBotApiClient\Domain\Exception\BadRequestException;
+use EugeneErg\TelegramBotApiClient\Domain\Exception\UnauthorizedException;
+use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\CallbackButton;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Document;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Photo;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PollContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PollMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Bold;
+use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Italic;
+use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSecret;
+use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
+use EugeneErg\TelegramBotApiClient\Telegram;
+use PHPUnit\Framework\TestCase;
+use Throwable;
+
+/**
+ * The library against the real Bot API. Needs TELEGRAM_BOT_TOKEN and TELEGRAM_TEST_CHAT_ID
+ * (a chat where the bot may write, e.g. a private chat after /start); without them every test
+ * is skipped, unless TELEGRAM_LIVE_REQUIRED=1, which turns missing variables into a failure.
+ *
+ * Every message a test sends is deleted afterwards; bot settings it touches are restored.
+ */
+final class LiveTelegramTest extends TestCase
+{
+    private const PREFIX = '[live test] ';
+
+    private Telegram $telegram;
+
+    private ChatId $chat;
+
+    /** @var list<Message> */
+    private array $sent = [];
+
+    protected function setUp(): void
+    {
+        $token = self::env('TELEGRAM_BOT_TOKEN');
+        $chat = self::env('TELEGRAM_TEST_CHAT_ID');
+
+        if ($token === null || $chat === null || preg_match('/^-?\d+$/D', $chat) !== 1) {
+            $reason = 'TELEGRAM_BOT_TOKEN and a numeric TELEGRAM_TEST_CHAT_ID are required for live tests.';
+
+            if (self::env('TELEGRAM_LIVE_REQUIRED') === '1') {
+                self::fail($reason);
+            }
+
+            self::markTestSkipped($reason);
+        }
+
+        $this->telegram = Telegram::create($token);
+        $this->chat = new ChatId((int) $chat);
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->sent as $message) {
+            try {
+                $this->bot()->delete($message);
+            } catch (Throwable) {
+                // Already deleted by the test or too old; nothing to clean up.
+            }
+        }
+
+        $this->sent = [];
+    }
+
+    public function testIdentity(): void
+    {
+        $me = $this->bot()->me();
+
+        self::assertGreaterThan(0, $me->id->value);
+        self::assertNotNull($me->username);
+    }
+
+    public function testFormattedTextIsEditedReactedAndDeleted(): void
+    {
+        $message = $this->keep($this->bot()->send(TextMessage::html(self::PREFIX . '<b>жирный</b> и <i>курсив</i>'), $this->chat));
+
+        $text = $message->text();
+        self::assertNotNull($text);
+        self::assertSame(self::PREFIX . 'жирный и курсив', $text->value);
+        self::assertCount(1, $text->entitiesOf(Bold::class));
+        self::assertCount(1, $text->entitiesOf(Italic::class));
+
+        $edited = $this->bot()->editText($message, self::PREFIX . 'изменено');
+        self::assertSame(self::PREFIX . 'изменено', (string) $edited->text());
+        self::assertTrue($edited->isEdited());
+
+        $this->bot()->react($message, '👍');
+        $this->bot()->removeReaction($message);
+
+        $this->bot()->delete($message);
+        $this->sent = [];
+    }
+
+    public function testInlineKeyboardIsSentAndReplaced(): void
+    {
+        $message = $this->keep($this->bot()->send(
+            TextMessage::plain(self::PREFIX . 'клавиатура'),
+            $this->chat,
+            new InlineKeyboard([new CallbackButton('Да', 'yes'), new CallbackButton('Нет', 'no')]),
+        ));
+        self::assertNotNull($message->keyboard);
+
+        $edited = $this->bot()->editKeyboard($message, InlineKeyboard::singleButton(new CallbackButton('Готово', 'done')));
+        self::assertNotNull($edited?->keyboard);
+
+        $cleared = $this->bot()->editKeyboard($message, null);
+        self::assertNull($cleared?->keyboard);
+    }
+
+    public function testUploadedDocumentDownloadsByteForByte(): void
+    {
+        $contents = self::PREFIX . bin2hex(random_bytes(32));
+        $message = $this->keep($this->bot()->send(
+            new DocumentMessage(LocalFile::fromContents($contents, 'live-test.txt', 'text/plain'), self::PREFIX . 'документ'),
+            $this->chat,
+        ));
+
+        self::assertInstanceOf(Document::class, $message->content);
+        self::assertSame('live-test.txt', $message->content->document->file->name);
+        self::assertSame($contents, $this->bot()->download($message->content->document->file->file->id));
+    }
+
+    public function testPhotoAndAlbumUploads(): void
+    {
+        $photo = $this->keep($this->bot()->send(new PhotoMessage(self::png(64, 48, [220, 60, 60]), self::PREFIX . 'фото'), $this->chat));
+        self::assertInstanceOf(Photo::class, $photo->content);
+        self::assertSame(self::PREFIX . 'фото', $photo->content->caption?->value);
+
+        $album = $this->bot()->sendAlbum(new Album(
+            new PhotoMessage(self::png(64, 48, [60, 160, 60]), self::PREFIX . 'альбом'),
+            new PhotoMessage(self::png(48, 64, [60, 60, 200])),
+        ), $this->chat);
+
+        foreach ($album as $item) {
+            $this->keep($item);
+        }
+
+        self::assertCount(2, $album);
+        self::assertNotNull($album[0]->mediaGroupId);
+        self::assertEquals($album[0]->mediaGroupId, $album[1]->mediaGroupId);
+    }
+
+    public function testPollIsSentAndStopped(): void
+    {
+        $message = $this->keep($this->bot()->send(PollMessage::regular(self::PREFIX . 'Работает?', 'Да', 'Конечно'), $this->chat));
+        self::assertInstanceOf(PollContent::class, $message->content);
+        self::assertCount(2, $message->content->poll->options);
+
+        $poll = $this->bot()->stopPoll($message);
+        self::assertTrue($poll->isClosed);
+    }
+
+    public function testCommandsAreSetReadAndRemoved(): void
+    {
+        $settings = $this->bot()->settings();
+        $language = 'eo';
+
+        try {
+            $settings->setCommands([new BotCommand('live_test', 'Проверка библиотеки')], language: $language);
+
+            $commands = $settings->commands(language: $language);
+            self::assertCount(1, $commands);
+            self::assertSame('live_test', $commands[0]->name);
+        } finally {
+            $settings->deleteCommands(language: $language);
+        }
+
+        self::assertSame([], $settings->commands(language: $language));
+    }
+
+    public function testWebhookIsSetInspectedAndRemovedThenPollingWorks(): void
+    {
+        $bot = $this->bot();
+        self::assertFalse($bot->webhookStatus()->isSet(), 'The test bot must not have a webhook: the test would remove it.');
+
+        try {
+            $bot->setWebhook(new WebhookSettings('https://example.com/telegram-live-test', WebhookSecret::generate()));
+            self::assertSame('https://example.com/telegram-live-test', $bot->webhookStatus()->url?->value);
+        } finally {
+            $bot->deleteWebhook();
+        }
+
+        self::assertFalse($bot->webhookStatus()->isSet());
+        self::assertIsList($this->telegram->longPolling(Duration::seconds(0))->poll());
+    }
+
+    public function testErrorsAreTyped(): void
+    {
+        try {
+            $this->bot()->send(TextMessage::plain(self::PREFIX . 'никуда'), new ChatId(1));
+            self::fail('Sending to an unknown chat must fail.');
+        } catch (BadRequestException $exception) {
+            self::assertStringContainsStringIgnoringCase('chat not found', $exception->getMessage());
+        }
+
+        $this->expectException(UnauthorizedException::class);
+        Telegram::create('123456:' . str_repeat('A', 35), maxAttempts: 1)->bot()->me();
+    }
+
+    private function bot(): Bot
+    {
+        return $this->telegram->bot();
+    }
+
+    private function keep(Message $message): Message
+    {
+        $this->sent[] = $message;
+
+        return $message;
+    }
+
+    private static function env(string $name): ?string
+    {
+        $value = getenv($name);
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    /**
+     * A solid-colour PNG, so the tests need no fixtures and no GD.
+     *
+     * @param positive-int $width
+     * @param positive-int $height
+     * @param array{int, int, int} $rgb
+     */
+    private static function png(int $width, int $height, array $rgb): LocalFile
+    {
+        $row = "\0" . str_repeat(pack('C3', ...$rgb), $width);
+        $compressed = gzcompress(str_repeat($row, $height));
+        self::assertIsString($compressed);
+
+        $chunk = static fn(string $type, string $data): string => pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
+        $png = "\x89PNG\r\n\x1a\n"
+            . $chunk('IHDR', pack('NNCCCCC', $width, $height, 8, 2, 0, 0, 0))
+            . $chunk('IDAT', $compressed)
+            . $chunk('IEND', '');
+
+        return LocalFile::fromContents($png, sprintf('live-%dx%d.png', $width, $height), 'image/png');
+    }
+}
