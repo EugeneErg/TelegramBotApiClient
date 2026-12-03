@@ -34,6 +34,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VideoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\Reaction;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\MessageMapper;
@@ -86,14 +87,14 @@ final readonly class MessageAdapter implements MessageGateway
         return $messages !== [] ? $messages : throw MappingException::because('Telegram returned no messages for the album.');
     }
 
-    public function forward(ChatMessage $message, ChatReference $to, SendOptions $options): Message
+    public function forward(ChatMessage $message, ChatReference $to, SendOptions $options, ?Duration $videoStartAt = null): Message
     {
-        return $this->messages->message($this->client->call($this->sendMethods->forward($message, $to, $options)));
+        return $this->messages->message($this->client->call($this->sendMethods->forward($message, $to, $options, $videoStartAt)));
     }
 
-    public function copy(ChatMessage $message, ChatReference $to, ?MessageText $caption, ?ReplyMarkup $markup, SendOptions $options): MessageId
+    public function copy(ChatMessage $message, ChatReference $to, ?MessageText $caption, ?ReplyMarkup $markup, SendOptions $options, ?Duration $videoStartAt = null): MessageId
     {
-        return new MessageId($this->client->call($this->sendMethods->copy($message, $to, $caption, $markup, $options))->messageId);
+        return new MessageId($this->client->call($this->sendMethods->copy($message, $to, $caption, $markup, $options, $videoStartAt))->messageId);
     }
 
     public function forwardMany(ChatReference $from, array $messages, ChatReference $to, SendOptions $options): array

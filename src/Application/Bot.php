@@ -334,15 +334,19 @@ final readonly class Bot
     /**
      * @throws TelegramExceptionInterface
      */
-    public function forward(ChatMessage|Message $message, ChatReference|int $to, SendOptions $options = new SendOptions()): Message
+    /**
+     * @param ?Duration $videoStartAt where a forwarded video starts playing
+     */
+    public function forward(ChatMessage|Message $message, ChatReference|int $to, SendOptions $options = new SendOptions(), ?Duration $videoStartAt = null): Message
     {
-        return $this->messages->forward(self::address($message), self::chatReference($to), $options);
+        return $this->messages->forward(self::address($message), self::chatReference($to), $options, $videoStartAt);
     }
 
     /**
      * Sends a copy of a message without a link to the original.
      *
      * @param ?MessageText $caption new caption for media; the original one is kept when null
+     * @param ?Duration $videoStartAt where a copied video starts playing
      *
      * @throws TelegramExceptionInterface
      */
@@ -352,8 +356,9 @@ final readonly class Bot
         MessageText|string|null $caption = null,
         ?ReplyMarkup $markup = null,
         SendOptions $options = new SendOptions(),
+        ?Duration $videoStartAt = null,
     ): MessageId {
-        return $this->messages->copy(self::address($message), self::chatReference($to), $caption === null ? null : MessageText::of($caption), $markup, $options);
+        return $this->messages->copy(self::address($message), self::chatReference($to), $caption === null ? null : MessageText::of($caption), $markup, $options, $videoStartAt);
     }
 
     /**

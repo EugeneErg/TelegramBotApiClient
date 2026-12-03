@@ -14,6 +14,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text\RichText;
 use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPost;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
@@ -434,7 +435,7 @@ final readonly class SendMethodFactory
         );
     }
 
-    public function forward(ChatMessage $message, ChatReference $to, Outgoing\SendOptions $options): M\ForwardMessage
+    public function forward(ChatMessage $message, ChatReference $to, Outgoing\SendOptions $options, ?Duration $videoStartAt = null): M\ForwardMessage
     {
         UnsupportedOptions::reject($options, 'A forwarded message', UnsupportedOptions::REPLY_TO, UnsupportedOptions::PAID_BROADCAST, UnsupportedOptions::BUSINESS_CONNECTION, UnsupportedOptions::EPHEMERAL);
 
@@ -448,10 +449,11 @@ final readonly class SendMethodFactory
             messageEffectId: $options->effect?->value,
             directMessagesTopicId: $options->directMessagesTopic?->value,
             suggestedPostParameters: $options->suggestedPost === null ? null : $this->suggestedPost($options->suggestedPost),
+            videoStartTimestamp: $videoStartAt?->seconds,
         );
     }
 
-    public function copy(ChatMessage $message, ChatReference $to, ?MessageText $caption, ?ReplyMarkup $markup, Outgoing\SendOptions $options): M\CopyMessage
+    public function copy(ChatMessage $message, ChatReference $to, ?MessageText $caption, ?ReplyMarkup $markup, Outgoing\SendOptions $options, ?Duration $videoStartAt = null): M\CopyMessage
     {
         UnsupportedOptions::reject($options, 'A copied message', UnsupportedOptions::BUSINESS_CONNECTION, UnsupportedOptions::EPHEMERAL);
 
@@ -467,6 +469,7 @@ final readonly class SendMethodFactory
             'messageEffectId' => $options->effect?->value,
             'replyParameters' => $options->replyTo === null ? null : $this->replyParameters($options->replyTo),
             'replyMarkup' => $markup === null ? null : $this->keyboards->markup($markup),
+            'videoStartTimestamp' => $videoStartAt?->seconds,
             ...$this->direct($options),
         ]);
     }
@@ -718,7 +721,8 @@ final readonly class SendMethodFactory
 
     private function replyParameters(Outgoing\ReplyTo $replyTo): W\ReplyParameters
     {
-        $quote = $replyTo->quote === null ? null : $this->texts->text($replyTo->quote);
+        $quote = $replyTo->quote instanceof MessageText ? $this->texts->text($replyTo->quote) : null;
+        $rich = $replyTo->quote instanceof RichText ? (new RichBlockMapper($this->users, $this->richMedia(...)))->text($replyTo->quote) : null;
         $target = $replyTo->message;
 
         return new W\ReplyParameters(
@@ -733,7 +737,10 @@ final readonly class SendMethodFactory
             quote: $quote['text'] ?? null,
             quoteParseMode: $quote['parseMode'] ?? null,
             quoteEntities: $quote['entities'] ?? null,
+            quoteRichTexts: $rich === null ? null : (is_array($rich) ? $rich : [$rich]),
             quotePosition: $replyTo->quotePosition,
+            checklistTaskId: $replyTo->checklistTask?->value,
+            pollOptionId: $replyTo->pollOption?->value,
         );
     }
 

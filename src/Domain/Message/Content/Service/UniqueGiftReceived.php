@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Gift\OwnedGiftId;
 use EugeneErg\TelegramBotApiClient\Domain\Gift\UniqueGift;
 use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
+use Money\Money;
 
 /**
  * A unique gift was sent or received.
@@ -25,5 +26,6 @@ final readonly class UniqueGiftReceived implements ServiceEvent
         public bool $private = false,
         public ?int $transferStars = null,
         public ?DateTimeImmutable $nextTransferAt = null,
+        public ?Money $lastResalePrice = null,
     ) {}
 }

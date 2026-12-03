@@ -20,5 +20,6 @@ final readonly class UniqueGiftPart
         public int $rarityPerMille,
         public ?StickerFile $sticker = null,
         public ?BackdropColors $colors = null,
+        public ?GiftRarity $rarity = null,
     ) {}
 }

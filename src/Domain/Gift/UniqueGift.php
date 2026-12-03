@@ -28,5 +28,6 @@ final readonly class UniqueGift
         public bool $burned = false,
         public bool $fromBlockchain = false,
         public ?Chat $publisher = null,
+        public ?UniqueGiftColors $colors = null,
     ) {}
 }

@@ -169,12 +169,12 @@ final class InboundMappingTest extends TestCase
 
     public function testUnsupportedContentKeepsData(): void
     {
-        $content = $this->message(['chat_background_set' => ['type' => ['type' => 'chat_theme', 'theme_name' => 'Mint']]])->content;
+        // A kind of content newer than the bundled specification.
+        $content = $this->message(['hologram' => ['depth' => 3, 'frames' => ['a', 'b']]])->content;
 
         self::assertInstanceOf(Content\UnsupportedContent::class, $content);
-        self::assertSame('chat_background_set', $content->kind);
-        self::assertIsArray($content->data['chat_background_set']);
-        self::assertSame(['type' => 'chat_theme', 'theme_name' => 'Mint'], $content->data['chat_background_set']['type']);
+        self::assertSame('hologram', $content->kind);
+        self::assertSame(['depth' => 3, 'frames' => ['a', 'b']], $content->data['hologram']);
     }
 
     public function testContentViolatingInvariantsBecomesUnsupported(): void
@@ -276,6 +276,8 @@ final class InboundMappingTest extends TestCase
         $unsupported = $mapper->update(Wire::hydrate(['update_id' => 3, 'future_event' => ['x' => 1]], W\Update::class));
         self::assertInstanceOf(Update\UnsupportedUpdate::class, $unsupported->event);
         self::assertNull($unsupported->event->updateType());
+        self::assertSame('future_event', $unsupported->event->type);
+        self::assertSame(['x' => 1], $unsupported->event->data['future_event']);
         self::assertSame(3, $unsupported->event->data['update_id']);
     }
 

@@ -70,6 +70,15 @@ final readonly class FileMapper
             $this->optionalPhotoSize($video->thumbnail),
             $video->cover === null || $video->cover === [] ? null : $this->photoSizes($video->cover),
             $video->startTimestamp === null ? null : Duration::seconds($video->startTimestamp),
+            array_map(
+                fn(W\VideoQuality $quality): File\VideoQuality => new File\VideoQuality(
+                    $this->info($quality->fileId, $quality->fileUniqueId, $quality->fileSize),
+                    $quality->width,
+                    $quality->height,
+                    $quality->codec,
+                ),
+                $video->qualities ?? [],
+            ),
         );
     }
 
