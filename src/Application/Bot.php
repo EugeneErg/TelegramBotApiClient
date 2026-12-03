@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Application;
 
+use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Application\Exception\FileDownloadException;
 use EugeneErg\TelegramBotApiClient\Application\Port\BotGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\BotSettingsGateway;
@@ -632,6 +633,34 @@ final readonly class Bot
     }
 
     /**
+     * Publishes a post suggested in the channel's direct messages chat; needs the "post messages" right.
+     *
+     * @param ?DateTimeImmutable $publishAt up to 30 days ahead; null if the suggestion already has a date
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function approveSuggestedPost(ChatMessage|Message $post, ?DateTimeImmutable $publishAt = null): void
+    {
+        $this->messages->approveSuggestedPost(self::address($post), $publishAt);
+    }
+
+    /**
+     * Declines a post suggested in the channel's direct messages chat; needs the "manage direct messages" right.
+     *
+     * @param ?string $comment for the author, 0-128 characters
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function declineSuggestedPost(ChatMessage|Message $post, ?string $comment = null): void
+    {
+        if ($comment !== null && mb_strlen($comment) > 128) {
+            throw new InvalidArgumentException('A decline comment must be at most 128 characters.');
+        }
+
+        $this->messages->declineSuggestedPost(self::address($post), $comment);
+    }
+
+    /**
      * Shows "typing…" or another action in the chat for 5 seconds or until a message is sent.
      *
      * @throws TelegramExceptionInterface
@@ -855,6 +884,10 @@ final readonly class Bot
 
         if ($options->threadId === null && $to->isTopicMessage && $to->threadId !== null) {
             $options = $options->inThread($to->threadId);
+        }
+
+        if ($options->directMessagesTopic === null && $to->directMessagesTopic !== null) {
+            $options = $options->inDirectMessagesTopic($to->directMessagesTopic);
         }
 
         if ($options->businessConnectionId === null && $to->businessConnectionId !== null) {

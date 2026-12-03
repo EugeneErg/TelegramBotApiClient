@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Gateway;
 
+use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
@@ -46,6 +47,7 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\UserMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
+use InvalidArgumentException;
 
 final readonly class MessageAdapter implements MessageGateway
 {
@@ -53,6 +55,7 @@ final readonly class MessageAdapter implements MessageGateway
 
     private const BATCH_UNSUPPORTED = [
         UnsupportedOptions::EPHEMERAL,
+        UnsupportedOptions::SUGGESTED_POST,
         UnsupportedOptions::REPLY_TO,
         UnsupportedOptions::PAID_BROADCAST,
         UnsupportedOptions::EFFECT,
@@ -101,6 +104,7 @@ final readonly class MessageAdapter implements MessageGateway
             fromChatId: $this->users->chat($from),
             messageIds: self::sorted($messages),
             messageThreadId: $options->threadId?->value,
+            directMessagesTopicId: $options->directMessagesTopic?->value,
             disableNotification: Flag::orNull($options->silent),
             protectContent: Flag::orNull($options->protectContent),
         )));
@@ -115,6 +119,7 @@ final readonly class MessageAdapter implements MessageGateway
             fromChatId: $this->users->chat($from),
             messageIds: self::sorted($messages),
             messageThreadId: $options->threadId?->value,
+            directMessagesTopicId: $options->directMessagesTopic?->value,
             disableNotification: Flag::orNull($options->silent),
             protectContent: Flag::orNull($options->protectContent),
             removeCaption: Flag::orNull($removeCaptions),
@@ -353,6 +358,23 @@ final readonly class MessageAdapter implements MessageGateway
     private static function ids(array $ids): array
     {
         return array_map(static fn(W\MessageId $id): MessageId => new MessageId($id->messageId), $ids);
+    }
+
+    public function approveSuggestedPost(ChatMessage $post, ?DateTimeImmutable $publishAt): void
+    {
+        $this->client->call(new M\ApproveSuggestedPost(self::directChat($post), $post->messageId->value, $publishAt?->getTimestamp()));
+    }
+
+    public function declineSuggestedPost(ChatMessage $post, ?string $comment): void
+    {
+        $this->client->call(new M\DeclineSuggestedPost(self::directChat($post), $post->messageId->value, $comment));
+    }
+
+    private static function directChat(ChatMessage $post): int
+    {
+        return $post->chat instanceof ChatId
+            ? $post->chat->value
+            : throw new InvalidArgumentException('Suggested posts are addressed by the numeric id of the direct messages chat.');
     }
 
     public function deleteEphemeral(EphemeralMessage $message): void

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\DirectMessages\DirectMessagesTopic;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\DirectMessages\DirectMessagesTopicId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Forum\TopicIconColor;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content;
@@ -22,6 +24,12 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Quote;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reply;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender;
+use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostInfo;
+use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostRefundReason;
+use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostState;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Stars;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Ton;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\PollOptionId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
@@ -35,6 +43,8 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
 use InvalidArgumentException;
+use Money\Currency;
+use Money\Money;
 
 /**
  * Messages: the envelope, the content and service events.
@@ -102,6 +112,11 @@ final readonly class MessageMapper
             isFromOffline: $message->isFromOffline ?? false,
             keyboard: $keyboard,
             ephemeralId: $message->ephemeralMessageId === null ? null : new EphemeralMessageId($message->ephemeralMessageId),
+            directMessagesTopic: $message->directMessagesTopic === null ? null : new DirectMessagesTopic(
+                new DirectMessagesTopicId($message->directMessagesTopic->topicId),
+                $message->directMessagesTopic->user === null ? null : $this->users->user($message->directMessagesTopic->user),
+            ),
+            suggestedPost: $this->suggestedPostInfo($message->suggestedPostInfo),
         );
     }
 
@@ -393,8 +408,61 @@ final readonly class MessageMapper
                 UserMapper::username($message->chatShared->username),
                 $message->chatShared->photo === null ? null : $this->files->photoSizes($message->chatShared->photo),
             )),
+            $message->suggestedPostApproved !== null => new Service\SuggestedPostApproved(
+                $this->optionalMessage($message->suggestedPostApproved->suggestedPostMessage),
+                UserMapper::date($message->suggestedPostApproved->sendDate),
+                $message->suggestedPostApproved->price === null ? null : self::price($message->suggestedPostApproved->price),
+            ),
+            $message->suggestedPostApprovalFailed !== null => new Service\SuggestedPostApprovalFailed(
+                $this->optionalMessage($message->suggestedPostApprovalFailed->suggestedPostMessage),
+                self::price($message->suggestedPostApprovalFailed->price),
+            ),
+            $message->suggestedPostDeclined !== null => new Service\SuggestedPostDeclined(
+                $this->optionalMessage($message->suggestedPostDeclined->suggestedPostMessage),
+                $message->suggestedPostDeclined->comment,
+            ),
+            $message->suggestedPostPaid !== null => ($paid = $this->paid($message->suggestedPostPaid)) === null ? null : new Service\SuggestedPostPaid(
+                $this->optionalMessage($message->suggestedPostPaid->suggestedPostMessage),
+                $paid,
+            ),
+            $message->suggestedPostRefunded !== null => ($reason = SuggestedPostRefundReason::tryFrom($message->suggestedPostRefunded->reason)) === null ? null : new Service\SuggestedPostRefunded(
+                $this->optionalMessage($message->suggestedPostRefunded->suggestedPostMessage),
+                $reason,
+            ),
             default => null,
         };
+    }
+
+    private function optionalMessage(?W\Message $message): ?Message
+    {
+        return $message === null ? null : $this->message($message);
+    }
+
+    private function paid(W\SuggestedPostPaid $paid): StarBalance|Money|null
+    {
+        return match (true) {
+            $paid->currency === Stars::CURRENCY && $paid->starAmount !== null => new StarBalance($paid->starAmount->amount, $paid->starAmount->nanostarAmount ?? 0),
+            $paid->currency === Ton::CURRENCY && $paid->amount !== null => Ton::nanotons($paid->amount),
+            default => null,
+        };
+    }
+
+    private static function price(W\SuggestedPostPrice $price): Money
+    {
+        return $price->currency === ''
+            ? throw MappingException::because('A suggested post price has no currency.')
+            : new Money($price->amount, new Currency($price->currency));
+    }
+
+    private function suggestedPostInfo(?W\SuggestedPostInfo $info): ?SuggestedPostInfo
+    {
+        $state = $info === null ? null : SuggestedPostState::tryFrom($info->state);
+
+        return $info === null || $state === null ? null : new SuggestedPostInfo(
+            $state,
+            $info->price === null ? null : self::price($info->price),
+            $info->sendDate === null ? null : UserMapper::date($info->sendDate),
+        );
     }
 
     private function checklistTask(W\ChecklistTask $task): Content\ChecklistTask

@@ -15,6 +15,7 @@
 - Эфемерные сообщения: `SendOptions::ephemeral(Ephemeral::for($user) | Ephemeral::answering($query))`, `Message::$ephemeralId`, правка и удаление через `EphemeralMessage` в `editText/editCaption/editMedia/editKeyboard/delete`, ответ на эфемерное сообщение через `ReplyTo(EphemeralMessageId)` и `Bot::reply()`.
 - `Bot::editText()` принимает `RichMessage`.
 - HTML-виджеты: `WidgetMessage`, `SharedWidgetMessage`, `WidgetContent`, события `WidgetQueryReceived` / `SharedWidgetQueryReceived`, `Bot::answerWidgetQuery()`, `editWidgetData()`, `editSharedWidgetData()`; виджеты и `RichMessage` как контент inline-результатов.
+- Личные сообщения каналов и предложенные посты: `Message::$directMessagesTopic`, `SendOptions::inDirectMessagesTopic()` (и автоматически в `Bot::reply()`), `SendOptions::suggestingPost(SuggestedPost)`, `Message::$suggestedPost`, `Bot::approveSuggestedPost()` / `declineSuggestedPost()`, служебные события `SuggestedPost*`, валюта `Ton`.
 
 ## [0.1.0] — 2026-12-03
 

@@ -18,6 +18,8 @@ final class UnsupportedOptions
     public const EFFECT = 'message effect';
     public const THREAD = 'forum topic';
     public const EPHEMERAL = 'ephemeral';
+    public const DIRECT_MESSAGES_TOPIC = 'direct messages topic';
+    public const SUGGESTED_POST = 'suggested post';
 
     /**
      * @param self::* ...$unsupported
@@ -32,6 +34,8 @@ final class UnsupportedOptions
                 self::EFFECT => $options->effect !== null,
                 self::THREAD => $options->threadId !== null,
                 self::EPHEMERAL => $options->ephemeral !== null,
+                self::DIRECT_MESSAGES_TOPIC => $options->directMessagesTopic !== null,
+                self::SUGGESTED_POST => $options->suggestedPost !== null,
             };
 
             if ($set) {
