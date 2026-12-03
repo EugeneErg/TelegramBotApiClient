@@ -16,6 +16,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\SharedWidgetMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetMessage;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
@@ -63,6 +65,10 @@ final readonly class SendMethodFactory
 
         if ($options->ephemeral !== null && !self::canBeEphemeral($content)) {
             UnsupportedOptions::reject($options, (new ReflectionClass($content))->getShortName(), UnsupportedOptions::EPHEMERAL);
+        }
+
+        if ($content instanceof WidgetMessage || $content instanceof SharedWidgetMessage) {
+            UnsupportedOptions::reject($options, 'A widget', UnsupportedOptions::BUSINESS_CONNECTION);
         }
 
         $ephemeral = ['ephemeralMessageParameters' => $options->ephemeral === null ? null : new W\EphemeralMessageParameters(
@@ -220,12 +226,67 @@ final readonly class SendMethodFactory
                 ...$ephemeral,
                 'richMessage' => $this->richMessage($content),
             ]),
+            $content instanceof WidgetMessage, $content instanceof SharedWidgetMessage => $this->widgetMethod($content, $common),
             $content instanceof Outgoing\DiceMessage => new M\SendDice(...[
                 'emoji' => $content->emoji->value,
                 ...$common,
             ]),
             default => throw new LogicException(sprintf('Unsupported outgoing content %s.', $content::class)),
         };
+    }
+
+    /**
+     * Kept out of send()'s match on purpose: growing that expression further made PHP 8.3.6 segfault.
+     *
+     * @param array{chatId: int|string, businessConnectionId: ?string, messageThreadId: ?int, disableNotification: ?bool, protectContent: ?bool, allowPaidBroadcast: ?bool, messageEffectId: ?string, replyParameters: ?W\ReplyParameters, replyMarkup: W\InlineKeyboardMarkup|W\ReplyKeyboardMarkup|W\ReplyKeyboardRemove|W\ForceReply|null} $common
+     */
+    private function widgetMethod(WidgetMessage|SharedWidgetMessage $widget, array $common): M\SendWidget|M\SendSharedWidget
+    {
+        $delivery = [
+            'chatId' => $common['chatId'],
+            'messageThreadId' => $common['messageThreadId'],
+            'disableNotification' => $common['disableNotification'],
+            'protectContent' => $common['protectContent'],
+            'allowPaidBroadcast' => $common['allowPaidBroadcast'],
+            'messageEffectId' => $common['messageEffectId'],
+            'replyParameters' => $common['replyParameters'],
+            'replyMarkup' => $common['replyMarkup'],
+        ];
+
+        return $widget instanceof WidgetMessage
+            ? new M\SendWidget(...[...$this->widget($widget), ...$delivery])
+            : new M\SendSharedWidget(...[...$this->sharedWidget($widget), ...$delivery]);
+    }
+
+    /**
+     * @return array{html: string, width: ?int, height: ?int, publicData: ?string, chatData: ?string, caption?: string, parseMode?: string, captionEntities?: list<W\MessageEntity>, showCaptionAboveMedia: ?bool, allowQueries: ?bool, isShared: ?bool}
+     */
+    public function widget(WidgetMessage $widget): array
+    {
+        return [
+            'html' => $widget->html,
+            'width' => $widget->width,
+            'height' => $widget->height,
+            'publicData' => $widget->publicData,
+            'chatData' => $widget->chatData,
+            ...$this->caption($widget->caption),
+            'showCaptionAboveMedia' => Flag::orNull($widget->captionAboveMedia),
+            'allowQueries' => Flag::orNull($widget->allowQueries),
+            'isShared' => Flag::orNull($widget->shared),
+        ];
+    }
+
+    /**
+     * @return array{widgetId: string, chatData: ?string, caption?: string, parseMode?: string, captionEntities?: list<W\MessageEntity>, showCaptionAboveMedia: ?bool}
+     */
+    public function sharedWidget(SharedWidgetMessage $widget): array
+    {
+        return [
+            'widgetId' => $widget->widget->value,
+            'chatData' => $widget->chatData,
+            ...$this->caption($widget->caption),
+            'showCaptionAboveMedia' => Flag::orNull($widget->captionAboveMedia),
+        ];
     }
 
     private static function canBeEphemeral(Outgoing\OutgoingContent $content): bool

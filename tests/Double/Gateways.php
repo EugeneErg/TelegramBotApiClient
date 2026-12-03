@@ -42,6 +42,7 @@ final class Gateways
             new Gateway\GiftAdapter($client, $mappers->gifts(), $mappers->outUsers(), $mappers->outTexts()),
             new Gateway\StarAdapter($client, $mappers->stars()),
             new Gateway\UserAdapter($client, $mappers->files(), $mappers->boosts(), $mappers->outUsers(), $mappers->outTexts()),
+            new Gateway\WidgetAdapter($client, $mappers->outUsers()),
         );
     }
 }

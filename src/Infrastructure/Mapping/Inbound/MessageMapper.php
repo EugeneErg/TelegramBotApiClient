@@ -29,6 +29,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Story\Story;
 use EugeneErg\TelegramBotApiClient\Domain\Story\StoryId;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\Widget;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetId;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
@@ -268,6 +270,18 @@ final readonly class MessageMapper
                 $message->contact->vcard,
             ),
             $message->richMessage !== null => $this->rich->content($message->richMessage),
+            $message->widget !== null => new Content\WidgetContent(
+                new Widget(
+                    $message->widget->html,
+                    $message->widget->id === null ? null : new WidgetId($message->widget->id),
+                    $message->widget->width,
+                    $message->widget->height,
+                    $message->widget->publicData,
+                    $message->widget->chatData,
+                ),
+                $this->text->optional($message->caption, $message->captionEntities),
+                $message->showCaptionAboveMedia ?? false,
+            ),
             $message->dice !== null => ($emoji = Content\DiceEmoji::tryFrom($message->dice->emoji)) === null
                 ? null
                 : new Content\Dice($emoji, $message->dice->value),

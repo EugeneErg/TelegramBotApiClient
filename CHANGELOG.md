@@ -14,6 +14,7 @@
 - Rich-сообщения из блоков: `RichMessage::blocks()` на той же модели, `MediaEmbed` для отправляемых медиа, `Thinking` в черновиках; полученный `RichContent` отправляется обратно по `FileId`.
 - Эфемерные сообщения: `SendOptions::ephemeral(Ephemeral::for($user) | Ephemeral::answering($query))`, `Message::$ephemeralId`, правка и удаление через `EphemeralMessage` в `editText/editCaption/editMedia/editKeyboard/delete`, ответ на эфемерное сообщение через `ReplyTo(EphemeralMessageId)` и `Bot::reply()`.
 - `Bot::editText()` принимает `RichMessage`.
+- HTML-виджеты: `WidgetMessage`, `SharedWidgetMessage`, `WidgetContent`, события `WidgetQueryReceived` / `SharedWidgetQueryReceived`, `Bot::answerWidgetQuery()`, `editWidgetData()`, `editSharedWidgetData()`; виджеты и `RichMessage` как контент inline-результатов.
 
 ## [0.1.0] — 2026-12-03
 

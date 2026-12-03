@@ -22,6 +22,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\StarGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\StickerGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\UserGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\WebhookGateway;
+use EugeneErg\TelegramBotApiClient\Application\Port\WidgetGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Business\BusinessConnection;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
@@ -89,6 +90,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookStatus;
 use EugeneErg\TelegramBotApiClient\Domain\User\BotProfile;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetData;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetId;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetQuery;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetQueryId;
 use InvalidArgumentException;
 
 /**
@@ -121,6 +126,7 @@ final readonly class Bot
         private GiftGateway $gifts,
         private StarGateway $stars,
         private UserGateway $users,
+        private WidgetGateway $widgets,
     ) {}
 
     /**
@@ -575,6 +581,54 @@ final readonly class Bot
             $canStop,
             $keepOnStop,
         );
+    }
+
+    /**
+     * Answers a widget query within 15 seconds; only the asking widget receives $data,
+     * and the widget's stored data does not change (use editWidgetData for that).
+     *
+     * @param ?string $data up to 1024 bytes
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function answerWidgetQuery(WidgetQuery|WidgetQueryId $query, ?string $data = null): void
+    {
+        $this->widgets->answer($query instanceof WidgetQuery ? $query->id : $query, WidgetData::check($data, 'Widget query answer'));
+    }
+
+    /**
+     * Changes the data of a widget in a message sent by or via the bot.
+     * Public data of a shared widget changes for all its messages, at most once per second.
+     *
+     * @param ?string $publicData up to 1024 bytes; null keeps it, '' removes it
+     * @param ?string $chatData up to 1024 bytes; null keeps it, '' removes it
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function editWidgetData(ChatMessage|Message|InlineMessageId $message, ?string $publicData = null, ?string $chatData = null): void
+    {
+        if ($publicData === null && $chatData === null) {
+            throw new InvalidArgumentException('Pass public data, chat data or both: there is nothing to change.');
+        }
+
+        $this->widgets->editData(self::target($message), WidgetData::check($publicData, 'Widget public data'), WidgetData::check($chatData, 'Widget chat data'));
+    }
+
+    /**
+     * Changes the public data of a shared widget everywhere; at most once per second.
+     *
+     * @param string $publicData up to 1024 bytes; '' removes it
+     * @param ?Duration $cacheTime how long clients may cache it, 5 seconds to 1 hour; null keeps the current value
+     *
+     * @throws TelegramExceptionInterface
+     */
+    public function editSharedWidgetData(WidgetId $widget, string $publicData, ?Duration $cacheTime = null): void
+    {
+        if ($cacheTime !== null && ($cacheTime->seconds < 5 || $cacheTime->seconds > 3600)) {
+            throw new InvalidArgumentException('Shared widget cache time must be 5-3600 seconds.');
+        }
+
+        $this->widgets->editSharedData($widget, WidgetData::check($publicData, 'Widget public data') ?? '', $cacheTime);
     }
 
     /**

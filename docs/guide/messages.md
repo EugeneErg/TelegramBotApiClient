@@ -122,6 +122,26 @@ $bot->delete($target);
 
 Эфемерными бывают текст, медиа (кроме альбомов), стикер, геопозиция, место, контакт и rich-сообщение; для опроса, кубика, счёта, игры, чек-листа, альбома, пересылки и копирования опция отклоняется исключением. `$bot->reply()` на полученное эфемерное сообщение сам делает ответ эфемерным для автора — иначе Telegram его не примет.
 
+## Виджеты
+
+HTML-виджет внутри сообщения: свой код, данные и запросы к боту. Сейчас Telegram разрешает виджеты не всем ботам (иначе — `INPUT_MEDIA_WIDGET_NOT_ALLOWED`), в продакшене — только в личных чатах, и такие сообщения всегда защищены от пересылки.
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Widget\{WidgetMessage, SharedWidgetMessage};
+
+$sent = $bot->send(new WidgetMessage($html, height: 200, publicData: '{"votes":0}', allowQueries: true, shared: true), $user);
+$widgetId = $sent->content->widget->id;                // WidgetContent; id есть у общего (shared) виджета
+
+$bot->send(new SharedWidgetMessage($widgetId, chatData: '{"seat":5}'), $otherUser);
+$bot->editSharedWidgetData($widgetId, '{"votes":1}');  // для всех сообщений сразу, не чаще раза в секунду
+$bot->editWidgetData($sent, chatData: '{"seat":6}');   // null — не менять, '' — удалить
+
+// запросы от виджета: WidgetQueryReceived / SharedWidgetQueryReceived, ответ — в течение 15 секунд
+$bot->answerWidgetQuery($event->query, '{"ok":true}');
+```
+
+Ограничения Telegram проверяются при создании: HTML — до 32768 байт и до 4096 байт после сжатия zlib, данные — до 1024 байт. Запрос несёт `DataQuery` (с карточкой TON-кошелька, если пользователь её приложил), `SignedDataQuery` (данные, подписанные кошельком — проверьте подпись) или `SentTransactionQuery`. Виджеты и rich-сообщения можно отдавать и как inline-результаты (без загрузки новых файлов).
+
 ## Реакции, правка медиа, живая геопозиция, пачки
 
 ```php
