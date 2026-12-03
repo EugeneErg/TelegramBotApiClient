@@ -29,6 +29,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VideoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\Reaction;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
@@ -274,6 +275,18 @@ final readonly class MessageAdapter implements MessageGateway
             'canStop' => Flag::orNull($canStop),
             'keepOnStop' => Flag::orNull($keepOnStop),
         ]));
+    }
+
+    public function sendRichDraft(ChatId $chat, DraftId $draft, RichMessage $message, ?MessageThreadId $threadId, bool $canStop, bool $keepOnStop): void
+    {
+        $this->client->call(new M\SendRichMessageDraft(
+            $chat->value,
+            $draft->value,
+            $this->sendMethods->richMessage($message),
+            $threadId?->value,
+            Flag::orNull($canStop),
+            Flag::orNull($keepOnStop),
+        ));
     }
 
     /**
