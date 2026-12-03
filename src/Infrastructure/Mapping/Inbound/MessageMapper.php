@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Background;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\DirectMessages\DirectMessagesTopic;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\DirectMessages\DirectMessagesTopicId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Forum\TopicIconColor;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Profile\Community;
+use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
+use EugeneErg\TelegramBotApiClient\Domain\File\FileUniqueId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\ChecklistTaskId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\ExternalReply;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Forward;
 use EugeneErg\TelegramBotApiClient\Domain\Message\GuestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InaccessibleMessage;
@@ -28,6 +34,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Sender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostInfo;
 use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostRefundReason;
 use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostState;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\EncryptedCredentials;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\EncryptedPassportElement;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportElementType;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportFile;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Stars;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Ton;
@@ -127,6 +137,8 @@ final readonly class MessageMapper
             },
             receiver: $message->receiverUser === null ? null : $this->users->user($message->receiverUser),
             senderTag: $message->senderTag,
+            paidPost: $message->isPaidPost ?? false,
+            paidPrice: $message->paidStarCount === null ? null : Stars::amount($message->paidStarCount),
         );
     }
 
@@ -160,7 +172,7 @@ final readonly class MessageMapper
 
     private function reply(W\Message $message): ?Reply
     {
-        if ($message->replyToMessage === null && $message->quote === null) {
+        if ($message->replyToMessage === null && $message->quote === null && $message->externalReply === null && $message->replyToStory === null) {
             return null;
         }
 
@@ -170,7 +182,61 @@ final readonly class MessageMapper
                 $this->text->formatted($message->quote->text, $message->quote->entities),
                 $message->quote->position,
                 $message->quote->isManual ?? false,
+                $message->quote->richTexts === null ? null : $this->rich->text($message->quote->richTexts),
             ),
+            $message->externalReply === null ? null : $this->externalReply($message->externalReply, $message->chat),
+            $message->replyToStory === null ? null : new Story($this->users->chat($message->replyToStory->chat), new StoryId($message->replyToStory->id)),
+            $message->replyToChecklistTaskId === null ? null : new ChecklistTaskId($message->replyToChecklistTaskId),
+            $message->replyToPollOptionId === null ? null : new PollOptionId($message->replyToPollOptionId),
+        );
+    }
+
+    /**
+     * The content is read through the same path as a message's own: the external reply carries the same content fields.
+     */
+    private function externalReply(W\ExternalReplyInfo $reply, W\Chat $chat): ExternalReply
+    {
+        $content = new W\Message(
+            messageId: 0,
+            date: 0,
+            chat: $chat,
+            animation: $reply->animation,
+            audio: $reply->audio,
+            document: $reply->document,
+            livePhoto: $reply->livePhoto,
+            paidMedia: $reply->paidMedia,
+            photo: $reply->photo,
+            sticker: $reply->sticker,
+            story: $reply->story,
+            video: $reply->video,
+            videoNote: $reply->videoNote,
+            voice: $reply->voice,
+            widget: $reply->widget,
+            hasMediaSpoiler: $reply->hasMediaSpoiler,
+            checklist: $reply->checklist,
+            contact: $reply->contact,
+            dice: $reply->dice,
+            game: $reply->game,
+            giveaway: $reply->giveaway,
+            giveawayWinners: $reply->giveawayWinners,
+            invoice: $reply->invoice,
+            location: $reply->location,
+            poll: $reply->poll,
+            venue: $reply->venue,
+        );
+
+        try {
+            $known = $this->knownContent($content);
+        } catch (InvalidArgumentException|MappingException) {
+            $known = null;
+        }
+
+        return new ExternalReply(
+            $this->forwardOrigin($reply->origin),
+            $reply->chat === null ? null : $this->users->chat($reply->chat),
+            $reply->messageId === null ? null : new MessageId($reply->messageId),
+            $known,
+            $reply->linkPreviewOptions === null ? null : $this->linkPreview($reply->linkPreviewOptions),
         );
     }
 
@@ -404,8 +470,8 @@ final readonly class MessageMapper
             $message->uniqueGift !== null => $this->gifts->uniqueReceived($message->uniqueGift),
             $message->checklistTasksDone !== null => new Service\ChecklistTasksDone(
                 $message->checklistTasksDone->checklistMessage === null ? null : $this->message($message->checklistTasksDone->checklistMessage),
-                array_map(static fn(int $id): Content\ChecklistTaskId => new Content\ChecklistTaskId($id), $message->checklistTasksDone->markedAsDoneTaskIds ?? []),
-                array_map(static fn(int $id): Content\ChecklistTaskId => new Content\ChecklistTaskId($id), $message->checklistTasksDone->markedAsNotDoneTaskIds ?? []),
+                array_map(static fn(int $id): ChecklistTaskId => new ChecklistTaskId($id), $message->checklistTasksDone->markedAsDoneTaskIds ?? []),
+                array_map(static fn(int $id): ChecklistTaskId => new ChecklistTaskId($id), $message->checklistTasksDone->markedAsNotDoneTaskIds ?? []),
             ),
             $message->checklistTasksAdded !== null => new Service\ChecklistTasksAdded(
                 $message->checklistTasksAdded->checklistMessage === null ? null : $this->message($message->checklistTasksAdded->checklistMessage),
@@ -446,8 +512,93 @@ final readonly class MessageMapper
                 $this->optionalMessage($message->suggestedPostRefunded->suggestedPostMessage),
                 $reason,
             ),
+            $message->chatBackgroundSet !== null => new Service\ChatBackgroundSet($this->background($message->chatBackgroundSet->type)),
+            $message->communityChatAdded !== null => new Service\CommunityChatAdded(new Community($message->communityChatAdded->community->id, $message->communityChatAdded->community->name)),
+            $message->communityChatJoined !== null => new Service\CommunityChatJoined(new Community($message->communityChatJoined->community->id, $message->communityChatJoined->community->name)),
+            $message->communityChatRemoved !== null => new Service\CommunityChatRemoved(),
+            $message->directMessagePriceChanged !== null => new Service\DirectMessagePriceChanged(
+                $message->directMessagePriceChanged->areDirectMessagesEnabled,
+                $message->directMessagePriceChanged->directMessageStarCount === null ? null : Stars::amount($message->directMessagePriceChanged->directMessageStarCount),
+            ),
+            $message->paidMessagePriceChanged !== null => new Service\PaidMessagePriceChanged(Stars::amount($message->paidMessagePriceChanged->paidMessageStarCount)),
+            $message->paidMessagesWaived !== null => new Service\PaidMessagesWaived(),
+            $message->tonWalletTransfer !== null => new Service\TonWalletTransferred(
+                $message->tonWalletTransfer->transactionId === '' ? null : $message->tonWalletTransfer->transactionId,
+                $message->tonWalletTransfer->peerAddress,
+                self::nanotons($message->tonWalletTransfer->amount),
+                $message->tonWalletTransfer->comment,
+            ),
+            $message->connectedWebsite !== null => new Service\WebsiteConnected($message->connectedWebsite),
+            $message->passportData !== null => new Service\PassportDataReceived(
+                array_map($this->passportElement(...), $message->passportData->data),
+                new EncryptedCredentials($message->passportData->credentials->data, $message->passportData->credentials->hash, $message->passportData->credentials->secret),
+            ),
             default => null,
         };
+    }
+
+    private static function nanotons(string $amount): Money
+    {
+        if (!is_numeric($amount) || preg_match('/^-?\d+$/', $amount) !== 1) {
+            throw MappingException::because('Invalid TON transfer amount.');
+        }
+
+        return new Money($amount, Ton::currency());
+    }
+
+    private function background(W\BackgroundType $type): Background\Background
+    {
+        return match (true) {
+            $type instanceof W\BackgroundTypeFill => new Background\FillBackground(self::fill($type->fill), $type->darkThemeDimming),
+            $type instanceof W\BackgroundTypeWallpaper => new Background\WallpaperBackground(
+                $this->files->document($type->document),
+                $type->darkThemeDimming,
+                $type->isBlurred ?? false,
+                $type->isMoving ?? false,
+            ),
+            $type instanceof W\BackgroundTypePattern => new Background\PatternBackground(
+                $this->files->document($type->document),
+                self::fill($type->fill),
+                $type->intensity,
+                $type->isInverted ?? false,
+                $type->isMoving ?? false,
+            ),
+            $type instanceof W\BackgroundTypeChatTheme => new Background\ChatThemeBackground($type->themeName),
+            default => throw MappingException::because('Unsupported background type ' . $type::class . '.'),
+        };
+    }
+
+    private static function fill(W\BackgroundFill $fill): Background\BackgroundFill
+    {
+        return match (true) {
+            $fill instanceof W\BackgroundFillSolid => new Background\SolidFill($fill->color),
+            $fill instanceof W\BackgroundFillGradient => new Background\GradientFill($fill->topColor, $fill->bottomColor, $fill->rotationAngle),
+            $fill instanceof W\BackgroundFillFreeformGradient => new Background\FreeformGradientFill($fill->colors),
+            default => throw MappingException::because('Unsupported background fill ' . $fill::class . '.'),
+        };
+    }
+
+    private function passportElement(W\EncryptedPassportElement $element): EncryptedPassportElement
+    {
+        $file = static fn(W\PassportFile $file): PassportFile => new PassportFile(
+            new FileId($file->fileId),
+            new FileUniqueId($file->fileUniqueId),
+            $file->fileSize,
+            UserMapper::date($file->fileDate),
+        );
+
+        return new EncryptedPassportElement(
+            PassportElementType::tryFrom($element->type) ?? throw MappingException::because(sprintf('Unknown passport element type "%s".', $element->type)),
+            $element->hash,
+            $element->data,
+            $element->phoneNumber,
+            $element->email,
+            array_map($file, $element->files ?? []),
+            $element->frontSide === null ? null : $file($element->frontSide),
+            $element->reverseSide === null ? null : $file($element->reverseSide),
+            $element->selfie === null ? null : $file($element->selfie),
+            array_map($file, $element->translation ?? []),
+        );
     }
 
     private function optionalMessage(?W\Message $message): ?Message
@@ -485,7 +636,7 @@ final readonly class MessageMapper
     private function checklistTask(W\ChecklistTask $task): Content\ChecklistTask
     {
         return new Content\ChecklistTask(
-            new Content\ChecklistTaskId($task->id),
+            new ChecklistTaskId($task->id),
             $this->text->formatted($task->text, $task->textEntities),
             match (true) {
                 $task->completedByUser !== null => $this->users->user($task->completedByUser),

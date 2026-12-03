@@ -18,6 +18,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostInf
 use EugeneErg\TelegramBotApiClient\Domain\Text\Command;
 use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
+use Money\Money;
 
 /**
  * A message: the envelope (who, where, when, in reply to what) and exactly one {@see MessageContent}.
@@ -28,6 +29,8 @@ final readonly class Message implements MaybeInaccessibleMessage
      * @param ?Sender $sender absent only for some channel posts
      * @param ?User $viaBot the bot through which the message was sent in inline mode
      * @param ?InlineKeyboard $keyboard inline keyboard attached to the message
+     * @param bool $paidPost a channel post that was paid for and must not be deleted for 24 hours
+     * @param ?Money $paidPrice in stars: what the sender paid for the message
      */
     public function __construct(
         public MessageId $id,
@@ -54,6 +57,8 @@ final readonly class Message implements MaybeInaccessibleMessage
         public User|Chat|null $guestCaller = null,
         public ?User $receiver = null,
         public ?string $senderTag = null,
+        public bool $paidPost = false,
+        public ?Money $paidPrice = null,
     ) {}
 
     /**
