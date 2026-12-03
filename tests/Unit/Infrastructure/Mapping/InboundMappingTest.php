@@ -272,9 +272,10 @@ final class InboundMappingTest extends TestCase
         $edited = $mapper->update(Wire::hydrate(['update_id' => 2, 'edited_channel_post' => Fixtures::message(1, ['text' => 'x'])], W\Update::class));
         self::assertInstanceOf(Update\ChannelPostEdited::class, $edited->event);
 
-        $unsupported = $mapper->update(Wire::hydrate(['update_id' => 3, 'managed_bot' => ['user' => Fixtures::user(), 'bot' => Fixtures::user(2)]], W\Update::class));
+        // A kind of update newer than the bundled specification.
+        $unsupported = $mapper->update(Wire::hydrate(['update_id' => 3, 'future_event' => ['x' => 1]], W\Update::class));
         self::assertInstanceOf(Update\UnsupportedUpdate::class, $unsupported->event);
-        self::assertSame(Update\UpdateType::ManagedBot, $unsupported->event->updateType());
+        self::assertNull($unsupported->event->updateType());
         self::assertSame(3, $unsupported->event->data['update_id']);
     }
 
