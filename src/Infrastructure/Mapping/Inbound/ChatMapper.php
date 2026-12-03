@@ -13,6 +13,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatUsername;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\InviteLink;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\InviteSubscription;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequest;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\AdministratorRights;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\AdminRight;
@@ -85,6 +86,7 @@ final readonly class ChatMapper
             UserMapper::date($request->date),
             $request->bio,
             $request->inviteLink === null ? null : $this->inviteLink($request->inviteLink),
+            $request->queryId === null ? null : new JoinRequestQueryId($request->queryId),
         );
     }
 
