@@ -22,9 +22,23 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PollMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\ButtonRow;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Caption;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Heading;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\ListBlock;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\ListItem;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\MediaEmbed;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Paragraph;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Table;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\TableCell;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Thinking;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichButton;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMedia;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text\Fragments;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text\PlainText;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text\Styled;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text\TextStyle;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Bold;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Italic;
@@ -197,7 +211,19 @@ final class LiveTelegramTest extends TestCase
         $markdown = $this->keep($this->bot()->send(RichMessage::markdown("# [live test] Markdown\n\n- раз\n- два"), $this->chat));
         self::assertGreaterThan(0, $markdown->id->value);
 
+        $blocks = $this->keep($this->bot()->send(RichMessage::blocks([
+            new Heading(new PlainText('[live test] Блоки'), 2),
+            new Paragraph(new Fragments(new PlainText('Рост '), new Styled(TextStyle::Bold, new PlainText('5%')))),
+            new ListBlock([new ListItem([new Paragraph(new PlainText('раз'))]), new ListItem([new Paragraph(new PlainText('два'))], checked: true)]),
+            new Table([[new TableCell(new PlainText('A'), header: true), new TableCell(new PlainText('B'), header: true)], [new TableCell(new PlainText('1')), new TableCell(new PlainText('2'))]], bordered: true),
+            new MediaEmbed(new PhotoMessage(self::png(64, 48, [40, 120, 200])), new Caption(new PlainText('картинка'))),
+            new ButtonRow([new RichButton(new PlainText('Ок'), new CallbackButton('Ок', 'ok'))]),
+        ]), $this->chat));
+        self::assertInstanceOf(RichContent::class, $blocks->content);
+        self::assertSame('[live test] Блоки', $blocks->content->blocks[0] instanceof Heading ? $blocks->content->blocks[0]->text->plainText() : null);
+
         $stream = $this->bot()->draft($this->chat->value);
+        $stream->show(RichMessage::blocks([new Thinking(new PlainText('[live test] думаю'))]));
         $stream->show(RichMessage::html('<p>[live test] черновик</p>'));
         $this->keep($stream->finish(RichMessage::html('<p>[live test] готово</p>')));
     }

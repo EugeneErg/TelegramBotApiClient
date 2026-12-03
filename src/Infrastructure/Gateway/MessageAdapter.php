@@ -282,7 +282,7 @@ final readonly class MessageAdapter implements MessageGateway
         $this->client->call(new M\SendRichMessageDraft(
             $chat->value,
             $draft->value,
-            $this->sendMethods->richMessage($message),
+            $this->sendMethods->richMessage($message, draft: true),
             $threadId?->value,
             Flag::orNull($canStop),
             Flag::orNull($keepOnStop),

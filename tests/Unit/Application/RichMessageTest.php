@@ -85,7 +85,7 @@ final class RichMessageTest extends TestCase
         self::assertInstanceOf(W\InputMediaAnimation::class, ($call->richMessage->media ?? [])[0]->media);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rich media "up"');
+        $this->expectExceptionMessage('drafts cannot upload');
         $stream->show(RichMessage::html('<p>x</p>', [new RichMedia('up', new VideoMessage(new FileId('v'), thumbnail: LocalFile::fromContents('t', 't.jpg')))]));
     }
 

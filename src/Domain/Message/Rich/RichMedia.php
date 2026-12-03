@@ -43,7 +43,14 @@ final readonly class RichMedia
      */
     public function isStoredOnTelegram(): bool
     {
-        $media = $this->media;
+        return self::storedOnTelegram($this->media);
+    }
+
+    /**
+     * @internal whether every file of the media is a FileId
+     */
+    public static function storedOnTelegram(PhotoMessage|VideoMessage|AnimationMessage|AudioMessage|DocumentMessage|VoiceMessage $media): bool
+    {
         $files = match (true) {
             $media instanceof PhotoMessage => [$media->photo],
             $media instanceof VideoMessage => [$media->video, $media->thumbnail, $media->cover],
