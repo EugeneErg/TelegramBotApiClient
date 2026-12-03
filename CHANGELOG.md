@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-03
+
+Покрывает Bot API 10.5: 182 из 194 методов доступны через доменную модель, остальные — через `raw()`.
+
 ### Добавлено
 
 - Потоковые черновики: `Bot::draft()` → `DraftStream` (`thinking()`, `show()`, `finish()`), событие `MessageGenerationStopped` (`sendMessageDraft`, `stopped_message_generation`).
@@ -15,7 +19,18 @@
 - Эфемерные сообщения: `SendOptions::ephemeral(Ephemeral::for($user) | Ephemeral::answering($query))`, `Message::$ephemeralId`, правка и удаление через `EphemeralMessage` в `editText/editCaption/editMedia/editKeyboard/delete`, ответ на эфемерное сообщение через `ReplyTo(EphemeralMessageId)` и `Bot::reply()`.
 - `Bot::editText()` принимает `RichMessage`.
 - HTML-виджеты: `WidgetMessage`, `SharedWidgetMessage`, `WidgetContent`, события `WidgetQueryReceived` / `SharedWidgetQueryReceived`, `Bot::answerWidgetQuery()`, `editWidgetData()`, `editSharedWidgetData()`; виджеты и `RichMessage` как контент inline-результатов.
+- Необязательный секрет `TELEGRAM_TEST_GROUP_ID` (id или `@имя` группы) для живых тестов, которым нужна группа с ботом-администратором.
 - Личные сообщения каналов и предложенные посты: `Message::$directMessagesTopic`, `SendOptions::inDirectMessagesTopic()` (и автоматически в `Bot::reply()`), `SendOptions::suggestingPost(SuggestedPost)`, `Message::$suggestedPost`, `Bot::approveSuggestedPost()` / `declineSuggestedPost()`, служебные события `SuggestedPost*`, валюта `Ton`.
+
+### Изменено
+
+- `Bot::__construct()` принимает ещё `WidgetGateway`, а порты `MessageGateway` и др. получили новые методы: затрагивает только тех, кто собирает `Bot` или реализует порты сам; `Telegram::create()` не изменился.
+- `SendOptions::with*()` и другие производные методы строятся через один приватный `with()`; поведение прежнее.
+
+### Известно по живому API
+
+- Эфемерные сообщения работают только в группах, где бот администратор (в личном чате — `BOT_NOT_ADMIN`).
+- Виджеты Telegram включает для бота отдельно (иначе — `INPUT_MEDIA_WIDGET_NOT_ALLOWED`).
 
 ## [0.1.0] — 2026-12-03
 
@@ -39,5 +54,6 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/EugeneErg/TelegramBotApiClient/releases/tag/0.1.0
