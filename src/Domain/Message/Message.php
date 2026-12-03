@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\MessageContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Forward\Forward;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\ChatSender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\Sender;
@@ -44,7 +45,16 @@ final readonly class Message implements MaybeInaccessibleMessage
         public bool $hasProtectedContent = false,
         public bool $isFromOffline = false,
         public ?InlineKeyboard $keyboard = null,
+        public ?EphemeralMessageId $ephemeralId = null,
     ) {}
+
+    /**
+     * Seen only by one user; edit and delete it through EphemeralMessage::of().
+     */
+    public function isEphemeral(): bool
+    {
+        return $this->ephemeralId !== null;
+    }
 
     public function chat(): Chat
     {

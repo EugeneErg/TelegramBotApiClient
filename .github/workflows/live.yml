@@ -37,4 +37,5 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_TEST_CHAT_ID: ${{ secrets.TELEGRAM_TEST_CHAT_ID }}
+          TELEGRAM_TEST_GROUP_ID: ${{ secrets.TELEGRAM_TEST_GROUP_ID }}
           TELEGRAM_LIVE_REQUIRED: '1'

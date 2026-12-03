@@ -17,6 +17,7 @@ final class UnsupportedOptions
     public const BUSINESS_CONNECTION = 'business connection';
     public const EFFECT = 'message effect';
     public const THREAD = 'forum topic';
+    public const EPHEMERAL = 'ephemeral';
 
     /**
      * @param self::* ...$unsupported
@@ -30,6 +31,7 @@ final class UnsupportedOptions
                 self::BUSINESS_CONNECTION => $options->businessConnectionId !== null,
                 self::EFFECT => $options->effect !== null,
                 self::THREAD => $options->threadId !== null,
+                self::EPHEMERAL => $options->ephemeral !== null,
             };
 
             if ($set) {

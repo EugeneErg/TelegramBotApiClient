@@ -12,6 +12,8 @@
 - Rich-сообщения в HTML и Markdown со встроенными медиа: `RichMessage::html()` / `::markdown()`, `RichMedia`; отправка через `Bot::send()`, rich-черновики через `DraftStream::show()` (`sendRichMessage`, `sendRichMessageDraft`).
 - Чтение полученных rich-сообщений: `RichContent` с блоками (`Domain\Message\Rich\Block`) и форматированным текстом (`Domain\Message\Rich\Text`), `plainText()`; неизвестное — `UnsupportedBlock` / `UnsupportedRichText`.
 - Rich-сообщения из блоков: `RichMessage::blocks()` на той же модели, `MediaEmbed` для отправляемых медиа, `Thinking` в черновиках; полученный `RichContent` отправляется обратно по `FileId`.
+- Эфемерные сообщения: `SendOptions::ephemeral(Ephemeral::for($user) | Ephemeral::answering($query))`, `Message::$ephemeralId`, правка и удаление через `EphemeralMessage` в `editText/editCaption/editMedia/editKeyboard/delete`, ответ на эфемерное сообщение через `ReplyTo(EphemeralMessageId)` и `Bot::reply()`.
+- `Bot::editText()` принимает `RichMessage`.
 
 ## [0.1.0] — 2026-12-03
 

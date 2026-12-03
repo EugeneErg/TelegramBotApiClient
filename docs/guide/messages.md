@@ -26,7 +26,7 @@ $bot->sendAlbum(new Album(
 $bot->reply($message, TextMessage::plain('Принято'));
 ```
 
-Правка, удаление, пересылка — по самому сообщению или по адресу `ChatMessage`; для inline-сообщений — по `InlineMessageId` (тогда Telegram не возвращает сообщение, и тип результата это отражает):
+Правка, удаление, пересылка — по самому сообщению или по адресу `ChatMessage`; `editText()` принимает и `RichMessage`; для inline-сообщений — по `InlineMessageId` (тогда Telegram не возвращает сообщение, и тип результата это отражает):
 
 ```php
 $edited = $bot->editText($message, MessageText::plain('Новый текст'));   // Message
@@ -102,6 +102,25 @@ $bot->send(RichMessage::blocks([
 ```
 
 Полученный `RichContent` можно отправить обратно: `RichMessage::blocks($content->blocks)` — медиа уйдут по их `FileId`. Что Telegram не примет или молча проигнорирует, отклоняется до запроса: неизвестные блоки, подпись у самого медиа, метка пункта списка из полученного сообщения, иконка/стиль/`disabled` у действия кнопки (вид задаёт `RichButton`), игровая и платёжная кнопки, блок `Thinking` вне черновика. `Thinking` — плейсхолдер «Думаю…» для `$stream->show(RichMessage::blocks([...]))`.
+
+## Эфемерные сообщения
+
+Сообщение, которое видит только один пользователь. Работает в группах, где бот — администратор (в личном чате Telegram отвечает `BOT_NOT_ADMIN`); доставка не гарантирована, особенно тем, кто не в сети.
+
+```php
+use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\{Ephemeral, EphemeralMessage};
+
+$sent = $bot->send(TextMessage::plain('Только для тебя'), $groupId, options: (new SendOptions())->ephemeral(Ephemeral::for($user)));
+
+// ответ на нажатие кнопки, видимый только нажавшему (на запрос всё равно нужно answerCallback)
+$bot->send(TextMessage::plain('Принято'), $groupId, options: (new SendOptions())->ephemeral(Ephemeral::answering($query, replaceMessage: true)));
+
+$target = EphemeralMessage::of($sent, $user);   // Telegram не возвращает получателя — укажите его
+$bot->editText($target, 'Обновлено');           // editCaption, editMedia, editKeyboard — так же
+$bot->delete($target);
+```
+
+Эфемерными бывают текст, медиа (кроме альбомов), стикер, геопозиция, место, контакт и rich-сообщение; для опроса, кубика, счёта, игры, чек-листа, альбома, пересылки и копирования опция отклоняется исключением. `$bot->reply()` на полученное эфемерное сообщение сам делает ответ эфемерным для автора — иначе Telegram его не примет.
 
 ## Реакции, правка медиа, живая геопозиция, пачки
 
