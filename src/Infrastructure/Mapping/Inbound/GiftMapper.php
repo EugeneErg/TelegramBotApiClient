@@ -56,14 +56,7 @@ final readonly class GiftMapper
             $gift->isBurned ?? false,
             $gift->isFromBlockchain ?? false,
             $gift->publisherChat === null ? null : $this->users->chat($gift->publisherChat),
-            $gift->colors === null ? null : new Gift\UniqueGiftColors(
-                new CustomEmojiId($gift->colors->modelCustomEmojiId),
-                new CustomEmojiId($gift->colors->symbolCustomEmojiId),
-                $gift->colors->lightThemeMainColor,
-                $gift->colors->lightThemeOtherColors,
-                $gift->colors->darkThemeMainColor,
-                $gift->colors->darkThemeOtherColors,
-            ),
+            $gift->colors === null ? null : self::colors($gift->colors),
         );
     }
 
@@ -139,6 +132,18 @@ final readonly class GiftMapper
     private static function ownedId(?string $id): ?Gift\OwnedGiftId
     {
         return $id === null || $id === '' ? null : new Gift\OwnedGiftId($id);
+    }
+
+    public static function colors(W\UniqueGiftColors $colors): Gift\UniqueGiftColors
+    {
+        return new Gift\UniqueGiftColors(
+            new CustomEmojiId($colors->modelCustomEmojiId),
+            new CustomEmojiId($colors->symbolCustomEmojiId),
+            $colors->lightThemeMainColor,
+            $colors->lightThemeOtherColors,
+            $colors->darkThemeMainColor,
+            $colors->darkThemeOtherColors,
+        );
     }
 
     public static function backdropColors(W\UniqueGiftBackdropColors $colors): Gift\BackdropColors

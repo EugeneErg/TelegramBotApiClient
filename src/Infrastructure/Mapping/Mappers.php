@@ -142,7 +142,7 @@ final class Mappers
 
     public function chats(): Inbound\ChatMapper
     {
-        return $this->chats ??= new Inbound\ChatMapper($this->users(), $this->messages());
+        return $this->chats ??= new Inbound\ChatMapper($this->users(), $this->messages(), $this->files(), $this->reactions(), $this->gifts());
     }
 
     public function outChats(): Outbound\ChatMapper

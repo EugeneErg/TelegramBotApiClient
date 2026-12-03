@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Mapping;
 
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ShareTheme\EmojiShareTheme;
 use EugeneErg\TelegramBotApiClient\Domain\Gift\GiftRarity;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service\UniqueGiftReceived;
@@ -15,7 +16,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Payment\SubscriptionState;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Ton;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Transaction\UserPartner;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\Update\SubscriptionChanged;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
@@ -102,5 +105,65 @@ final class MiscFieldsTest extends TestCase
         $copy = $client->lastCall();
         self::assertInstanceOf(M\CopyMessage::class, $copy);
         self::assertSame(60, $copy->videoStartTimestamp);
+    }
+
+    public function testFullChatInfo(): void
+    {
+        $info = Mappers::graph()->chats()->info(Wire::hydrate([
+            'id' => 7, 'type' => 'private', 'first_name' => 'Ann',
+            'accent_color_id' => 3, 'max_reaction_count' => 11,
+            'accepted_gift_types' => ['unlimited_gifts' => true, 'limited_gifts' => false, 'unique_gifts' => true, 'premium_subscription' => false, 'gifts_from_channels' => true],
+            'profile_accent_color_id' => 5, 'background_custom_emoji_id' => 'bg', 'emoji_status_custom_emoji_id' => 'st', 'emoji_status_expiration_date' => 1_700_000_000,
+            'birthdate' => ['day' => 29, 'month' => 2],
+            'business_intro' => ['title' => 'Hi', 'sticker' => self::STICKER],
+            'business_location' => ['address' => 'Main st', 'location' => ['latitude' => 1.5, 'longitude' => 2.5]],
+            'business_opening_hours' => ['time_zone_name' => 'Europe/Berlin', 'opening_hours' => [['opening_minute' => 540, 'closing_minute' => 1080]]],
+            'personal_chat' => ['id' => -1001, 'type' => 'channel', 'title' => 'Blog'],
+            'available_reactions' => [['type' => 'emoji', 'emoji' => '👍']],
+            'has_private_forwards' => true, 'can_send_paid_media' => true,
+            'rating' => ['level' => 2, 'rating' => 150, 'current_level_rating' => 100, 'next_level_rating' => 300],
+            'first_profile_audio' => ['file_id' => 'a', 'file_unique_id' => 'ua', 'duration' => 30],
+            'paid_message_star_count' => 25,
+            'guard_bot' => ['id' => 9, 'is_bot' => true, 'first_name' => 'Guard'],
+            'community' => ['id' => 4, 'name' => 'Club'],
+            'ton_wallet_card' => ['address' => 'EQ1', 'amount' => '1000', 'stickers' => []],
+            'share_theme' => ['type' => 'emoji', 'emojis' => [['type' => 'emoji', 'emoji' => '🔥'], ['type' => 'custom_emoji', 'custom_emoji_id' => 'ce']], 'background_backdrop_id' => 2],
+        ], W\ChatFullInfo::class));
+
+        self::assertSame(5, $info->appearance?->profileAccentColorId);
+        self::assertSame('st', $info->appearance->emojiStatus?->value);
+        self::assertSame(1_700_000_000, $info->appearance->emojiStatusUntil?->getTimestamp());
+        self::assertNull($info->birthdate?->year);
+        self::assertSame(29, $info->birthdate?->day);
+        self::assertSame('Hi', $info->business?->intro?->title);
+        self::assertNotNull($info->business->intro->sticker);
+        self::assertSame(2.5, $info->business->location?->point?->longitude);
+        self::assertSame('Europe/Berlin', $info->business->openingHours?->timeZone->getName());
+        self::assertSame(1080, $info->business->openingHours->intervals[0]->closingMinute);
+        self::assertSame(-1001, $info->personalChat?->id->value);
+        self::assertCount(1, $info->availableReactions ?? []);
+        self::assertTrue($info->privateForwards);
+        self::assertFalse($info->acceptedGifts?->limited);
+        self::assertTrue($info->canSendPaidMedia);
+        self::assertSame(300, $info->rating?->nextLevelRating);
+        self::assertSame('a', $info->firstProfileAudio?->file->file->id->value);
+        self::assertSame('25', $info->paidMessagePrice?->getAmount());
+        self::assertSame('Guard', $info->guardBot?->firstName);
+        self::assertSame('Club', $info->community?->name);
+        self::assertSame('1000', $info->tonWallet?->balance);
+        self::assertInstanceOf(EmojiShareTheme::class, $info->shareTheme);
+        self::assertSame('🔥', $info->shareTheme->emojis[0]);
+        self::assertInstanceOf(CustomEmojiId::class, $info->shareTheme->emojis[1]);
+        self::assertSame(2, $info->shareTheme->backdropId);
+    }
+
+    public function testUnknownTimeZoneFailsFast(): void
+    {
+        $this->expectException(MappingException::class);
+        Mappers::graph()->chats()->info(Wire::hydrate([
+            'id' => 7, 'type' => 'private', 'accent_color_id' => 0, 'max_reaction_count' => 1,
+            'accepted_gift_types' => ['unlimited_gifts' => true, 'limited_gifts' => true, 'unique_gifts' => true, 'premium_subscription' => true, 'gifts_from_channels' => true],
+            'business_opening_hours' => ['time_zone_name' => 'Mars/Olympus', 'opening_hours' => []],
+        ], W\ChatFullInfo::class));
     }
 }
