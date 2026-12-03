@@ -1,0 +1,111 @@
+name: Bot API updates
+
+# Daily: download the latest Bot API specification, regenerate the Raw layer and open a pull request
+# listing what the domain model does not cover yet.
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: spec-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, json, bcmath, mbstring
+          coverage: none
+
+      - run: composer update --no-interaction --no-progress
+
+      - name: Download the specification and regenerate
+        id: generate
+        run: |
+          php tools/generate.php --update | tee "$RUNNER_TEMP/generate.log"
+          composer cs-fix -- --quiet
+          version="$(jq -r .version tools/spec/api.json)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          branch="spec/$(echo "$version" | tr 'A-Z ' 'a-z-')"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The specification has not changed."
+          elif git fetch -q origin "$branch" 2>/dev/null && git diff --quiet FETCH_HEAD -- tools/spec/api.json; then
+            # The pull request already carries this specification: leave its branch, and any work on it, alone.
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "$branch already has this specification."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update the pull request
+        if: steps.generate.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.generate.outputs.version }}
+          BRANCH: ${{ steps.generate.outputs.branch }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898475+github-actions[bot]@users.noreply.github.com'
+
+          if git fetch -q origin "$BRANCH" 2>/dev/null; then
+            # The branch exists: add a commit on top so that work already done there is kept.
+            cp tools/spec/api.json "$RUNNER_TEMP/api.json"
+            git stash -q --include-untracked
+            git switch -q -C "$BRANCH" FETCH_HEAD
+            cp "$RUNNER_TEMP/api.json" tools/spec/api.json
+            composer generate
+          else
+            git switch -q -c "$BRANCH"
+          fi
+
+          # Checked on what the branch will hold, so the report counts work already done on it.
+          result() { if "$@" > /dev/null 2>&1; then echo "✅"; else echo "❌"; fi; }
+          phpstan="$(result composer phpstan)"
+          tests="$(result composer test)"
+          php tools/coverage-report.php > "$RUNNER_TEMP/coverage.md"
+
+          git add -A
+          git commit -q -m "Update the Bot API specification to $VERSION"
+          git push -q origin "$BRANCH"
+
+          title="Bot API: $VERSION"
+          {
+            echo "The specification was updated and the Raw layer regenerated: $(tail -n 1 "$RUNNER_TEMP/generate.log")"
+            echo
+            echo "Static analysis: $phpstan · tests: $tests"
+            echo
+            cat "$RUNNER_TEMP/coverage.md"
+            echo
+            echo "Pull requests opened by this workflow do not start CI on their own: close and reopen this one to run it."
+            echo "Changelog: $(jq -r .changelog tools/spec/api.json)"
+          } > "$RUNNER_TEMP/body.md"
+
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          elif ! gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"; then
+            # Creating pull requests from Actions may be disabled in the repository settings: report as an issue instead.
+            echo >> "$RUNNER_TEMP/body.md"
+            echo "Branch: https://github.com/${{ github.repository }}/compare/$BRANCH" >> "$RUNNER_TEMP/body.md"
+            issue="$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --body-file "$RUNNER_TEMP/body.md"
+            else
+              gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"
+            fi
+          fi

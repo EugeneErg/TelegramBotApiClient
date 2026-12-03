@@ -6,6 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Mapping;
 
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Coverage;
+use EugeneErg\TelegramBotApiClient\Tools\Generator\Coverage\CoverageReport;
 use EugeneErg\TelegramBotApiClient\Tools\Generator\Spec\ApiSpec;
 use EugeneErg\TelegramBotApiClient\Tools\Generator\Spec\FieldSpec;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +42,13 @@ final class CoverageTest extends TestCase
                 'Parameters of ' . $method,
             );
         }
+    }
+
+    public function testRegistryMatchesTheSpecification(): void
+    {
+        $report = CoverageReport::compare(self::spec(), Coverage::TYPES, Coverage::METHODS);
+
+        self::assertTrue($report->isComplete(), $report->toMarkdown());
     }
 
     public function testStatusesAreValid(): void
