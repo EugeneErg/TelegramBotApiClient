@@ -10,8 +10,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\DirectMessages\DirectMessagesTopi
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Forum\TopicIconColor;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\ChecklistTaskId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\ExternalReply;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Forward;
 use EugeneErg\TelegramBotApiClient\Domain\Message\GuestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InaccessibleMessage;
@@ -160,7 +162,7 @@ final readonly class MessageMapper
 
     private function reply(W\Message $message): ?Reply
     {
-        if ($message->replyToMessage === null && $message->quote === null) {
+        if ($message->replyToMessage === null && $message->quote === null && $message->externalReply === null && $message->replyToStory === null) {
             return null;
         }
 
@@ -170,7 +172,61 @@ final readonly class MessageMapper
                 $this->text->formatted($message->quote->text, $message->quote->entities),
                 $message->quote->position,
                 $message->quote->isManual ?? false,
+                $message->quote->richTexts === null ? null : $this->rich->text($message->quote->richTexts),
             ),
+            $message->externalReply === null ? null : $this->externalReply($message->externalReply, $message->chat),
+            $message->replyToStory === null ? null : new Story($this->users->chat($message->replyToStory->chat), new StoryId($message->replyToStory->id)),
+            $message->replyToChecklistTaskId === null ? null : new ChecklistTaskId($message->replyToChecklistTaskId),
+            $message->replyToPollOptionId === null ? null : new PollOptionId($message->replyToPollOptionId),
+        );
+    }
+
+    /**
+     * The content is read through the same path as a message's own: the external reply carries the same content fields.
+     */
+    private function externalReply(W\ExternalReplyInfo $reply, W\Chat $chat): ExternalReply
+    {
+        $content = new W\Message(
+            messageId: 0,
+            date: 0,
+            chat: $chat,
+            animation: $reply->animation,
+            audio: $reply->audio,
+            document: $reply->document,
+            livePhoto: $reply->livePhoto,
+            paidMedia: $reply->paidMedia,
+            photo: $reply->photo,
+            sticker: $reply->sticker,
+            story: $reply->story,
+            video: $reply->video,
+            videoNote: $reply->videoNote,
+            voice: $reply->voice,
+            widget: $reply->widget,
+            hasMediaSpoiler: $reply->hasMediaSpoiler,
+            checklist: $reply->checklist,
+            contact: $reply->contact,
+            dice: $reply->dice,
+            game: $reply->game,
+            giveaway: $reply->giveaway,
+            giveawayWinners: $reply->giveawayWinners,
+            invoice: $reply->invoice,
+            location: $reply->location,
+            poll: $reply->poll,
+            venue: $reply->venue,
+        );
+
+        try {
+            $known = $this->knownContent($content);
+        } catch (InvalidArgumentException|MappingException) {
+            $known = null;
+        }
+
+        return new ExternalReply(
+            $this->forwardOrigin($reply->origin),
+            $reply->chat === null ? null : $this->users->chat($reply->chat),
+            $reply->messageId === null ? null : new MessageId($reply->messageId),
+            $known,
+            $reply->linkPreviewOptions === null ? null : $this->linkPreview($reply->linkPreviewOptions),
         );
     }
 
@@ -404,8 +460,8 @@ final readonly class MessageMapper
             $message->uniqueGift !== null => $this->gifts->uniqueReceived($message->uniqueGift),
             $message->checklistTasksDone !== null => new Service\ChecklistTasksDone(
                 $message->checklistTasksDone->checklistMessage === null ? null : $this->message($message->checklistTasksDone->checklistMessage),
-                array_map(static fn(int $id): Content\ChecklistTaskId => new Content\ChecklistTaskId($id), $message->checklistTasksDone->markedAsDoneTaskIds ?? []),
-                array_map(static fn(int $id): Content\ChecklistTaskId => new Content\ChecklistTaskId($id), $message->checklistTasksDone->markedAsNotDoneTaskIds ?? []),
+                array_map(static fn(int $id): ChecklistTaskId => new ChecklistTaskId($id), $message->checklistTasksDone->markedAsDoneTaskIds ?? []),
+                array_map(static fn(int $id): ChecklistTaskId => new ChecklistTaskId($id), $message->checklistTasksDone->markedAsNotDoneTaskIds ?? []),
             ),
             $message->checklistTasksAdded !== null => new Service\ChecklistTasksAdded(
                 $message->checklistTasksAdded->checklistMessage === null ? null : $this->message($message->checklistTasksAdded->checklistMessage),
@@ -485,7 +541,7 @@ final readonly class MessageMapper
     private function checklistTask(W\ChecklistTask $task): Content\ChecklistTask
     {
         return new Content\ChecklistTask(
-            new Content\ChecklistTaskId($task->id),
+            new ChecklistTaskId($task->id),
             $this->text->formatted($task->text, $task->textEntities),
             match (true) {
                 $task->completedByUser !== null => $this->users->user($task->completedByUser),
