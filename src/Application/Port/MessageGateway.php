@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Application\Port;
 
+use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
@@ -206,4 +207,14 @@ interface MessageGateway
      * @throws TelegramExceptionInterface
      */
     public function deleteEphemeral(EphemeralMessage $message): void;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function approveSuggestedPost(ChatMessage $post, ?DateTimeImmutable $publishAt): void;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function declineSuggestedPost(ChatMessage $post, ?string $comment): void;
 }
