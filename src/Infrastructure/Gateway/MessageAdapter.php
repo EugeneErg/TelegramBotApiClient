@@ -13,6 +13,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\DraftId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
@@ -51,6 +52,7 @@ final readonly class MessageAdapter implements MessageGateway
     private const DELETE_BATCH = 100;
 
     private const BATCH_UNSUPPORTED = [
+        UnsupportedOptions::EPHEMERAL,
         UnsupportedOptions::REPLY_TO,
         UnsupportedOptions::PAID_BROADCAST,
         UnsupportedOptions::EFFECT,
@@ -120,11 +122,21 @@ final readonly class MessageAdapter implements MessageGateway
     }
 
     public function editMedia(
-        ChatMessage|InlineMessageId $target,
+        ChatMessage|InlineMessageId|EphemeralMessage $target,
         PhotoMessage|VideoMessage|AnimationMessage|AudioMessage|DocumentMessage $media,
         ?InlineKeyboard $keyboard,
         ?BusinessConnectionId $businessConnectionId,
     ): ?Message {
+        if ($target instanceof EphemeralMessage) {
+            $this->client->call(new M\EditEphemeralMessageMedia(...[
+                ...$this->ephemeral($target),
+                'media' => $this->sendMethods->media($media),
+                'replyMarkup' => $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
+            ]));
+
+            return null;
+        }
+
         return $this->edited($target, $this->client->call(new M\EditMessageMedia(...[
             'businessConnectionId' => $businessConnectionId?->value,
             'media' => $this->sendMethods->media($media),
@@ -180,39 +192,68 @@ final readonly class MessageAdapter implements MessageGateway
     }
 
     public function editText(
-        ChatMessage|InlineMessageId $target,
-        MessageText $text,
+        ChatMessage|InlineMessageId|EphemeralMessage $target,
+        MessageText|RichMessage $text,
         ?LinkPreviewOptions $linkPreview,
         ?InlineKeyboard $keyboard,
         ?BusinessConnectionId $businessConnectionId,
     ): ?Message {
-        return $this->edited($target, $this->client->call(new M\EditMessageText(...[
-            'businessConnectionId' => $businessConnectionId?->value,
-            ...$this->texts->text($text),
+        $fields = [
+            ...($text instanceof RichMessage ? ['richMessage' => $this->sendMethods->richMessage($text)] : $this->texts->text($text)),
             'linkPreviewOptions' => $linkPreview === null ? null : $this->sendMethods->linkPreview($linkPreview),
             'replyMarkup' => $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
+        ];
+
+        if ($target instanceof EphemeralMessage) {
+            $this->client->call(new M\EditEphemeralMessageText(...[...$this->ephemeral($target), ...$fields]));
+
+            return null;
+        }
+
+        return $this->edited($target, $this->client->call(new M\EditMessageText(...[
+            'businessConnectionId' => $businessConnectionId?->value,
+            ...$fields,
             ...$this->target($target),
         ])));
     }
 
     public function editCaption(
-        ChatMessage|InlineMessageId $target,
+        ChatMessage|InlineMessageId|EphemeralMessage $target,
         ?MessageText $caption,
         bool $captionAboveMedia,
         ?InlineKeyboard $keyboard,
         ?BusinessConnectionId $businessConnectionId,
     ): ?Message {
-        return $this->edited($target, $this->client->call(new M\EditMessageCaption(...[
-            'businessConnectionId' => $businessConnectionId?->value,
+        $fields = [
             ...$this->sendMethods->caption($caption),
             'showCaptionAboveMedia' => Flag::orNull($captionAboveMedia),
             'replyMarkup' => $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
+        ];
+
+        if ($target instanceof EphemeralMessage) {
+            $this->client->call(new M\EditEphemeralMessageCaption(...[...$this->ephemeral($target), ...$fields]));
+
+            return null;
+        }
+
+        return $this->edited($target, $this->client->call(new M\EditMessageCaption(...[
+            'businessConnectionId' => $businessConnectionId?->value,
+            ...$fields,
             ...$this->target($target),
         ])));
     }
 
-    public function editKeyboard(ChatMessage|InlineMessageId $target, ?InlineKeyboard $keyboard, ?BusinessConnectionId $businessConnectionId): ?Message
+    public function editKeyboard(ChatMessage|InlineMessageId|EphemeralMessage $target, ?InlineKeyboard $keyboard, ?BusinessConnectionId $businessConnectionId): ?Message
     {
+        if ($target instanceof EphemeralMessage) {
+            $this->client->call(new M\EditEphemeralMessageReplyMarkup(...[
+                ...$this->ephemeral($target),
+                'replyMarkup' => $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
+            ]));
+
+            return null;
+        }
+
         return $this->edited($target, $this->client->call(new M\EditMessageReplyMarkup(...[
             'businessConnectionId' => $businessConnectionId?->value,
             'replyMarkup' => $keyboard === null ? null : $this->keyboards->inlineKeyboard($keyboard),
@@ -312,6 +353,23 @@ final readonly class MessageAdapter implements MessageGateway
     private static function ids(array $ids): array
     {
         return array_map(static fn(W\MessageId $id): MessageId => new MessageId($id->messageId), $ids);
+    }
+
+    public function deleteEphemeral(EphemeralMessage $message): void
+    {
+        $this->client->call(new M\DeleteEphemeralMessage(...$this->ephemeral($message)));
+    }
+
+    /**
+     * @return array{chatId: int|string, receiverUserId: int, ephemeralMessageId: int}
+     */
+    private function ephemeral(EphemeralMessage $message): array
+    {
+        return [
+            'chatId' => $this->users->chat($message->chat),
+            'receiverUserId' => $message->receiver->value,
+            'ephemeralMessageId' => $message->id->value,
+        ];
     }
 
     /**

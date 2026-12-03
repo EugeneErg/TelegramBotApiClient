@@ -16,11 +16,14 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Document;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Photo;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PollContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\RichContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\Ephemeral;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PollMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\ButtonRow;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Caption;
@@ -53,6 +56,7 @@ use Throwable;
  * The library against the real Bot API. Needs TELEGRAM_BOT_TOKEN and TELEGRAM_TEST_CHAT_ID
  * (a chat where the bot may write, e.g. a private chat after /start); without them every test
  * is skipped, unless TELEGRAM_LIVE_REQUIRED=1, which turns missing variables into a failure.
+ * TELEGRAM_TEST_GROUP_ID, optional, enables the tests that need a group where the bot is an administrator.
  *
  * Every message a test sends is deleted afterwards; bot settings it touches are restored.
  */
@@ -226,6 +230,27 @@ final class LiveTelegramTest extends TestCase
         $stream->show(RichMessage::blocks([new Thinking(new PlainText('[live test] думаю'))]));
         $stream->show(RichMessage::html('<p>[live test] черновик</p>'));
         $this->keep($stream->finish(RichMessage::html('<p>[live test] готово</p>')));
+    }
+
+    /**
+     * Ephemeral messages need a group where the bot is an administrator (in a private chat Telegram
+     * answers BOT_NOT_ADMIN): set TELEGRAM_TEST_GROUP_ID to such a group that the test user is in.
+     */
+    public function testEphemeralMessageIsSentEditedAndDeleted(): void
+    {
+        $group = self::env('TELEGRAM_TEST_GROUP_ID');
+
+        if ($group === null || preg_match('/^-\d+$/D', $group) !== 1) {
+            self::markTestSkipped('TELEGRAM_TEST_GROUP_ID (a group where the bot is an administrator) is not set.');
+        }
+
+        $me = $this->chat->value;
+        $sent = $this->bot()->send(TextMessage::plain(self::PREFIX . 'только тебе'), new ChatId((int) $group), options: (new SendOptions())->ephemeral(Ephemeral::for($me)));
+        self::assertTrue($sent->isEphemeral());
+
+        $target = EphemeralMessage::of($sent, $me);
+        self::assertNull($this->bot()->editText($target, self::PREFIX . 'изменено'));
+        $this->bot()->delete($target);
     }
 
     public function testCommandsAreSetReadAndRemoved(): void

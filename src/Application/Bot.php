@@ -47,6 +47,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\DraftId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\Ephemeral;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
@@ -66,6 +68,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VideoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\EmojiReaction;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\PaidReaction;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\Reaction;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Invoice;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\PreCheckoutQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\PreCheckoutQueryId;
@@ -321,15 +324,15 @@ final readonly class Bot
     /**
      * @throws TelegramExceptionInterface
      *
-     * @return ($target is InlineMessageId ? null : Message)
+     * @return ($target is InlineMessageId|EphemeralMessage ? null : Message)
      */
     public function editText(
-        ChatMessage|Message|InlineMessageId $target,
-        MessageText|string $text,
+        ChatMessage|Message|InlineMessageId|EphemeralMessage $target,
+        MessageText|RichMessage|string $text,
         ?InlineKeyboard $keyboard = null,
         ?LinkPreviewOptions $linkPreview = null,
     ): ?Message {
-        return $this->messages->editText(self::target($target), MessageText::of($text), $linkPreview, $keyboard, self::businessConnectionOf($target));
+        return $this->messages->editText(self::editTarget($target), $text instanceof RichMessage ? $text : MessageText::of($text), $linkPreview, $keyboard, self::businessConnectionOf($target));
     }
 
     /**
@@ -337,15 +340,15 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      *
-     * @return ($target is InlineMessageId ? null : Message)
+     * @return ($target is InlineMessageId|EphemeralMessage ? null : Message)
      */
     public function editCaption(
-        ChatMessage|Message|InlineMessageId $target,
+        ChatMessage|Message|InlineMessageId|EphemeralMessage $target,
         MessageText|string|null $caption,
         ?InlineKeyboard $keyboard = null,
         bool $captionAboveMedia = false,
     ): ?Message {
-        return $this->messages->editCaption(self::target($target), $caption === null ? null : MessageText::of($caption), $captionAboveMedia, $keyboard, self::businessConnectionOf($target));
+        return $this->messages->editCaption(self::editTarget($target), $caption === null ? null : MessageText::of($caption), $captionAboveMedia, $keyboard, self::businessConnectionOf($target));
     }
 
     /**
@@ -353,11 +356,11 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      *
-     * @return ($target is InlineMessageId ? null : Message)
+     * @return ($target is InlineMessageId|EphemeralMessage ? null : Message)
      */
-    public function editKeyboard(ChatMessage|Message|InlineMessageId $target, ?InlineKeyboard $keyboard): ?Message
+    public function editKeyboard(ChatMessage|Message|InlineMessageId|EphemeralMessage $target, ?InlineKeyboard $keyboard): ?Message
     {
-        return $this->messages->editKeyboard(self::target($target), $keyboard, self::businessConnectionOf($target));
+        return $this->messages->editKeyboard(self::editTarget($target), $keyboard, self::businessConnectionOf($target));
     }
 
     /**
@@ -366,14 +369,14 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      *
-     * @return ($target is InlineMessageId ? null : Message)
+     * @return ($target is InlineMessageId|EphemeralMessage ? null : Message)
      */
     public function editMedia(
-        ChatMessage|Message|InlineMessageId $target,
+        ChatMessage|Message|InlineMessageId|EphemeralMessage $target,
         PhotoMessage|VideoMessage|AnimationMessage|AudioMessage|DocumentMessage $media,
         ?InlineKeyboard $keyboard = null,
     ): ?Message {
-        return $this->messages->editMedia(self::target($target), $media, $keyboard, self::businessConnectionOf($target));
+        return $this->messages->editMedia(self::editTarget($target), $media, $keyboard, self::businessConnectionOf($target));
     }
 
     /**
@@ -396,7 +399,7 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      *
-     * @return ($target is InlineMessageId ? null : Message)
+     * @return ($target is InlineMessageId|EphemeralMessage ? null : Message)
      */
     public function updateLiveLocation(ChatMessage|Message|InlineMessageId $target, LiveLocationUpdate|GeoPoint $location, ?InlineKeyboard $keyboard = null): ?Message
     {
@@ -413,7 +416,7 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      *
-     * @return ($target is InlineMessageId ? null : Message)
+     * @return ($target is InlineMessageId|EphemeralMessage ? null : Message)
      */
     public function stopLiveLocation(ChatMessage|Message|InlineMessageId $target, ?InlineKeyboard $keyboard = null): ?Message
     {
@@ -492,8 +495,14 @@ final readonly class Bot
     /**
      * @throws TelegramExceptionInterface
      */
-    public function delete(ChatMessage|Message $message): void
+    public function delete(ChatMessage|Message|EphemeralMessage $message): void
     {
+        if ($message instanceof EphemeralMessage) {
+            $this->messages->deleteEphemeral($message);
+
+            return;
+        }
+
         $address = self::address($message);
         $this->messages->delete($address->chat, [$address->messageId]);
     }
@@ -780,7 +789,15 @@ final readonly class Bot
 
     private function replyOptions(Message $to, SendOptions $options): SendOptions
     {
-        $options = $options->withReplyTo($options->replyTo ?? new ReplyTo($to->id));
+        if ($to->ephemeralId !== null) {
+            // A reply to an ephemeral message must itself be ephemeral; by default only its author sees it.
+            $author = $to->author();
+            $options = $options->ephemeral($options->ephemeral ?? ($author === null
+                ? throw new InvalidArgumentException('Replying to an ephemeral message without an author: pass SendOptions::ephemeral().')
+                : Ephemeral::for($author)));
+        }
+
+        $options = $options->withReplyTo($options->replyTo ?? new ReplyTo($to->ephemeralId ?? $to->id));
 
         if ($options->threadId === null && $to->isTopicMessage && $to->threadId !== null) {
             $options = $options->inThread($to->threadId);
@@ -841,7 +858,12 @@ final readonly class Bot
         return $target instanceof Message ? $target->reference() : $target;
     }
 
-    private static function businessConnectionOf(ChatMessage|Message|InlineMessageId $target): ?BusinessConnectionId
+    private static function editTarget(ChatMessage|Message|InlineMessageId|EphemeralMessage $target): ChatMessage|InlineMessageId|EphemeralMessage
+    {
+        return $target instanceof Message ? $target->reference() : $target;
+    }
+
+    private static function businessConnectionOf(ChatMessage|Message|InlineMessageId|EphemeralMessage $target): ?BusinessConnectionId
     {
         return $target instanceof Message ? $target->businessConnectionId : null;
     }

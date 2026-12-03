@@ -10,6 +10,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PlaceProvider;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich;
@@ -20,6 +21,7 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 use LogicException;
+use ReflectionClass;
 
 /**
  * Builds the Bot API method that sends the given content.
@@ -59,11 +61,22 @@ final readonly class SendMethodFactory
             'replyMarkup' => $markup === null ? null : $this->keyboards->markup($markup),
         ];
 
+        if ($options->ephemeral !== null && !self::canBeEphemeral($content)) {
+            UnsupportedOptions::reject($options, (new ReflectionClass($content))->getShortName(), UnsupportedOptions::EPHEMERAL);
+        }
+
+        $ephemeral = ['ephemeralMessageParameters' => $options->ephemeral === null ? null : new W\EphemeralMessageParameters(
+            $options->ephemeral->receiver?->value,
+            $options->ephemeral->callbackQuery?->value,
+            Flag::orNull($options->ephemeral->replaceCallbackMessage),
+        )];
+
         return match (true) {
             $content instanceof Outgoing\TextMessage => new M\SendMessage(...[
                 ...$this->texts->text($content->text),
                 'linkPreviewOptions' => $content->linkPreview === null ? null : $this->linkPreview($content->linkPreview),
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\PhotoMessage => new M\SendPhoto(...[
                 'photo' => $this->files->source($content->photo),
@@ -71,6 +84,7 @@ final readonly class SendMethodFactory
                 'showCaptionAboveMedia' => Flag::orNull($content->captionAboveMedia),
                 'hasSpoiler' => Flag::orNull($content->hasSpoiler),
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\VideoMessage => new M\SendVideo(...[
                 'video' => $this->files->source($content->video),
@@ -85,6 +99,7 @@ final readonly class SendMethodFactory
                 'hasSpoiler' => Flag::orNull($content->hasSpoiler),
                 'supportsStreaming' => Flag::orNull($content->supportsStreaming),
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\AnimationMessage => new M\SendAnimation(...[
                 'animation' => $this->files->source($content->animation),
@@ -96,6 +111,7 @@ final readonly class SendMethodFactory
                 'showCaptionAboveMedia' => Flag::orNull($content->captionAboveMedia),
                 'hasSpoiler' => Flag::orNull($content->hasSpoiler),
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\AudioMessage => new M\SendAudio(...[
                 'audio' => $this->files->source($content->audio),
@@ -105,6 +121,7 @@ final readonly class SendMethodFactory
                 'title' => $content->title,
                 'thumbnail' => $this->files->optionalUpload($content->thumbnail),
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\DocumentMessage => new M\SendDocument(...[
                 'document' => $this->files->source($content->document),
@@ -112,12 +129,14 @@ final readonly class SendMethodFactory
                 ...$this->caption($content->caption),
                 'disableContentTypeDetection' => Flag::orNull($content->disableContentTypeDetection),
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\VoiceMessage => new M\SendVoice(...[
                 'voice' => $this->files->source($content->voice),
                 ...$this->caption($content->caption),
                 'duration' => $content->duration?->seconds,
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\VideoNoteMessage => new M\SendVideoNote(...[
                 'videoNote' => $this->files->source($content->videoNote),
@@ -125,11 +144,13 @@ final readonly class SendMethodFactory
                 'length' => $content->length,
                 'thumbnail' => $this->files->optionalUpload($content->thumbnail),
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\StickerMessage => new M\SendSticker(...[
                 'sticker' => $this->files->source($content->sticker),
                 'emoji' => $content->emoji,
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\LocationMessage => new M\SendLocation(...[
                 'latitude' => $content->point->latitude,
@@ -139,6 +160,7 @@ final readonly class SendMethodFactory
                 'heading' => $content->heading,
                 'proximityAlertRadius' => $content->proximityAlertRadius,
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\VenueMessage => new M\SendVenue(...[
                 'latitude' => $content->point->latitude,
@@ -147,6 +169,7 @@ final readonly class SendMethodFactory
                 'address' => $content->address,
                 ...$this->places($content),
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\ContactMessage => new M\SendContact(...[
                 'phoneNumber' => $content->phoneNumber,
@@ -154,6 +177,7 @@ final readonly class SendMethodFactory
                 'lastName' => $content->lastName,
                 'vcard' => $content->vcard,
                 ...$common,
+                ...$ephemeral,
             ]),
             $content instanceof Outgoing\PollMessage => new M\SendPoll(...[
                 ...$this->poll($content),
@@ -193,6 +217,7 @@ final readonly class SendMethodFactory
             $content instanceof Outgoing\DeepLinkedInvoiceMessage => $this->invoice($content, $to, $markup, $options),
             $content instanceof Rich\RichMessage => new M\SendRichMessage(...[
                 ...$common,
+                ...$ephemeral,
                 'richMessage' => $this->richMessage($content),
             ]),
             $content instanceof Outgoing\DiceMessage => new M\SendDice(...[
@@ -201,6 +226,23 @@ final readonly class SendMethodFactory
             ]),
             default => throw new LogicException(sprintf('Unsupported outgoing content %s.', $content::class)),
         };
+    }
+
+    private static function canBeEphemeral(Outgoing\OutgoingContent $content): bool
+    {
+        return $content instanceof Outgoing\TextMessage
+            || $content instanceof Outgoing\PhotoMessage
+            || $content instanceof Outgoing\VideoMessage
+            || $content instanceof Outgoing\AnimationMessage
+            || $content instanceof Outgoing\AudioMessage
+            || $content instanceof Outgoing\DocumentMessage
+            || $content instanceof Outgoing\VoiceMessage
+            || $content instanceof Outgoing\VideoNoteMessage
+            || $content instanceof Outgoing\StickerMessage
+            || $content instanceof Outgoing\LocationMessage
+            || $content instanceof Outgoing\VenueMessage
+            || $content instanceof Outgoing\ContactMessage
+            || $content instanceof Rich\RichMessage;
     }
 
     private function invoice(Outgoing\InvoiceMessage|Outgoing\DeepLinkedInvoiceMessage $content, ChatReference $to, ?ReplyMarkup $markup, Outgoing\SendOptions $options): M\SendInvoice
@@ -264,6 +306,8 @@ final readonly class SendMethodFactory
 
     public function album(Outgoing\Album $album, ChatReference $to, Outgoing\SendOptions $options): M\SendMediaGroup
     {
+        UnsupportedOptions::reject($options, 'An album', UnsupportedOptions::EPHEMERAL);
+
         return new M\SendMediaGroup(
             chatId: $this->users->chat($to),
             media: array_map($this->albumItem(...), $album->items),
@@ -279,7 +323,7 @@ final readonly class SendMethodFactory
 
     public function forward(ChatMessage $message, ChatReference $to, Outgoing\SendOptions $options): M\ForwardMessage
     {
-        UnsupportedOptions::reject($options, 'A forwarded message', UnsupportedOptions::REPLY_TO, UnsupportedOptions::PAID_BROADCAST, UnsupportedOptions::BUSINESS_CONNECTION);
+        UnsupportedOptions::reject($options, 'A forwarded message', UnsupportedOptions::REPLY_TO, UnsupportedOptions::PAID_BROADCAST, UnsupportedOptions::BUSINESS_CONNECTION, UnsupportedOptions::EPHEMERAL);
 
         return new M\ForwardMessage(
             chatId: $this->users->chat($to),
@@ -294,7 +338,7 @@ final readonly class SendMethodFactory
 
     public function copy(ChatMessage $message, ChatReference $to, ?MessageText $caption, ?ReplyMarkup $markup, Outgoing\SendOptions $options): M\CopyMessage
     {
-        UnsupportedOptions::reject($options, 'A copied message', UnsupportedOptions::BUSINESS_CONNECTION);
+        UnsupportedOptions::reject($options, 'A copied message', UnsupportedOptions::BUSINESS_CONNECTION, UnsupportedOptions::EPHEMERAL);
 
         return new M\CopyMessage(...[
             'chatId' => $this->users->chat($to),
@@ -545,8 +589,13 @@ final readonly class SendMethodFactory
         $target = $replyTo->message;
 
         return new W\ReplyParameters(
-            messageId: $target instanceof ChatMessage ? $target->messageId->value : $target->value,
+            messageId: match (true) {
+                $target instanceof ChatMessage => $target->messageId->value,
+                $target instanceof EphemeralMessageId => null,
+                default => $target->value,
+            },
             chatId: $target instanceof ChatMessage ? $this->users->chat($target->chat) : null,
+            ephemeralMessageId: $target instanceof EphemeralMessageId ? $target->value : null,
             allowSendingWithoutReply: Flag::orNull($replyTo->allowWithoutReply),
             quote: $quote['text'] ?? null,
             quoteParseMode: $quote['parseMode'] ?? null,

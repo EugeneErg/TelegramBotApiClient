@@ -13,6 +13,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\DraftId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
@@ -73,8 +74,8 @@ interface MessageGateway
      * @return ($target is ChatMessage ? Message : null)
      */
     public function editText(
-        ChatMessage|InlineMessageId $target,
-        MessageText $text,
+        ChatMessage|InlineMessageId|EphemeralMessage $target,
+        MessageText|RichMessage $text,
         ?LinkPreviewOptions $linkPreview,
         ?InlineKeyboard $keyboard,
         ?BusinessConnectionId $businessConnectionId,
@@ -88,7 +89,7 @@ interface MessageGateway
      * @return ($target is ChatMessage ? Message : null)
      */
     public function editCaption(
-        ChatMessage|InlineMessageId $target,
+        ChatMessage|InlineMessageId|EphemeralMessage $target,
         ?MessageText $caption,
         bool $captionAboveMedia,
         ?InlineKeyboard $keyboard,
@@ -103,7 +104,7 @@ interface MessageGateway
      * @return ($target is ChatMessage ? Message : null)
      */
     public function editKeyboard(
-        ChatMessage|InlineMessageId $target,
+        ChatMessage|InlineMessageId|EphemeralMessage $target,
         ?InlineKeyboard $keyboard,
         ?BusinessConnectionId $businessConnectionId,
     ): ?Message;
@@ -135,7 +136,7 @@ interface MessageGateway
      * @throws TelegramExceptionInterface
      */
     public function editMedia(
-        ChatMessage|InlineMessageId $target,
+        ChatMessage|InlineMessageId|EphemeralMessage $target,
         PhotoMessage|VideoMessage|AnimationMessage|AudioMessage|DocumentMessage $media,
         ?InlineKeyboard $keyboard,
         ?BusinessConnectionId $businessConnectionId,
@@ -200,4 +201,9 @@ interface MessageGateway
      * @throws TelegramExceptionInterface
      */
     public function sendRichDraft(ChatId $chat, DraftId $draft, RichMessage $message, ?MessageThreadId $threadId, bool $canStop, bool $keepOnStop): void;
+
+    /**
+     * @throws TelegramExceptionInterface
+     */
+    public function deleteEphemeral(EphemeralMessage $message): void;
 }

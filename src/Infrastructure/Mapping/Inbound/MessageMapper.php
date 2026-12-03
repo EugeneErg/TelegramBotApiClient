@@ -9,6 +9,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Forum\TopicIconColor;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Forward;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InaccessibleMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
@@ -98,6 +99,7 @@ final readonly class MessageMapper
             hasProtectedContent: $message->hasProtectedContent ?? false,
             isFromOffline: $message->isFromOffline ?? false,
             keyboard: $keyboard,
+            ephemeralId: $message->ephemeralMessageId === null ? null : new EphemeralMessageId($message->ephemeralMessageId),
         );
     }
 
