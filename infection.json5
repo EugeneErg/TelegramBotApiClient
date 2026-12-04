@@ -1,0 +1,19 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": ["src"],
+        // Generated from the Bot API specification: covered by the generator's own tests.
+        "excludes": ["Infrastructure/Raw", "Infrastructure/Serialization/GeneratedSchema.php"]
+    },
+    "timeout": 30,
+    "logs": {
+        "text": "var/infection/infection.log",
+        "summary": "var/infection/summary.log",
+        "html": "var/infection/infection.html"
+    },
+    "mutators": {
+        "@default": true
+    },
+    "testFramework": "phpunit",
+    "testFrameworkOptions": "--testsuite=unit,integration"
+}

@@ -5,3 +5,4 @@
 /phpstan.neon.dist export-ignore
 /phpunit.xml.dist export-ignore
 /.editorconfig export-ignore
+/infection.json5 export-ignore
