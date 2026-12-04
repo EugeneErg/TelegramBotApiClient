@@ -333,7 +333,7 @@ final readonly class SendMethodFactory
     private function suggestedPost(SuggestedPost $post): W\SuggestedPostParameters
     {
         return new W\SuggestedPostParameters(
-            $post->price === null ? null : new W\SuggestedPostPrice($post->price->getCurrency()->getCode(), (int) $post->price->getAmount()),
+            $post->price === null ? null : new W\SuggestedPostPrice($post->price->currency->code, $post->price->amount),
             $post->publishAt?->getTimestamp(),
         );
     }

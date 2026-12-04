@@ -6,10 +6,10 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
 
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Invoice;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\LabeledPrice;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\ProviderInvoice;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\ShippingOption;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
-use Money\Money;
 
 /**
  * @internal
@@ -35,10 +35,10 @@ final readonly class InvoiceMapper
             'payload' => $invoice->payload()->value,
             // Payments in Telegram Stars are marked by an empty provider token.
             'providerToken' => $provider?->providerToken->value() ?? '',
-            'currency' => $invoice->currency()->getCode(),
+            'currency' => $invoice->currency()->code,
             'prices' => $this->prices($invoice->prices()),
-            'maxTipAmount' => $provider?->maxTip === null ? null : self::amount($provider->maxTip),
-            'suggestedTipAmounts' => $provider === null || $provider->suggestedTips === [] ? null : array_map(self::amount(...), $provider->suggestedTips),
+            'maxTipAmount' => $provider?->maxTip === null ? null : $provider->maxTip->amount,
+            'suggestedTipAmounts' => $provider === null || $provider->suggestedTips === [] ? null : array_map(static fn(Money $tip): int => $tip->amount, $provider->suggestedTips),
             'providerData' => $provider?->providerData,
             'photoUrl' => $photo?->url->value,
             'photoSize' => $photo?->sizeInBytes,
@@ -66,11 +66,7 @@ final readonly class InvoiceMapper
      */
     private function prices(array $prices): array
     {
-        return array_map(static fn(LabeledPrice $price): W\LabeledPrice => new W\LabeledPrice($price->label, self::amount($price->amount)), $prices);
+        return array_map(static fn(LabeledPrice $price): W\LabeledPrice => new W\LabeledPrice($price->label, $price->amount->amount), $prices);
     }
 
-    private static function amount(Money $money): int
-    {
-        return (int) $money->getAmount();
-    }
 }

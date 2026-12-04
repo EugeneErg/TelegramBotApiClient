@@ -56,7 +56,7 @@ final class ServiceEventsTest extends TestCase
 
         $paid = $this->content(['paid_message_price_changed' => ['paid_message_star_count' => 3]]);
         self::assertInstanceOf(Service\PaidMessagePriceChanged::class, $paid);
-        self::assertSame('3', $paid->price->getAmount());
+        self::assertSame(3, $paid->price->amount);
 
         self::assertInstanceOf(Service\PaidMessagesWaived::class, $this->content(['paid_messages_waived' => []]));
     }
@@ -98,7 +98,7 @@ final class ServiceEventsTest extends TestCase
     {
         $message = Mappers::messages()->message(Wire::hydrate(Fixtures::message(1, ['text' => 'Ad', 'is_paid_post' => true, 'paid_star_count' => 7]), W\Message::class));
         self::assertTrue($message->paidPost);
-        self::assertSame('7', $message->paidPrice?->getAmount());
+        self::assertSame(7, $message->paidPrice?->amount);
     }
 
     /**

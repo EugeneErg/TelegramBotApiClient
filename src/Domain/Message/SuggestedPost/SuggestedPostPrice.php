@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost;
 
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Stars;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Ton;
 use InvalidArgumentException;
-use Money\Money;
 
 /**
  * @internal checks a suggested post price: 5-100000 Stars or 0.01-10000 TON
@@ -16,7 +16,7 @@ final class SuggestedPostPrice
 {
     public static function check(Money $price): Money
     {
-        $amount = (int) $price->getAmount();
+        $amount = $price->amount;
 
         if (Stars::isStars($price)) {
             if ($amount < 5 || $amount > 100_000) {
@@ -34,6 +34,6 @@ final class SuggestedPostPrice
             return $price;
         }
 
-        throw new InvalidArgumentException(sprintf('A suggested post is paid in Stars or TON, not %s.', $price->getCurrency()->getCode()));
+        throw new InvalidArgumentException(sprintf('A suggested post is paid in Stars or TON, not %s.', $price->currency->code));
     }
 }

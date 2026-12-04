@@ -6,7 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service;
 
 use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
-use Money\Money;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 
 /**
  * A suggested post was approved and will be published at $publishAt. $post is the suggested post, when Telegram includes it.

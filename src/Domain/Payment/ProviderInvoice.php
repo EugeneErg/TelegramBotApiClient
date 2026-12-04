@@ -6,15 +6,13 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Payment;
 
 use InvalidArgumentException;
 use JsonException;
-use Money\Currency;
-use Money\Money;
 
 /**
  * An invoice paid through a payment provider connected in @BotFather.
  *
- *     ProviderInvoice::create($token, 'T-shirt', 'Black, size M', 'order-42', new LabeledPrice('T-shirt', Money::EUR(1990)))
+ *     ProviderInvoice::create($token, 'T-shirt', 'Black, size M', 'order-42', new LabeledPrice('T-shirt', Money::of(1990, 'EUR')))
  *         ->requestShippingAddress()
- *         ->withTips(Money::EUR(500), Money::EUR(100), Money::EUR(200));
+ *         ->withTips(Money::of(500, 'EUR'), Money::of(100, 'EUR'), Money::of(200, 'EUR'));
  */
 final readonly class ProviderInvoice implements Invoice
 {
@@ -35,14 +33,14 @@ final readonly class ProviderInvoice implements Invoice
         public bool $isFlexible = false,
         public ?string $providerData = null,
     ) {
-        $currency = $prices[0]->amount->getCurrency();
+        $currency = $prices[0]->amount->currency;
 
         if (Stars::isStars($currency)) {
             throw new InvalidArgumentException('Use StarsInvoice for payments in Telegram Stars.');
         }
 
         foreach ([...array_map(static fn(LabeledPrice $price): Money => $price->amount, $prices), ...($maxTip === null ? [] : [$maxTip]), ...$suggestedTips] as $money) {
-            if (!$money->getCurrency()->equals($currency)) {
+            if (!$money->currency->equals($currency)) {
                 throw new InvalidArgumentException('All prices and tips of an invoice must be in the same currency.');
             }
         }
@@ -143,7 +141,7 @@ final readonly class ProviderInvoice implements Invoice
 
     public function currency(): Currency
     {
-        return $this->prices[0]->amount->getCurrency();
+        return $this->prices[0]->amount->currency;
     }
 
     public function prices(): array

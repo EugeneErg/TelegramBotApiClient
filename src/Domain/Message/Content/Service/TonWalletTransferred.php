@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service;
 
-use Money\Money;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 
 /**
  * TON were transferred to or from the user's wallet.
