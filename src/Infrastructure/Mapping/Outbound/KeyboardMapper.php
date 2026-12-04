@@ -36,7 +36,6 @@ final readonly class KeyboardMapper
             ),
             $markup instanceof Reply\RemoveKeyboard => new W\ReplyKeyboardRemove(true, Flag::orNull($markup->selective)),
             $markup instanceof Reply\ForceReply => new W\ForceReply(true, $markup->placeholder?->value, Flag::orNull($markup->selective)),
-            default => throw new LogicException(sprintf('Unsupported reply markup %s.', $markup::class)),
         };
     }
 
@@ -86,7 +85,6 @@ final readonly class KeyboardMapper
             $button instanceof Inline\CopyTextButton => ['copyText' => new W\CopyTextButton($button->textToCopy)],
             $button instanceof Inline\GameButton => ['callbackGame' => new W\CallbackGame()],
             $button instanceof Inline\PayButton => ['pay' => true],
-            default => throw new LogicException(sprintf('Unsupported inline button %s.', $button::class)),
         }]);
     }
 
@@ -131,7 +129,6 @@ final readonly class KeyboardMapper
                 $button->suggestedName,
                 $button->suggestedUsername,
             )],
-            default => throw new LogicException(sprintf('Unsupported keyboard button %s.', $button::class)),
         }]);
     }
 }

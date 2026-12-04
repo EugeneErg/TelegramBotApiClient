@@ -118,6 +118,26 @@ final class PaymentMappingTest extends TestCase
         ], $this->payload(new DeepLinkedInvoiceMessage($invoice, 'shirt')));
     }
 
+    public function testProviderInvoiceAskingForNameAndPhone(): void
+    {
+        $invoice = ProviderInvoice::create('provider-token', 'T-shirt', 'Black', 'order-42', new LabeledPrice('T-shirt', Money::EUR(1990)))
+            ->requestName()
+            ->requestPhoneNumber(shareWithProvider: true);
+
+        self::assertSame([
+            'chat_id' => 1,
+            'title' => 'T-shirt',
+            'description' => 'Black',
+            'payload' => 'order-42',
+            'provider_token' => 'provider-token',
+            'currency' => 'EUR',
+            'prices' => [['label' => 'T-shirt', 'amount' => 1990]],
+            'need_name' => true,
+            'need_phone_number' => true,
+            'send_phone_number_to_provider' => true,
+        ], $this->payload(new InvoiceMessage($invoice)));
+    }
+
     public function testInvoiceRejectsBusinessConnection(): void
     {
         $this->expectException(InvalidArgumentException::class);

@@ -153,6 +153,21 @@ final class InlineMappingTest extends TestCase
         ], $results);
     }
 
+    public function testMediaByUrlWithOnlyRequiredFields(): void
+    {
+        self::assertSame([
+            ['type' => 'gif', 'id' => 'g', 'gif_url' => 'https://e.com/a.gif', 'thumbnail_url' => 'https://e.com/t.jpg'],
+            ['type' => 'audio', 'id' => 'au', 'audio_url' => 'https://e.com/a.mp3', 'title' => 'Song'],
+            ['type' => 'voice', 'id' => 'vo', 'voice_url' => 'https://e.com/v.ogg', 'title' => 'Note'],
+            ['type' => 'location', 'id' => 'l', 'latitude' => 1.5, 'longitude' => 2.5, 'title' => 'Here'],
+        ], $this->results(
+            Result\Gif::fromUrl('g', 'https://e.com/a.gif', 'https://e.com/t.jpg'),
+            Result\Audio::fromUrl('au', 'https://e.com/a.mp3', 'Song'),
+            Result\Voice::fromUrl('vo', 'https://e.com/v.ogg', 'Note'),
+            new Result\Location('l', 'Here', new LocationMessage(new GeoPoint(1.5, 2.5))),
+        ));
+    }
+
     public function testPlacesContactsAndGames(): void
     {
         $location = new LocationMessage(new GeoPoint(1.5, 2.5), livePeriod: Duration::minutes(10), heading: 90);

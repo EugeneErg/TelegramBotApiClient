@@ -56,6 +56,17 @@ final class SuggestedPostsTest extends TestCase
         self::assertEquals(new W\SuggestedPostParameters(new W\SuggestedPostPrice('XTR', 50), 1_800_000_000), $call->suggestedPostParameters);
     }
 
+    public function testSuggestingAFreePostWithoutADate(): void
+    {
+        $client = $this->client();
+
+        Gateways::bot($client)->send(TextMessage::plain('Пост'), new ChatId(-100), options: (new SendOptions())->suggestingPost(new SuggestedPost()));
+
+        $call = $client->lastCall();
+        self::assertInstanceOf(M\SendMessage::class, $call);
+        self::assertEquals(new W\SuggestedPostParameters(), $call->suggestedPostParameters);
+    }
+
     public function testDirectMessagesTopicReachesEveryKindThatHasIt(): void
     {
         $client = $this->client();

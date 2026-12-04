@@ -10,6 +10,8 @@ use InvalidArgumentException;
 
 /**
  * A button of an inline keyboard. Each kind of button does exactly one thing.
+ *
+ * @phpstan-sealed CallbackButton|ChosenChatInlineQueryButton|CopyTextButton|GameButton|LoginButton|PayButton|SwitchInlineQueryButton|UnsupportedButton|UrlButton|WebAppButton
  */
 abstract readonly class InlineButton
 {

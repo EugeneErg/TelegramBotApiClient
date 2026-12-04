@@ -9,7 +9,6 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatUsername;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
-use LogicException;
 
 /**
  * @internal
@@ -21,7 +20,6 @@ final readonly class UserMapper
         return match (true) {
             $chat instanceof ChatId => $chat->value,
             $chat instanceof ChatUsername => $chat->withAt(),
-            default => throw new LogicException(sprintf('Unsupported chat reference %s.', $chat::class)),
         };
     }
 

@@ -22,7 +22,6 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
-use LogicException;
 
 /**
  * @internal
@@ -63,7 +62,6 @@ final readonly class UserAdapter implements UserGateway
             $error instanceof Passport\TranslationFileError => new W\PassportElementErrorTranslationFile($type, $error->fileHash, $error->message),
             $error instanceof Passport\TranslationFilesError => new W\PassportElementErrorTranslationFiles($type, $error->fileHashes, $error->message),
             $error instanceof Passport\UnspecifiedError => new W\PassportElementErrorUnspecified($type, $error->elementHash, $error->message),
-            default => throw new LogicException(sprintf('Unsupported Passport error %s.', $error::class)),
         };
     }
 

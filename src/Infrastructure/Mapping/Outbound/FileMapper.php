@@ -9,7 +9,6 @@ use EugeneErg\TelegramBotApiClient\Domain\File\FileSource;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\File\RemoteFile;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
-use LogicException;
 
 /**
  * @internal
@@ -22,7 +21,6 @@ final readonly class FileMapper
             $source instanceof FileId => $source->value,
             $source instanceof RemoteFile => $source->url->value,
             $source instanceof LocalFile => $this->upload($source),
-            default => throw new LogicException(sprintf('Unsupported file source %s.', $source::class)),
         };
     }
 

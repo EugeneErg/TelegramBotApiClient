@@ -110,7 +110,6 @@ final readonly class BotSettingsAdapter implements BotSettingsGateway
             $button instanceof Bot\CommandsMenuButton => new W\MenuButtonCommands(),
             $button instanceof Bot\WebAppMenuButton => new W\MenuButtonWebApp($button->text, new W\WebAppInfo($button->url->value)),
             $button instanceof Bot\DefaultMenuButton => new W\MenuButtonDefault(),
-            default => throw new LogicException(sprintf('Unsupported menu button %s.', $button::class)),
         }));
     }
 

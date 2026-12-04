@@ -73,7 +73,7 @@ final readonly class InlineMapper
                 : new W\InlineQueryResultPhoto(...[
                     'id' => $id,
                     'photoUrl' => $result->photo->value,
-                    'thumbnailUrl' => self::required($result->thumbnail?->value),
+                    'thumbnailUrl' => self::required($result->thumbnail)->value,
                     'photoWidth' => $result->width,
                     'photoHeight' => $result->height,
                     'title' => $result->title,
@@ -99,7 +99,7 @@ final readonly class InlineMapper
                     'gifWidth' => $result->width,
                     'gifHeight' => $result->height,
                     'gifDuration' => $result->duration?->seconds,
-                    'thumbnailUrl' => self::required($result->thumbnail?->value),
+                    'thumbnailUrl' => self::required($result->thumbnail)->value,
                     'thumbnailMimeType' => $result->thumbnailFormat?->value,
                     'title' => $result->title,
                     ...$this->send->caption($result->caption),
@@ -123,7 +123,7 @@ final readonly class InlineMapper
                     'mpeg4Width' => $result->width,
                     'mpeg4Height' => $result->height,
                     'mpeg4Duration' => $result->duration?->seconds,
-                    'thumbnailUrl' => self::required($result->thumbnail?->value),
+                    'thumbnailUrl' => self::required($result->thumbnail)->value,
                     'thumbnailMimeType' => $result->thumbnailFormat?->value,
                     'title' => $result->title,
                     ...$this->send->caption($result->caption),
@@ -146,7 +146,7 @@ final readonly class InlineMapper
                     'id' => $id,
                     'videoUrl' => $result->video->value,
                     'mimeType' => $result->embedded ? 'text/html' : 'video/mp4',
-                    'thumbnailUrl' => self::required($result->thumbnail?->value),
+                    'thumbnailUrl' => self::required($result->thumbnail)->value,
                     'title' => $result->title,
                     ...$this->send->caption($result->caption),
                     'showCaptionAboveMedia' => Flag::orNull($result->captionAboveMedia),
@@ -255,7 +255,6 @@ final readonly class InlineMapper
                 ...self::thumbnail($result->thumbnail),
             ]),
             $result instanceof Result\Game => new W\InlineQueryResultGame(id: $id, gameShortName: $result->shortName, replyMarkup: $keyboard),
-            default => throw new LogicException(sprintf('Unsupported inline result %s.', $result::class)),
         };
     }
 
@@ -295,7 +294,6 @@ final readonly class InlineMapper
                 : new W\InputRichMessageContent($this->send->richMessage($content)),
             $content instanceof WidgetMessage => new W\InputWidgetMessageContent(...$this->send->widget($content)),
             $content instanceof SharedWidgetMessage => new W\InputSharedWidgetMessageContent(...$this->send->sharedWidget($content)),
-            default => throw new LogicException(sprintf('Unsupported inline message content %s.', $content::class)),
         };
     }
 

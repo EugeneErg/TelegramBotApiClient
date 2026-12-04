@@ -24,7 +24,6 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
-use LogicException;
 use ReflectionClass;
 
 /**
@@ -265,7 +264,6 @@ final readonly class SendMethodFactory
                 ...$common,
                 ...$direct,
             ]),
-            default => throw new LogicException(sprintf('Unsupported outgoing content %s.', $content::class)),
         };
     }
 
@@ -415,7 +413,6 @@ final readonly class SendMethodFactory
                 duration: $item->duration?->seconds,
                 supportsStreaming: Flag::orNull($item->supportsStreaming),
             ),
-            default => throw new LogicException(sprintf('Unsupported paid media %s.', $item::class)),
         };
     }
 
@@ -672,7 +669,6 @@ final readonly class SendMethodFactory
             $media instanceof Outgoing\AnimationMessage => $this->animation($media),
             $media instanceof Outgoing\LocationMessage => $this->locationMedia($media),
             $media instanceof Outgoing\VenueMessage => $this->venueMedia($media),
-            default => throw new LogicException(sprintf('Unsupported poll media %s.', $media::class)),
         };
     }
 
@@ -687,7 +683,6 @@ final readonly class SendMethodFactory
             $media instanceof Outgoing\VenueMessage => $this->venueMedia($media),
             $media instanceof Outgoing\StickerMessage => new W\InputMediaSticker($this->files->source($media->sticker), $media->emoji),
             $media instanceof Outgoing\LinkAttachment => new W\InputMediaLink($media->url->value),
-            default => throw new LogicException(sprintf('Unsupported poll option media %s.', $media::class)),
         };
     }
 

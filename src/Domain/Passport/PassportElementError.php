@@ -10,6 +10,8 @@ use ReflectionClass;
 /**
  * An error in an element of Telegram Passport data the user submitted. The user cannot submit
  * the data again until the erroneous part changes. Each kind accepts only the sections Telegram allows for it.
+ *
+ * @phpstan-sealed DataFieldError|FileError|FilesError|FrontSideError|ReverseSideError|SelfieError|TranslationFileError|TranslationFilesError|UnspecifiedError
  */
 abstract readonly class PassportElementError
 {

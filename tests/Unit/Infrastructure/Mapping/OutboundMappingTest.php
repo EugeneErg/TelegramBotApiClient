@@ -166,6 +166,13 @@ final class OutboundMappingTest extends TestCase
             oneTime: true,
             placeholder: new InputFieldPlaceholder('Choose'),
         ))));
+        self::assertSame(
+            ['keyboard' => [[['text' => 'Where', 'request_location' => true], ['text' => 'App', 'web_app' => ['url' => 'https://example.com/app']], ['text' => 'Poll', 'request_poll' => []]]]],
+            Wire::normalize($keyboards->markup(new Reply\ReplyKeyboard(
+                [[new Reply\RequestLocationButton('Where'), new Reply\WebAppButton('App', 'https://example.com/app'), new Reply\RequestPollButton('Poll')]],
+                resize: false,
+            ))),
+        );
         self::assertSame(['remove_keyboard' => true, 'selective' => true], Wire::normalize($keyboards->markup(new Reply\RemoveKeyboard(true))));
         self::assertSame(['force_reply' => true], Wire::normalize($keyboards->markup(new Reply\ForceReply())));
     }

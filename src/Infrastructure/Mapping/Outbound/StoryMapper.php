@@ -7,7 +7,6 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
 use EugeneErg\TelegramBotApiClient\Domain\Story;
 use EugeneErg\TelegramBotApiClient\Domain\Story\Area;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
-use LogicException;
 
 /**
  * @internal
@@ -30,7 +29,6 @@ final readonly class StoryMapper
                 $media->coverAt,
                 Flag::orNull($media->animation),
             ),
-            default => throw new LogicException(sprintf('Unsupported story media %s.', $media::class)),
         };
     }
 
@@ -70,7 +68,6 @@ final readonly class StoryMapper
                 $kind instanceof Area\LinkArea => new W\StoryAreaTypeLink($kind->url->value),
                 $kind instanceof Area\WeatherArea => new W\StoryAreaTypeWeather($kind->temperature, $kind->emoji, $kind->backgroundColor),
                 $kind instanceof Area\UniqueGiftArea => new W\StoryAreaTypeUniqueGift($kind->giftName),
-                default => throw new LogicException(sprintf('Unsupported story area %s.', $kind::class)),
             },
         );
     }

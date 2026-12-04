@@ -17,13 +17,26 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Ephemeral\EphemeralMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AnimationMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AudioMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ContactMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DiceMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\LivePhotoMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\LocationMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\OutgoingContent;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PollMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ReplyTo;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\StickerMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VenueMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VideoMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VideoNoteMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VoiceMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
@@ -56,6 +69,38 @@ final class EphemeralMessagesTest extends TestCase
 
         $bot->send(TextMessage::plain('всем'), new ChatId(-100));
         self::assertNull($this->lastSend($client)->ephemeralMessageParameters);
+    }
+
+    /**
+     * @return iterable<string, array{OutgoingContent}>
+     */
+    public static function ephemeral(): iterable
+    {
+        $file = new FileId('f');
+
+        yield 'text' => [TextMessage::plain('x')];
+        yield 'photo' => [new PhotoMessage($file)];
+        yield 'video' => [new VideoMessage($file)];
+        yield 'live photo' => [new LivePhotoMessage($file, $file)];
+        yield 'animation' => [new AnimationMessage($file)];
+        yield 'audio' => [new AudioMessage($file)];
+        yield 'document' => [new DocumentMessage($file)];
+        yield 'voice' => [new VoiceMessage($file)];
+        yield 'video note' => [new VideoNoteMessage($file)];
+        yield 'sticker' => [new StickerMessage($file)];
+        yield 'location' => [new LocationMessage(new GeoPoint(1, 2))];
+        yield 'venue' => [new VenueMessage(new GeoPoint(1, 2), 'Cafe', 'Street')];
+        yield 'contact' => [new ContactMessage('+100', 'Ann')];
+        yield 'rich' => [RichMessage::html('<p>x</p>')];
+    }
+
+    #[DataProvider('ephemeral')]
+    public function testKindsWithEphemeralSupportCarryTheParameters(OutgoingContent $content): void
+    {
+        $method = Mappers::sendMethods()->send($content, new ChatId(-100), null, (new SendOptions())->ephemeral(Ephemeral::for(7)));
+
+        self::assertTrue(property_exists($method, 'ephemeralMessageParameters'));
+        self::assertEquals(new W\EphemeralMessageParameters(7), $method->ephemeralMessageParameters);
     }
 
     /**

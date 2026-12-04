@@ -8,6 +8,8 @@ use InvalidArgumentException;
 
 /**
  * A special part of a text (bold, link, mention, ...). Offset and length are in UTF-16 code units.
+ *
+ * @phpstan-sealed BankCardNumber|Blockquote|Bold|BotCommand|Cashtag|Code|CustomEmoji|Email|ExpandableBlockquote|FormattedDateTime|Hashtag|Italic|Mention|PhoneNumber|Pre|Spoiler|Strikethrough|TextLink|TextMention|TonAddress|Underline|UnknownEntity|UrlLink
  */
 abstract readonly class MessageEntity
 {
