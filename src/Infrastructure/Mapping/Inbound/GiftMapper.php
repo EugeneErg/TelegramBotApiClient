@@ -91,7 +91,7 @@ final readonly class GiftMapper
                 $gift->transferStarCount,
                 $gift->nextTransferDate === null ? null : UserMapper::date($gift->nextTransferDate),
             ),
-            default => throw MappingException::because(sprintf('Unknown owned gift %s.', $gift::class)),
+            $gift instanceof W\UnknownOwnedGift => throw MappingException::unknown('owned gift', $gift),
         };
     }
 
