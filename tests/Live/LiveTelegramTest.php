@@ -327,7 +327,7 @@ final class LiveTelegramTest extends TestCase
         }
 
         $this->expectException(UnauthorizedException::class);
-        Telegram::create('123456:' . str_repeat('A', 35), maxAttempts: 1)->bot()->me();
+        Telegram::create('123456:' . str_repeat('A', 35))->bot()->me();
     }
 
     private function bot(): Bot

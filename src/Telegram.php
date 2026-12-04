@@ -64,7 +64,9 @@ final class Telegram
      * @param string $baseUrl a self-hosted Bot API server, if any
      * @param bool $testEnvironment use the Telegram test environment
      * @param bool $allowLocalFiles read files by absolute path (self-hosted server started with --local)
-     * @param int<1, max> $maxAttempts attempts for requests that are safe to repeat
+     * @param int<1, max> $maxAttempts attempts for requests that are safe to repeat: a 429 for any method,
+     *                                 5xx and network errors for reading methods. 1 (the default) never repeats
+     *                                 and never sleeps: the exception says what happened and the application decides
      */
     public static function create(
         BotToken|string $token,
@@ -75,7 +77,7 @@ final class Telegram
         string $baseUrl = ApiEndpoint::DEFAULT_BASE_URL,
         bool $testEnvironment = false,
         bool $allowLocalFiles = false,
-        int $maxAttempts = 3,
+        int $maxAttempts = 1,
         Sleeper $sleeper = new SystemSleeper(),
     ): self {
         $token = is_string($token) ? BotToken::fromString($token) : $token;

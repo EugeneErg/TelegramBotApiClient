@@ -128,12 +128,26 @@ final class TelegramEndToEndTest extends TestCase
         self::assertInstanceOf(MessageReceived::class, $updates[0]->event);
     }
 
-    public function testFloodControlIsWaitedOutAndReported(): void
+    public function testFloodControlIsReportedWithoutWaitingByDefault(): void
     {
         $sleeper = new FakeSleeper();
 
         try {
             $this->telegram($sleeper)->bot()->send(new DiceMessage(), new ChatId(42));
+            self::fail('Exception expected');
+        } catch (TooManyRequestsException $exception) {
+            self::assertSame(3, $exception->getRetryAfterSeconds());
+            self::assertSame([], $sleeper->slept);
+        }
+    }
+
+    public function testFloodControlIsWaitedOutWhenRetriesAreEnabled(): void
+    {
+        $sleeper = new FakeSleeper();
+        $telegram = Telegram::create(Fixtures::TOKEN, $this->httpClient(), baseUrl: self::$baseUrl, maxAttempts: 3, sleeper: $sleeper);
+
+        try {
+            $telegram->bot()->send(new DiceMessage(), new ChatId(42));
             self::fail('Exception expected');
         } catch (TooManyRequestsException $exception) {
             self::assertSame(3, $exception->getRetryAfterSeconds());
@@ -151,7 +165,7 @@ final class TelegramEndToEndTest extends TestCase
 
     public function testTimeoutDoesNotLeakToken(): void
     {
-        $telegram = Telegram::create(Fixtures::TOKEN, $this->httpClient(0.5), baseUrl: self::$baseUrl, maxAttempts: 1, sleeper: new FakeSleeper());
+        $telegram = Telegram::create(Fixtures::TOKEN, $this->httpClient(0.5), baseUrl: self::$baseUrl, sleeper: new FakeSleeper());
 
         try {
             $telegram->raw()->close();
@@ -169,7 +183,7 @@ final class TelegramEndToEndTest extends TestCase
         $address = stream_socket_get_name($socket, false);
         fclose($socket);
 
-        $telegram = Telegram::create(Fixtures::TOKEN, $this->httpClient(), baseUrl: 'http://' . $address, maxAttempts: 1, sleeper: new FakeSleeper());
+        $telegram = Telegram::create(Fixtures::TOKEN, $this->httpClient(), baseUrl: 'http://' . $address, sleeper: new FakeSleeper());
 
         $this->expectException(RequestNotSentException::class);
         $telegram->raw()->close();
