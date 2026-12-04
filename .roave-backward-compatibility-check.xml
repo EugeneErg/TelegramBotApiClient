@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<roave-bc-check
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="vendor/roave/backward-compatibility-check/Resources/schema.xsd">
+    <baseline>
+        <!-- Raw mirrors the Bot API one to one and changes with it; see README, "Versioning and compatibility". -->
+        <ignored-regex>#Infrastructure\\Raw\\#</ignored-regex>
+    </baseline>
+</roave-bc-check>

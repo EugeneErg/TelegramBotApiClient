@@ -1,0 +1,31 @@
+name: Backward compatibility
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  bc-check:
+    name: public API against the latest release
+    # A deliberate break is labelled; the next release is then a major one (or a minor one before 1.0).
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'breaking-change') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer
+
+      - run: composer install --no-interaction --no-progress
+
+      - run: composer global require --no-interaction --no-progress roave/backward-compatibility-check:^8.27
+
+      - run: "$(composer global config bin-dir --absolute --quiet)/roave-backward-compatibility-check --format=github-actions"
