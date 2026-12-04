@@ -117,28 +117,106 @@ final class InitDataValidatorTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{string, string}>
      */
     public static function malformed(): iterable
     {
-        yield 'empty' => [''];
-        yield 'no hash' => ['auth_date=1'];
-        yield 'repeated field' => ['auth_date=1&auth_date=2&hash=00'];
+        yield 'empty' => ['', 'no hash'];
+        yield 'no hash' => ['auth_date=1', 'no hash'];
+        yield 'repeated field' => ['auth_date=1&auth_date=2&hash=00', 'field "auth_date" is repeated'];
     }
 
     #[DataProvider('malformed')]
-    public function testRejectsMalformedData(string $initData): void
+    public function testRejectsMalformedData(string $initData, string $reason): void
     {
-        $this->expectException(InvalidInitDataException::class);
+        $this->expectExceptionObject(InvalidInitDataException::malformed($reason . '.'));
         InitDataValidator::forBot(BotToken::fromString('123:abc'))->validate($initData, null);
     }
 
-    public function testRejectsSignedButBrokenFields(): void
+    public function testHashIsComparedExactly(): void
+    {
+        $this->expectExceptionObject(InvalidInitDataException::signatureMismatch());
+        InitDataValidator::forBot(BotToken::fromString(self::SIGNED_TOKEN))
+            ->validate(str_replace('hash=c501b71e', 'hash=C501B71E', self::SIGNED), null);
+    }
+
+    public function testThirdPartyCheckNeedsASignature(): void
+    {
+        $this->expectExceptionObject(InvalidInitDataException::malformed('no signature.'));
+        InitDataValidator::forThirdParty(self::THIRD_PARTY_BOT)->validate('auth_date=1&hash=00', null);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, string>, string}>
+     */
+    public static function brokenSignedFields(): iterable
+    {
+        yield 'no auth_date' => [['query_id' => 'q'], 'no auth_date.'];
+        yield 'letters after digits' => [['auth_date' => '1a'], 'auth_date is not a number.'];
+        yield 'letters before digits' => [['auth_date' => 'a1'], 'auth_date is not a number.'];
+        yield 'trailing newline' => [['auth_date' => "1\n"], 'auth_date is not a number.'];
+        yield 'user is not JSON' => [['auth_date' => '1', 'user' => '{'], 'user is not JSON.'];
+        yield 'user is a list' => [['auth_date' => '1', 'user' => '[1]'], 'user is not an object.'];
+        yield 'user without id' => [['auth_date' => '1', 'user' => '{"first_name":"Ann"}'], 'a user has no id or first name.'];
+        yield 'user without name' => [['auth_date' => '1', 'user' => '{"id":7}'], 'a user has no id or first name.'];
+        yield 'chat without id' => [['auth_date' => '1', 'chat' => '{"type":"group","title":"T"}'], 'a chat has no id, type or title.'];
+        yield 'chat without type' => [['auth_date' => '1', 'chat' => '{"id":1,"title":"T"}'], 'a chat has no id, type or title.'];
+        yield 'chat without title' => [['auth_date' => '1', 'chat' => '{"id":1,"type":"group"}'], 'a chat has no id, type or title.'];
+        yield 'number as username' => [['auth_date' => '1', 'user' => '{"id":7,"first_name":"Ann","username":5}'], 'username is not a string.'];
+    }
+
+    /**
+     * @param array<string, string> $fields
+     */
+    #[DataProvider('brokenSignedFields')]
+    public function testRejectsBrokenFieldsEvenWhenSigned(array $fields, string $reason): void
     {
         $token = BotToken::fromString('123:abc');
 
-        $this->expectException(InvalidInitDataException::class);
-        InitDataValidator::forBot($token)->validate(self::sign($token, ['auth_date' => '1', 'user' => '{"id":"7"}']), null);
+        $this->expectExceptionObject(InvalidInitDataException::malformed($reason));
+        InitDataValidator::forBot($token)->validate(self::sign($token, $fields), null);
+    }
+
+    public function testParsesFieldsExactly(): void
+    {
+        $token = BotToken::fromString('123:abc');
+        $initData = self::sign($token, [
+            'auth_date' => '1',
+            'start_param' => 'a=b',
+            'user' => '{"id":7,"first_name":"Ann"}',
+            'chat' => '{"id":-5,"type":"group","title":"T","photo_url":"https://t.me/c.jpg"}',
+        ]);
+
+        $data = InitDataValidator::forBot($token)->validate('&' . str_replace('&', '&&', $initData) . '&', null);
+
+        self::assertSame('a=b', $data->startParam);
+        self::assertFalse($data->user?->isPremium);
+        self::assertFalse($data->user->addedToAttachmentMenu);
+        self::assertFalse($data->user->allowsWriteToPm);
+        self::assertNull($data->user->photoUrl);
+        self::assertSame('https://t.me/c.jpg', $data->chat?->photoUrl?->value);
+        self::assertNull($data->chat->username);
+    }
+
+    public function testFieldWithoutValueIsEmpty(): void
+    {
+        $token = BotToken::fromString('123:abc');
+        $data = InitDataValidator::forBot($token)->validate(str_replace('flag=', 'flag', self::sign($token, ['auth_date' => '1', 'flag' => ''])), null);
+
+        self::assertSame('', $data->fields['flag'] ?? null);
+    }
+
+    public function testFlagsAreRead(): void
+    {
+        $token = BotToken::fromString('123:abc');
+        $data = InitDataValidator::forBot($token)->validate(self::sign($token, [
+            'auth_date' => '1',
+            'user' => '{"id":7,"first_name":"Ann","is_premium":true,"added_to_attachment_menu":true,"allows_write_to_pm":true}',
+        ]), null);
+
+        self::assertTrue($data->user?->isPremium);
+        self::assertTrue($data->user->addedToAttachmentMenu);
+        self::assertTrue($data->user->allowsWriteToPm);
     }
 
     /**
