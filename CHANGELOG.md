@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-04
+
 ### Изменено
 
 - **Несовместимо:** `Telegram::create()` по умолчанию больше не повторяет запросы и не ждёт (`maxAttempts` теперь 1 вместо 3). Ошибка выбрасывается сразу; прежнее поведение — `maxAttempts: 3`. `LongPolling::listen()` по-прежнему пережидает 429 и временные ошибки сам.
@@ -97,7 +99,8 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.4.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.5.0...HEAD
+[0.5.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.1.0...0.2.0
