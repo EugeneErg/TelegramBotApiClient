@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EugeneErg\TelegramBotApiClient\Domain\ValueObject;
+namespace EugeneErg\TelegramBotApiClient\Domain\Bot;
 
 use InvalidArgumentException;
 

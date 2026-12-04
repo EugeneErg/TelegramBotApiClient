@@ -18,6 +18,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
  * How the bot presents itself: commands, name, descriptions, menu button, photo, settings.
  *
  * @throws TelegramExceptionInterface from every method
+ *
+ * @internal
  */
 interface BotSettingsGateway
 {

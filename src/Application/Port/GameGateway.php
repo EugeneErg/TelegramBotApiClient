@@ -15,6 +15,8 @@ use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
  * Scores of games.
  *
  * @throws TelegramExceptionInterface from every method
+ *
+ * @internal
  */
 interface GameGateway
 {

@@ -38,6 +38,9 @@ use InvalidArgumentException;
  */
 final readonly class ChatActions
 {
+    /**
+     * @internal created by Telegram; use Telegram::bot() and the methods that return this object
+     */
     public function __construct(
         public ChatReference $chat,
         private ChatGateway $chats,

@@ -19,6 +19,9 @@ use InvalidArgumentException;
  */
 final readonly class Stars
 {
+    /**
+     * @internal created by Telegram; use Telegram::bot() and the methods that return this object
+     */
     public function __construct(private StarGateway $stars) {}
 
     /**

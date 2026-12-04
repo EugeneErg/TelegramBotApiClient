@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Tests\Double;
 
 use EugeneErg\TelegramBotApiClient\Application\Bot;
-use EugeneErg\TelegramBotApiClient\Domain\ValueObject\BotToken;
+use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\ApiEndpoint;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\FileDownloader;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Gateway;

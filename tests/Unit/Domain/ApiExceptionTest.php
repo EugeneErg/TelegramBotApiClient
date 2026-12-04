@@ -54,8 +54,8 @@ final class ApiExceptionTest extends TestCase
         $exception = ApiException::fromResponse('sendMessage', 400, 'Flood', retryAfter: 17);
 
         self::assertInstanceOf(TooManyRequestsException::class, $exception);
-        self::assertSame(17, $exception->getRetryAfterSeconds());
-        self::assertSame(17, $exception->getRetryAfter()->s);
+        self::assertSame(17, $exception->getRetryAfter()->seconds);
+        self::assertSame(17, $exception->getRetryAfter()->toInterval()->s);
     }
 
     public function testRetryAfterDefaultsToOneSecond(): void
@@ -63,7 +63,7 @@ final class ApiExceptionTest extends TestCase
         $exception = ApiException::fromResponse('sendMessage', 429, 'Flood');
 
         self::assertInstanceOf(TooManyRequestsException::class, $exception);
-        self::assertSame(1, $exception->getRetryAfterSeconds());
+        self::assertSame(1, $exception->getRetryAfter()->seconds);
     }
 
     public function testChatMigration(): void

@@ -10,6 +10,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Update\Update;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateId;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
 
+/**
+ * @internal
+ */
 interface UpdateGateway
 {
     /**

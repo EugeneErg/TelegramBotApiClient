@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Domain;
 
-use EugeneErg\TelegramBotApiClient\Domain\ValueObject\BotToken;
+use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Fixtures;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;

@@ -59,7 +59,7 @@ final class ResponseDecoderTest extends TestCase
             $this->decode('sendMessage', ['ok' => false, 'error_code' => 429, 'description' => 'Too Many Requests', 'parameters' => ['retry_after' => 5]], 429);
             self::fail('Exception expected');
         } catch (TooManyRequestsException $exception) {
-            self::assertSame(5, $exception->getRetryAfterSeconds());
+            self::assertSame(5, $exception->getRetryAfter()->seconds);
         }
     }
 

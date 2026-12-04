@@ -16,6 +16,8 @@ use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
  * The chat itself: information, settings and invite links.
  *
  * @throws TelegramExceptionInterface from every method
+ *
+ * @internal
  */
 interface ChatGateway
 {

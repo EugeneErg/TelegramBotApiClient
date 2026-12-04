@@ -26,6 +26,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Story\StoryPeriod;
  * Managing a connected business account.
  *
  * @throws TelegramExceptionInterface from every method
+ *
+ * @internal
  */
 interface BusinessGateway
 {

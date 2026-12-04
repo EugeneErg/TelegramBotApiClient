@@ -11,6 +11,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetId;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetQueryId;
 
+/**
+ * @internal
+ */
 interface WidgetGateway
 {
     /**

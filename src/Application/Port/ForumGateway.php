@@ -16,6 +16,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
  * Topics of forum supergroups. A null topic means the General topic.
  *
  * @throws TelegramExceptionInterface from every method
+ *
+ * @internal
  */
 interface ForumGateway
 {

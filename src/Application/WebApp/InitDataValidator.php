@@ -6,6 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Application\WebApp;
 
 use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Application\Exception\InvalidInitDataException;
+use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatUsername;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestQueryId;
@@ -13,7 +14,6 @@ use EugeneErg\TelegramBotApiClient\Domain\Inline\WebAppQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
-use EugeneErg\TelegramBotApiClient\Domain\ValueObject\BotToken;
 use EugeneErg\TelegramBotApiClient\Domain\WebApp\InitData;
 use EugeneErg\TelegramBotApiClient\Domain\WebApp\WebAppChat;
 use EugeneErg\TelegramBotApiClient\Domain\WebApp\WebAppChatType;

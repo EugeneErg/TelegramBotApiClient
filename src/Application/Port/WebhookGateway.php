@@ -8,6 +8,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookStatus;
 
+/**
+ * @internal
+ */
 interface WebhookGateway
 {
     /**

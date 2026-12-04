@@ -14,6 +14,8 @@ use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
  * The bot's Telegram Stars.
  *
  * @throws TelegramExceptionInterface from every method
+ *
+ * @internal
  */
 interface StarGateway
 {
