@@ -133,7 +133,8 @@ final class FakeTelegram implements ClientInterface
     }
 
     /**
-     * A text message from a user in a private chat; a leading "/command" is marked as a command.
+     * A text message from a user: in a private chat with them, or in the given group (a negative id);
+     * a leading "/command" is marked as a command.
      */
     public function textMessage(string $text, int $userId = 1001, ?int $chatId = null): Update
     {
@@ -150,7 +151,7 @@ final class FakeTelegram implements ClientInterface
             'from' => self::user($userId),
             'chat_instance' => 'instance-' . ($chatId ?? $userId),
             'data' => $data,
-            'message' => $this->messageWire('', 1, $chatId ?? $userId) + ['from' => self::user(1, isBot: true)],
+            'message' => ['from' => self::user(1, isBot: true)] + $this->messageWire('', 1, $chatId ?? $userId),
         ]]);
     }
 
@@ -186,7 +187,7 @@ final class FakeTelegram implements ClientInterface
         $message = [
             'message_id' => $this->faker->nextId(),
             'date' => time(),
-            'chat' => ['id' => $chatId, 'type' => 'private', 'first_name' => 'Test'],
+            'chat' => $chatId > 0 ? ['id' => $chatId, 'type' => 'private', 'first_name' => 'Test'] : ['id' => $chatId, 'type' => 'supergroup', 'title' => 'Group'],
             'from' => self::user($userId),
             'text' => $text,
         ];

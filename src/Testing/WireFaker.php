@@ -85,7 +85,7 @@ final class WireFaker
                     default => 0,
                 },
                 ScalarType::Float => 0.0,
-                ScalarType::String => self::STRINGS[$path] ?? (str_ends_with($name, '_id') ? $name . '-' . $this->nextId() : ''),
+                ScalarType::String => self::STRINGS[$path] ?? ($name === 'id' || str_ends_with($name, '_id') ? $name . '-' . $this->nextId() : ''),
                 ScalarType::Bool => false,
                 ScalarType::True => true,
             },
