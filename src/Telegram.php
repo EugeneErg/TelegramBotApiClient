@@ -8,6 +8,7 @@ use EugeneErg\TelegramBotApiClient\Application\Bot;
 use EugeneErg\TelegramBotApiClient\Application\Port\Sleeper;
 use EugeneErg\TelegramBotApiClient\Application\Update\LongPolling;
 use EugeneErg\TelegramBotApiClient\Application\Update\WebhookRequestParser;
+use EugeneErg\TelegramBotApiClient\Application\WebApp\InitDataValidator;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSecret;
@@ -56,6 +57,7 @@ final class Telegram
         private readonly Schema $schema,
         private readonly Sleeper $sleeper,
         private readonly Mappers $mappers,
+        private readonly BotToken $token,
     ) {}
 
     /**
@@ -102,7 +104,15 @@ final class Telegram
             $logger,
         );
 
-        return new self($client, new FileDownloader($endpoint, $httpClient, $requestFactory, $allowLocalFiles), $schema, $sleeper, new Mappers($schema));
+        return new self($client, new FileDownloader($endpoint, $httpClient, $requestFactory, $allowLocalFiles), $schema, $sleeper, new Mappers($schema), $token);
+    }
+
+    /**
+     * Checks Mini App launch data (Telegram.WebApp.initData) with this bot's token.
+     */
+    public function initDataValidator(): InitDataValidator
+    {
+        return InitDataValidator::forBot($this->token);
     }
 
     /**
