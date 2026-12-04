@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-04
+
 ### Добавлено
 
 - Проверка данных Mini App (`Telegram.WebApp.initData`): `$telegram->initDataValidator()->validate($initData, maxAge: Duration::minutes(60))` проверяет подпись токеном бота, а `InitDataValidator::forThirdParty($botId)` — публичным ключом Telegram, без токена. Возраст данных задаётся явно (`null` — не проверять); результат — `InitData` с `WebAppUser`, `WebAppChat` и всеми полями как есть. Проверено на данных, подписанных Telegram.
@@ -103,7 +105,8 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.5.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.6.0...HEAD
+[0.6.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.2.0...0.3.0
