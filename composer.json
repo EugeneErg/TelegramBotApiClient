@@ -33,6 +33,7 @@
     },
     "suggest": {
         "ext-curl": "Enables the built-in CurlHttpClient (recommended for long polling)",
+        "ext-sodium": "Checks Mini App init data without the bot token (InitDataValidator::forThirdParty)",
         "nyholm/psr7": "Lightweight PSR-7/PSR-17 implementation, found automatically by php-http/discovery"
     },
     "autoload": {

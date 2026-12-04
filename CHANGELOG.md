@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Добавлено
+
+- Проверка данных Mini App (`Telegram.WebApp.initData`): `$telegram->initDataValidator()->validate($initData, maxAge: Duration::minutes(60))` проверяет подпись токеном бота, а `InitDataValidator::forThirdParty($botId)` — публичным ключом Telegram, без токена. Возраст данных задаётся явно (`null` — не проверять); результат — `InitData` с `WebAppUser`, `WebAppChat` и всеми полями как есть. Проверено на данных, подписанных Telegram.
+
 ## [0.5.0] — 2026-12-04
 
 ### Изменено
