@@ -6,7 +6,6 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing;
 
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
-use InvalidArgumentException;
 
 /**
  * New state of a live location sent by the bot.
@@ -27,16 +26,6 @@ final readonly class LiveLocationUpdate
         public ?int $proximityAlertRadius = null,
         public ?Duration $livePeriod = null,
     ) {
-        if ($horizontalAccuracy !== null && ($horizontalAccuracy < 0 || $horizontalAccuracy > 1500)) {
-            throw new InvalidArgumentException('Horizontal accuracy must be 0-1500 meters.');
-        }
-
-        if ($heading !== null && ($heading < 1 || $heading > 360)) {
-            throw new InvalidArgumentException('Heading must be 1-360 degrees.');
-        }
-
-        if ($proximityAlertRadius !== null && ($proximityAlertRadius < 1 || $proximityAlertRadius > 100000)) {
-            throw new InvalidArgumentException('Proximity alert radius must be 1-100000 meters.');
-        }
+        LocationLimits::check($horizontalAccuracy, $heading, $proximityAlertRadius);
     }
 }
