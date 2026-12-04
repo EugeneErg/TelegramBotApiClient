@@ -57,6 +57,12 @@ final class TypeRenderer extends PhpRenderer
             '',
             '@see ' . $union->spec->href,
         ];
+        $members = [...$union->members, ...($union->fallback === null ? [] : [$union->fallback])];
+
+        if ($members !== []) {
+            $doc[] = '';
+            $doc[] = '@phpstan-sealed ' . implode('|', $members);
+        }
 
         return $this->file(self::TYPE_NAMESPACE, [], $this->docBlock($doc) . 'interface ' . $union->spec->name . " {}\n");
     }

@@ -47,7 +47,7 @@ final readonly class BoostMapper
                 $source->prizeStarCount,
                 $source->isUnclaimed ?? false,
             ),
-            default => throw MappingException::because(sprintf('Unknown boost source %s.', $source::class)),
+            $source instanceof W\UnknownChatBoostSource => throw MappingException::unknown('boost source', $source),
         };
     }
 }

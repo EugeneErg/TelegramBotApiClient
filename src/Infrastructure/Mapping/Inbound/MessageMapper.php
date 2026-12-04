@@ -152,7 +152,6 @@ final readonly class MessageMapper
                 $this->users->chat($message->chat),
                 new MessageId($message->messageId),
             ),
-            default => throw MappingException::because(sprintf('Unexpected message type %s.', $message::class)),
         };
     }
 
@@ -259,7 +258,6 @@ final readonly class MessageMapper
                 $origin->type,
                 $origin->data,
             ),
-            default => throw MappingException::because(sprintf('Unexpected message origin %s.', $origin::class)),
         };
     }
 
@@ -566,7 +564,7 @@ final readonly class MessageMapper
                 $type->isMoving ?? false,
             ),
             $type instanceof W\BackgroundTypeChatTheme => new Background\ChatThemeBackground($type->themeName),
-            default => throw MappingException::because('Unsupported background type ' . $type::class . '.'),
+            $type instanceof W\UnknownBackgroundType => throw MappingException::unknown('background type', $type),
         };
     }
 
@@ -576,7 +574,7 @@ final readonly class MessageMapper
             $fill instanceof W\BackgroundFillSolid => new Background\SolidFill($fill->color),
             $fill instanceof W\BackgroundFillGradient => new Background\GradientFill($fill->topColor, $fill->bottomColor, $fill->rotationAngle),
             $fill instanceof W\BackgroundFillFreeformGradient => new Background\FreeformGradientFill($fill->colors),
-            default => throw MappingException::because('Unsupported background fill ' . $fill::class . '.'),
+            $fill instanceof W\UnknownBackgroundFill => throw MappingException::unknown('background fill', $fill),
         };
     }
 

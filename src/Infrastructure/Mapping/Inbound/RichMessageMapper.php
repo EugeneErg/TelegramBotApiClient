@@ -188,7 +188,6 @@ final readonly class RichMessageMapper
                 $block instanceof W\RichBlockVoiceNote => new Block\MediaBlock($this->files->voice($block->voiceNote), $this->caption($block->caption)),
                 $block instanceof W\RichBlockThinking => new Block\Thinking($this->text($block->text)),
                 $block instanceof W\UnknownRichBlock => new Block\UnsupportedBlock($block->type, $this->data($block->data)),
-                default => $this->unsupportedBlock($block),
             };
         } catch (ValueError|InvalidArgumentException) {
             return $this->unsupportedBlock($block);

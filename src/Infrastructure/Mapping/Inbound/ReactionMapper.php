@@ -53,7 +53,7 @@ final readonly class ReactionMapper
                 $reaction instanceof W\ReactionTypeEmoji => new Reaction\EmojiReaction($reaction->emoji),
                 $reaction instanceof W\ReactionTypeCustomEmoji => new Reaction\CustomEmojiReaction(new CustomEmojiId($reaction->customEmojiId)),
                 $reaction instanceof W\ReactionTypePaid => new Reaction\PaidReaction(),
-                default => throw MappingException::because(sprintf('Unknown reaction %s.', $reaction::class)),
+                $reaction instanceof W\UnknownReactionType => throw MappingException::unknown('reaction', $reaction),
             };
         } catch (InvalidArgumentException $exception) {
             throw MappingException::because('Invalid reaction.', $exception);

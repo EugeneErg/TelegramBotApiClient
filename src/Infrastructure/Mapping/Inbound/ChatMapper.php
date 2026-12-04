@@ -82,7 +82,7 @@ final readonly class ChatMapper
             ),
             $member instanceof W\ChatMemberLeft => new Member\LeftMember($this->users->user($member->user)),
             $member instanceof W\ChatMemberBanned => new Member\BannedMember($this->users->user($member->user), self::until($member->untilDate)),
-            default => throw MappingException::because(sprintf('Unknown chat member status %s.', $member::class)),
+            $member instanceof W\UnknownChatMember => throw MappingException::unknown('chat member status', $member),
         };
     }
 
@@ -260,14 +260,14 @@ final readonly class ChatMapper
                     static fn(W\EmojiType $emoji): string|CustomEmojiId => match (true) {
                         $emoji instanceof W\EmojiTypeEmoji => $emoji->emoji,
                         $emoji instanceof W\EmojiTypeCustomEmoji => new CustomEmojiId($emoji->customEmojiId),
-                        default => throw MappingException::because('Unsupported emoji type ' . $emoji::class . '.'),
+                        $emoji instanceof W\UnknownEmojiType => throw MappingException::unknown('emoji type', $emoji),
                     },
                     $theme->emojis,
                 )),
                 $theme->backgroundBackdropId,
             ),
             $theme instanceof W\ChatShareThemeUniqueGift => new UniqueGiftShareTheme($this->gifts->unique($theme->gift)),
-            default => throw MappingException::because('Unsupported share theme ' . $theme::class . '.'),
+            $theme instanceof W\UnknownChatShareTheme => throw MappingException::unknown('share theme', $theme),
         };
     }
 
