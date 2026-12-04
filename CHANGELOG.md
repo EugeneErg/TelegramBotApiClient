@@ -9,6 +9,10 @@
 
 ### Добавлено
 
+- Инструменты для тестирования ботов: `Testing\FakeTelegram` — Telegram без сети на месте HTTP-клиента. Отвечает на любой из 194 методов правдоподобным результатом (ответы генерируются из схемы API, отправленные значения подставляются), записывает вызовы с параметрами и загруженными файлами (`calls()`, `lastCall()`, `FakeCall::upload()`), умеет отвечать заданным (`willReturn()`) и падать как Telegram (`willFail()`), отдаёт файлы (`withFile()`) и собирает входящие обновления из частичных данных (`update()`, `textMessage()`, `callbackQuery()`).
+
+### Добавлено
+
 - Проверка данных Mini App (`Telegram.WebApp.initData`): `$telegram->initDataValidator()->validate($initData, maxAge: Duration::minutes(60))` проверяет подпись токеном бота, а `InitDataValidator::forThirdParty($botId)` — публичным ключом Telegram, без токена. Возраст данных задаётся явно (`null` — не проверять); результат — `InitData` с `WebAppUser`, `WebAppChat` и всеми полями как есть. Проверено на данных, подписанных Telegram.
 
 ## [0.5.0] — 2026-12-04

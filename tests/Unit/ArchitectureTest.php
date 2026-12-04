@@ -77,6 +77,7 @@ final class ArchitectureTest extends TestCase
         'Infrastructure/Http/CurlNetworkException.php',
         'Infrastructure/Http/CurlRequestException.php',
         'Infrastructure/Http/MultipartFormData.php',
+        'Testing/WireFaker.php',
     ];
 
     public function testInternalClassesAreMarked(): void
