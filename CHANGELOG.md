@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-04
+
 ### Изменено
 
 - Мутационное тестирование (Infection) каждую ночь; порог — достигнутые 82% пойманных мутаций, он не должен снижаться. Первый прогон нашёл пробелы в тестах проверки данных Mini App — они закрыты.
@@ -123,7 +125,8 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.7.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.8.0...HEAD
+[0.8.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.6.0...0.7.0
 [0.6.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.4.0...0.5.0
