@@ -15,10 +15,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\ChatSender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\Sender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\UserSender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostInfo;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Command;
 use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
-use Money\Money;
 
 /**
  * A message: the envelope (who, where, when, in reply to what) and exactly one {@see MessageContent}.

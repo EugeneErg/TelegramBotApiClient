@@ -6,10 +6,10 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\InvoiceContent;
 use EugeneErg\TelegramBotApiClient\Domain\Payment;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Currency;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
-use Money\Currency;
-use Money\Money;
 
 /**
  * @internal

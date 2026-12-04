@@ -29,7 +29,7 @@ $bot->send(
 composer require eugeneerg/telegram-bot-api-client
 ```
 
-Needs `ext-json`, `ext-mbstring` and `ext-bcmath` (for `moneyphp/money`). The built-in HTTP client needs `ext-curl`; otherwise any PSR-18 client works (Guzzle, Symfony HttpClient), found by `php-http/discovery`.
+Needs `ext-json` and `ext-mbstring`. The built-in HTTP client needs `ext-curl`; otherwise any PSR-18 client works (Guzzle, Symfony HttpClient), found by `php-http/discovery`.
 
 ## A first bot
 

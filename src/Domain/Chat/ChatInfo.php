@@ -15,10 +15,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\ShareTheme\ShareTheme;
 use EugeneErg\TelegramBotApiClient\Domain\File\AudioFile;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\Reaction;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\TonWallet;
-use Money\Money;
 
 /**
  * Full information about a chat (Bot::chatInfo()). Settings that do not apply to the kind of chat are null or false.

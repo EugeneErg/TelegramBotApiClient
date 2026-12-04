@@ -68,8 +68,8 @@ final class ChatMappingTest extends TestCase
         self::assertTrue($other->event->change->joined());
         self::assertTrue($other->event->change->viaJoinRequest);
         self::assertSame(30 * 86400, $other->event->change->inviteLink?->subscription?->period->seconds);
-        self::assertSame('50', $other->event->change->inviteLink->subscription->price->getAmount());
-        self::assertSame('XTR', $other->event->change->inviteLink->subscription->price->getCurrency()->getCode());
+        self::assertSame(50, $other->event->change->inviteLink->subscription->price->amount);
+        self::assertSame('XTR', $other->event->change->inviteLink->subscription->price->currency->code);
     }
 
     public function testJoinRequest(): void

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Payment;
 
-use Money\Currency;
-use Money\Money;
-
 /**
  * Telegram Stars, the currency "XTR" for digital goods and services. One Star has no smaller units.
  */
@@ -26,8 +23,8 @@ final class Stars
 
     public static function isStars(Money|Currency $value): bool
     {
-        $currency = $value instanceof Money ? $value->getCurrency() : $value;
+        $currency = $value instanceof Money ? $value->currency : $value;
 
-        return $currency->getCode() === self::CURRENCY;
+        return $currency->code === self::CURRENCY;
     }
 }

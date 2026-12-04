@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost;
 
 use DateTimeImmutable;
-use Money\Money;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 
 /**
  * Suggest the message as a post to the channel whose direct messages chat it is sent to:

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Domain\Payment;
 
 use InvalidArgumentException;
-use Money\Currency;
-use Money\Money;
 
 /**
  * An invoice in Telegram Stars for digital goods and services.

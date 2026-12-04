@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Payment;
 
-use Money\Currency;
-use Money\Money;
-
 /**
  * Toncoin, the currency "TON"; amounts are in nanotons (1 TON = 10^9 nanotons).
  */
@@ -26,8 +23,8 @@ final class Ton
 
     public static function isTon(Money|Currency $value): bool
     {
-        $currency = $value instanceof Money ? $value->getCurrency() : $value;
+        $currency = $value instanceof Money ? $value->currency : $value;
 
-        return $currency->getCode() === self::CURRENCY;
+        return $currency->code === self::CURRENCY;
     }
 }
