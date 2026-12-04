@@ -20,7 +20,7 @@ $bot->send(
 - **Nothing is lost.** Whatever the model does not know yet arrives as `UnsupportedContent` or `UnsupportedUpdate` with its raw data.
 - **Short, but never ambiguous.** A primitive is accepted only where it has one meaning: an `int` recipient is a chat id, a string in a text is plain text, a string in a button is a URL or callback data. A username, a file, markup or a duration needs its value object.
 - **PSR:** HTTP on PSR-18/17/7 (any client; a built-in cURL one by default), PSR-3 logging, updates as PSR-14 events.
-- **Reliable:** 429 is always retried, 5xx and network errors only for reading methods, so nothing is sent twice; `RequestNotSentException` tells you when a retry is safe. The token never reaches logs or exceptions.
+- **No hidden waiting:** nothing is retried unless you ask. With `maxAttempts` the client repeats only what is safe (a 429 after `retry_after`, 5xx and network errors for reading methods), so nothing is sent twice; `RequestNotSentException` tells you when your own retry is safe. The token never reaches logs or exceptions.
 - PHP 8.2+, PHPStan at max with strict rules, PHP CS Fixer, about 500 tests including end-to-end ones with real cURL and live ones against Telegram.
 
 ## Install
