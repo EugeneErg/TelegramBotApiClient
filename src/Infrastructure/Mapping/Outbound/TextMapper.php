@@ -7,7 +7,6 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
-use LogicException;
 
 /**
  * @internal
@@ -50,12 +49,6 @@ final readonly class TextMapper
 
     public function entity(Entity\MessageEntity $entity): W\MessageEntity
     {
-        $simple = self::SIMPLE_ENTITIES[$entity::class] ?? null;
-
-        if ($simple !== null) {
-            return new W\MessageEntity($simple, $entity->offset, $entity->length);
-        }
-
         return match (true) {
             $entity instanceof Entity\Pre => new W\MessageEntity('pre', $entity->offset, $entity->length, language: $entity->language),
             $entity instanceof Entity\TextLink => new W\MessageEntity('text_link', $entity->offset, $entity->length, url: $entity->url->value),
@@ -69,7 +62,7 @@ final readonly class TextMapper
                 dateTimeFormat: $entity->format,
             ),
             $entity instanceof Entity\UnknownEntity => new W\MessageEntity($entity->type, $entity->offset, $entity->length),
-            default => throw new LogicException(sprintf('Unsupported entity %s.', $entity::class)),
+            default => new W\MessageEntity(self::SIMPLE_ENTITIES[$entity::class], $entity->offset, $entity->length),
         };
     }
 }

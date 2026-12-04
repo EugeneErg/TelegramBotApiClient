@@ -10,6 +10,8 @@ use InvalidArgumentException;
 
 /**
  * A button of a reply keyboard. A plain {@see TextButton} sends its text as a message.
+ *
+ * @phpstan-sealed RequestChatButton|RequestContactButton|RequestLocationButton|RequestManagedBotButton|RequestPollButton|RequestUsersButton|TextButton|WebAppButton
  */
 abstract readonly class KeyboardButton
 {

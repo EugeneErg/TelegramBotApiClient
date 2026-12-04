@@ -7,6 +7,8 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text;
 /**
  * Formatted text of a rich message: a plain string, a sequence of parts, or a styled,
  * linked or special fragment wrapping other rich text.
+ *
+ * @phpstan-sealed Anchor|AnchorLink|ButtonText|CustomEmojiText|FormattedDate|Fragments|Linked|MathText|PlainText|Reference|ReferenceLink|Styled|UnsupportedRichText|UserMention
  */
 interface RichText
 {

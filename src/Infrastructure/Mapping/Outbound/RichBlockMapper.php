@@ -91,7 +91,6 @@ final readonly class RichBlockMapper
             $text instanceof Text\Reference => new W\RichTextReference($this->text($text->text), $text->name),
             $text instanceof Text\ReferenceLink => new W\RichTextReferenceLink($this->text($text->text), $text->reference),
             $text instanceof Text\UnsupportedRichText => throw new InvalidArgumentException(sprintf('Rich text of unknown type "%s" cannot be sent.', $text->type)),
-            default => throw new InvalidArgumentException(sprintf('Unsupported rich text %s.', $text::class)),
         };
     }
 
@@ -190,7 +189,6 @@ final readonly class RichBlockMapper
                 ? new W\InputRichBlockThinking($this->text($block->text))
                 : throw new InvalidArgumentException('The thinking placeholder can be used only in drafts.'),
             $block instanceof Block\UnsupportedBlock => throw new InvalidArgumentException(sprintf('A rich block of unknown type "%s" cannot be sent.', $block->type)),
-            default => throw new InvalidArgumentException(sprintf('Unsupported rich block %s.', $block::class)),
         };
     }
 
