@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-04
+
 Последняя версия перед 1.0: публичный API приведён в порядок, с 1.0 он меняется только в мажорных версиях.
 
 ### Изменено (ломает совместимость)
@@ -156,7 +158,8 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.9.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.10.0...HEAD
+[0.10.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.6.0...0.7.0
