@@ -20,6 +20,8 @@ use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
  * Gifts sent by the bot and owned by users and chats.
  *
  * @throws TelegramExceptionInterface from every method
+ *
+ * @internal
  */
 interface GiftGateway
 {

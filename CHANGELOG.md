@@ -5,6 +5,22 @@
 
 ## [Unreleased]
 
+Последняя версия перед 1.0: публичный API приведён в порядок, с 1.0 он меняется только в мажорных версиях.
+
+### Изменено (ломает совместимость)
+
+- Порты `Application\Port\*` (кроме `Sleeper`) и конструкторы `Bot`, `ChatActions`, `BusinessActions`, `BotSettings`, `Gifts`, `Stars`, `StickerSets`, `UserActions`, `LongPolling`, `WebhookRequestParser` помечены `@internal`. Порты получают методы с каждой новой версией Bot API; будь они публичными, каждое обновление Telegram было бы мажорным релизом. Объекты по-прежнему создаёт `Telegram`, для тестов есть `FakeTelegram`.
+- `TooManyRequestsException`: вместо `getRetryAfter(): DateInterval` и `getRetryAfterSeconds(): int` один `getRetryAfter(): Duration` — как всё время в библиотеке.
+- `BotToken` переехал из `Domain\ValueObject` в `Domain\Bot`.
+- `Message::$hasProtectedContent` переименован в `$protectedContent`, как в `ChatInfo`.
+
+### Как обновиться
+
+- `$e->getRetryAfterSeconds()` → `$e->getRetryAfter()->seconds`; `$e->getRetryAfter()` там, где нужен `DateInterval` → `$e->getRetryAfter()->toInterval()`.
+- `use ...\Domain\ValueObject\BotToken` → `use ...\Domain\Bot\BotToken`.
+- `$message->hasProtectedContent` → `$message->protectedContent`.
+- Если вы создавали `Bot` или реализовывали порт сами — используйте `Telegram::create()` (свой HTTP-клиент передаётся в `httpClient`) и `FakeTelegram` в тестах.
+
 ## [0.9.0] — 2026-12-04
 
 ### Изменено

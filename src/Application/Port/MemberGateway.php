@@ -21,6 +21,8 @@ use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
  * Members of a chat: statuses, bans, restrictions, administrators, join requests.
  *
  * @throws TelegramExceptionInterface from every method
+ *
+ * @internal
  */
 interface MemberGateway
 {

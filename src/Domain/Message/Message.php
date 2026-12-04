@@ -47,7 +47,7 @@ final readonly class Message implements MaybeInaccessibleMessage
         public ?MediaGroupId $mediaGroupId = null,
         public ?MessageEffectId $effectId = null,
         public ?BusinessConnectionId $businessConnectionId = null,
-        public bool $hasProtectedContent = false,
+        public bool $protectedContent = false,
         public bool $isFromOffline = false,
         public ?InlineKeyboard $keyboard = null,
         public ?EphemeralMessageId $ephemeralId = null,

@@ -9,6 +9,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 
+/**
+ * @internal
+ */
 interface CallbackGateway
 {
     /**

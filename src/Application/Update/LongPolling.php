@@ -41,6 +41,8 @@ final class LongPolling
      * @param int<1, 100> $limit
      * @param list<UpdateType> $allowedUpdates empty keeps the previous setting
      * @param ?Duration $retryDelay pause after a server or network error, 1 second by default
+     *
+     * @internal created by Telegram; use Telegram::longPolling()
      */
     public function __construct(
         private readonly UpdateGateway $updates,
@@ -100,7 +102,7 @@ final class LongPolling
             try {
                 $updates = $this->updates->fetch($this->offset, $this->limit, $this->timeout, $this->allowedUpdates);
             } catch (TooManyRequestsException $exception) {
-                $this->sleeper->sleep($exception->getRetryAfter());
+                $this->sleeper->sleep($exception->getRetryAfter()->toInterval());
 
                 continue;
             } catch (RetryableExceptionInterface) {

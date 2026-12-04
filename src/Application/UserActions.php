@@ -30,6 +30,9 @@ use InvalidArgumentException;
  */
 final readonly class UserActions
 {
+    /**
+     * @internal created by Telegram; use Telegram::bot() and the methods that return this object
+     */
     public function __construct(
         public UserId $user,
         private UserGateway $users,

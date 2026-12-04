@@ -17,6 +17,9 @@ final readonly class WebhookRequestParser
 {
     public const SECRET_TOKEN_HEADER = 'X-Telegram-Bot-Api-Secret-Token';
 
+    /**
+     * @internal created by Telegram; use Telegram::webhookParser()
+     */
     public function __construct(
         private UpdateDeserializer $deserializer,
         private ?WebhookSecret $secret = null,

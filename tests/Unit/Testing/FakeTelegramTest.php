@@ -124,7 +124,7 @@ final class FakeTelegramTest extends TestCase
             $bot->send(TextMessage::plain('Hi'), 42);
             self::fail('Exception expected');
         } catch (TooManyRequestsException $exception) {
-            self::assertSame(5, $exception->getRetryAfterSeconds());
+            self::assertSame(5, $exception->getRetryAfter()->seconds);
         }
 
         self::assertCount(2, $fake->calls('sendMessage'));

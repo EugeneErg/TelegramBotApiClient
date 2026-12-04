@@ -7,6 +7,9 @@ namespace EugeneErg\TelegramBotApiClient\Application\Port;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Update;
 
+/**
+ * @internal
+ */
 interface UpdateDeserializer
 {
     /**

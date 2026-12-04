@@ -136,7 +136,7 @@ final class TelegramEndToEndTest extends TestCase
             $this->telegram($sleeper)->bot()->send(new DiceMessage(), new ChatId(42));
             self::fail('Exception expected');
         } catch (TooManyRequestsException $exception) {
-            self::assertSame(3, $exception->getRetryAfterSeconds());
+            self::assertSame(3, $exception->getRetryAfter()->seconds);
             self::assertSame([], $sleeper->slept);
         }
     }
@@ -150,7 +150,7 @@ final class TelegramEndToEndTest extends TestCase
             $telegram->bot()->send(new DiceMessage(), new ChatId(42));
             self::fail('Exception expected');
         } catch (TooManyRequestsException $exception) {
-            self::assertSame(3, $exception->getRetryAfterSeconds());
+            self::assertSame(3, $exception->getRetryAfter()->seconds);
             self::assertSame([3, 3], $sleeper->slept);
         }
     }

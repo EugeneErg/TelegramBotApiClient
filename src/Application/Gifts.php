@@ -26,6 +26,9 @@ use InvalidArgumentException;
  */
 final readonly class Gifts
 {
+    /**
+     * @internal created by Telegram; use Telegram::bot() and the methods that return this object
+     */
     public function __construct(private GiftGateway $gifts) {}
 
     /**

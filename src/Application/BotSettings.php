@@ -29,6 +29,9 @@ final readonly class BotSettings
 {
     public const MAX_COMMANDS = 100;
 
+    /**
+     * @internal created by Telegram; use Telegram::bot() and the methods that return this object
+     */
     public function __construct(private BotSettingsGateway $settings) {}
 
     /**

@@ -23,6 +23,8 @@ use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
  * Sticker sets.
  *
  * @throws TelegramExceptionInterface from every method
+ *
+ * @internal
  */
 interface StickerGateway
 {

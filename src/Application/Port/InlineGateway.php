@@ -14,6 +14,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\GuestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 
+/**
+ * @internal
+ */
 interface InlineGateway
 {
     /**

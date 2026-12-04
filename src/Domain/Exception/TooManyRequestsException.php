@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Exception;
 
-use DateInterval;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 
 /**
  * Flood control exceeded; the request may be repeated after {@see getRetryAfter()}.
  */
 final class TooManyRequestsException extends ApiException implements RetryableExceptionInterface
 {
-    public function getRetryAfter(): DateInterval
+    /**
+     * How long to wait before repeating, at least a second: `->seconds`, or `->toInterval()` for a queue or a sleeper.
+     */
+    public function getRetryAfter(): Duration
     {
-        return new DateInterval('PT' . max(1, $this->retryAfterSeconds() ?? 1) . 'S');
-    }
-
-    public function getRetryAfterSeconds(): int
-    {
-        return max(1, $this->retryAfterSeconds() ?? 1);
+        return Duration::seconds(max(1, $this->retryAfterSeconds() ?? 1));
     }
 }

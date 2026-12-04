@@ -122,7 +122,7 @@ final readonly class MessageMapper
             mediaGroupId: $message->mediaGroupId === null ? null : new MediaGroupId($message->mediaGroupId),
             effectId: $message->effectId === null ? null : new MessageEffectId($message->effectId),
             businessConnectionId: $message->businessConnectionId === null ? null : new BusinessConnectionId($message->businessConnectionId),
-            hasProtectedContent: $message->hasProtectedContent ?? false,
+            protectedContent: $message->hasProtectedContent ?? false,
             isFromOffline: $message->isFromOffline ?? false,
             keyboard: $keyboard,
             ephemeralId: $message->ephemeralMessageId === null ? null : new EphemeralMessageId($message->ephemeralMessageId),

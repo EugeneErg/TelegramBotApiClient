@@ -49,7 +49,7 @@ final readonly class RetryingRawClient implements RawClientInterface
             try {
                 return $this->inner->call($method);
             } catch (TooManyRequestsException $exception) {
-                $delay = $exception->getRetryAfter();
+                $delay = $exception->getRetryAfter()->toInterval();
             } catch (RetryableExceptionInterface $exception) {
                 if (!self::isReadOnly($method::getName())) {
                     throw $exception;

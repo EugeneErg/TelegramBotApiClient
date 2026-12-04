@@ -8,6 +8,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\ShareTheme\ShareThemeBackdrop;
 use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\User\BotProfile;
 
+/**
+ * @internal
+ */
 interface BotGateway
 {
     /**

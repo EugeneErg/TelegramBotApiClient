@@ -14,6 +14,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Payment\TelegramPaymentChargeId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 
+/**
+ * @internal
+ */
 interface PaymentGateway
 {
     /**

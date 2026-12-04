@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Api;
 
-use EugeneErg\TelegramBotApiClient\Domain\ValueObject\BotToken;
+use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
 use InvalidArgumentException;
 
 /**

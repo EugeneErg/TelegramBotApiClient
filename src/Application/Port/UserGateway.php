@@ -24,6 +24,8 @@ use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
  * Information about users and actions on them outside chats.
  *
  * @throws TelegramExceptionInterface from every method
+ *
+ * @internal
  */
 interface UserGateway
 {

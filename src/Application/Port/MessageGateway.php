@@ -42,6 +42,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
  *
  * Edits address a message in a chat ({@see ChatMessage}) or a message sent in inline mode
  * ({@see InlineMessageId}); Telegram returns the edited message only for the former.
+ *
+ * @internal
  */
 interface MessageGateway
 {
