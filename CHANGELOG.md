@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-04
+
 ### Изменено
 
 - Тесты лимитов прикладного слоя: каждое документированное ограничение вызова (длины имён и описаний, число сообщений, цены в звёздах, эмодзи и ключевые слова стикеров) проверяется по обе стороны границы, и неверное значение не доходит до Telegram. Пойманных мутаций — 89,3%, порог поднят до 89%.
@@ -138,7 +140,8 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.8.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.9.0...HEAD
+[0.9.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.6.0...0.7.0
 [0.6.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.5.0...0.6.0
