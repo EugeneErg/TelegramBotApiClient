@@ -56,22 +56,14 @@ final readonly class InitDataValidator
      */
     public static function forThirdParty(UserId|int $botId, bool $testEnvironment = false): self
     {
-        return self::withPublicKey($botId, $testEnvironment ? self::TEST_KEY : self::PRODUCTION_KEY);
-    }
-
-    /**
-     * @internal for tests: Telegram's private key is not available to sign test data
-     */
-    public static function withPublicKey(UserId|int $botId, string $publicKeyHex): self
-    {
         if (!function_exists('sodium_crypto_sign_verify_detached')) {
             throw new LogicException('Checking Mini App data without the bot token needs the sodium extension.');
         }
 
-        $key = hex2bin($publicKeyHex);
+        $key = hex2bin($testEnvironment ? self::TEST_KEY : self::PRODUCTION_KEY);
 
-        if ($key === false || $key === '' || strlen($key) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
-            throw new InvalidArgumentException('An Ed25519 public key is 32 bytes in hex.');
+        if ($key === false || $key === '') {
+            throw new LogicException('Telegram public key constant is not valid hex.');
         }
 
         return new self(null, $botId instanceof UserId ? $botId->value : $botId, $key);
@@ -148,7 +140,7 @@ final readonly class InitDataValidator
             unset($fields['hash']);
             $expected = hash_hmac('sha256', self::dataCheckString($fields), $this->hmacKey);
 
-            if (!hash_equals($expected, strtolower($hash))) {
+            if (!hash_equals($expected, $hash)) {
                 throw InvalidInitDataException::signatureMismatch();
             }
 
