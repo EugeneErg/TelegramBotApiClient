@@ -47,7 +47,13 @@ final readonly class UpdateMapper
 
     public function update(W\Update $update): Update\Update
     {
-        return new Update\Update(new Update\UpdateId($update->updateId), $this->event($update));
+        $id = new Update\UpdateId($update->updateId);
+
+        try {
+            return new Update\Update($id, $this->event($update));
+        } catch (MappingException|InvalidArgumentException $exception) {
+            return new Update\Update($id, $this->unsupported($update, $exception->getMessage()));
+        }
     }
 
     public function callbackQuery(W\CallbackQuery $query): CallbackQuery
@@ -154,7 +160,7 @@ final readonly class UpdateMapper
         return new Update\SubscriptionChanged($this->users->user($subscription->user), $payload, SubscriptionState::tryFrom($subscription->state));
     }
 
-    private function unsupported(W\Update $update): Update\UnsupportedUpdate
+    private function unsupported(W\Update $update, ?string $reason = null): Update\UnsupportedUpdate
     {
         /** @var array<string, mixed> $data */
         $data = $this->normalizer->normalize($update, null);
@@ -169,7 +175,7 @@ final readonly class UpdateMapper
             }
         }
 
-        return new Update\UnsupportedUpdate($type, $data);
+        return new Update\UnsupportedUpdate($type, $data, $reason);
     }
 
 }
