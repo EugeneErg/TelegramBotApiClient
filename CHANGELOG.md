@@ -5,11 +5,13 @@
 
 ## [Unreleased]
 
-## [0.6.0] — 2026-12-04
+## [0.7.0] — 2026-12-04
 
 ### Добавлено
 
 - Инструменты для тестирования ботов: `Testing\FakeTelegram` — Telegram без сети на месте HTTP-клиента. Отвечает на любой из 194 методов правдоподобным результатом (ответы генерируются из схемы API, отправленные значения подставляются), записывает вызовы с параметрами и загруженными файлами (`calls()`, `lastCall()`, `FakeCall::upload()`), умеет отвечать заданным (`willReturn()`) и падать как Telegram (`willFail()`), отдаёт файлы (`withFile()`) и собирает входящие обновления из частичных данных (`update()`, `textMessage()`, `callbackQuery()`).
+
+## [0.6.0] — 2026-12-04
 
 ### Добавлено
 
@@ -109,7 +111,8 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.6.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.7.0...HEAD
+[0.7.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.6.0...0.7.0
 [0.6.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.3.0...0.4.0
