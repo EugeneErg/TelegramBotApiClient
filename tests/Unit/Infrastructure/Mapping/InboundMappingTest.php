@@ -279,6 +279,19 @@ final class InboundMappingTest extends TestCase
         self::assertSame('future_event', $unsupported->event->type);
         self::assertSame(['x' => 1], $unsupported->event->data['future_event']);
         self::assertSame(3, $unsupported->event->data['update_id']);
+        self::assertNull($unsupported->event->reason);
+
+        // A known kind whose content the model cannot hold: the update is kept, not lost.
+        $member = ['user' => Fixtures::user(7), 'status' => 'ghost'];
+        $broken = $mapper->update(Wire::hydrate(['update_id' => 4, 'chat_member' => [
+            'chat' => Fixtures::supergroup(), 'from' => Fixtures::user(), 'date' => 1_700_000_000,
+            'old_chat_member' => $member, 'new_chat_member' => $member,
+        ]], W\Update::class));
+        self::assertSame(4, $broken->id->value);
+        self::assertInstanceOf(Update\UnsupportedUpdate::class, $broken->event);
+        self::assertSame(Update\UpdateType::ChatMember, $broken->event->updateType());
+        self::assertArrayHasKey('chat_member', $broken->event->data);
+        self::assertStringContainsString('chat member', $broken->event->reason ?? '');
     }
 
     public function testCallbackQueries(): void
