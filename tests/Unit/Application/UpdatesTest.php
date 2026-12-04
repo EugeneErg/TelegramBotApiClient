@@ -15,6 +15,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Update\CallbackQueryReceived;
 use EugeneErg\TelegramBotApiClient\Domain\Update\MessageEvent;
 use EugeneErg\TelegramBotApiClient\Domain\Update\MessageReceived;
+use EugeneErg\TelegramBotApiClient\Domain\Update\UnsupportedUpdate;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Update;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateId;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
@@ -53,6 +54,21 @@ final class UpdatesTest extends TestCase
             new GetUpdates(null, 100, 25, ['message']),
             new GetUpdates(12, 100, 25, ['message']),
         ], $client->calls);
+    }
+
+    public function testUnmappableUpdateDoesNotBlockTheOnesAfterIt(): void
+    {
+        $broken = Wire::hydrate(Fixtures::update(10, ['message' => Fixtures::message(1, ['chat' => ['id' => 1, 'type' => 'galaxy']])]), WireUpdate::class);
+        $client = (new FakeRawClient())->willReturn([$broken, $this->update(11)]);
+        $polling = $this->polling($client, new FakeSleeper());
+
+        [$first, $second] = $polling->poll();
+
+        self::assertInstanceOf(UnsupportedUpdate::class, $first->event);
+        self::assertSame(UpdateType::Message, $first->event->updateType());
+        self::assertNotNull($first->event->reason);
+        self::assertSame(11, $second->id->value);
+        self::assertSame(12, $polling->offset()?->value);
     }
 
     public function testListenConfirmsAfterHandlingAndWaitsOutFailures(): void
