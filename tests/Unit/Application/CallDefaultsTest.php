@@ -91,4 +91,45 @@ final class CallDefaultsTest extends TestCase
 
         self::assertFalse($fake->lastCall('setBusinessAccountGiftSettings')->parameter('show_gift_button'));
     }
+
+    /**
+     * @return iterable<string, array{Closure(Bot, int|null): void, string, int}>
+     */
+    public static function pages(): iterable
+    {
+        yield 'star transactions' => [static function (Bot $bot, ?int $offset): void {
+            $offset === null ? $bot->stars()->transactions() : $bot->stars()->transactions($offset);
+        }, 'getStarTransactions', 100];
+        yield 'profile photos' => [static function (Bot $bot, ?int $offset): void {
+            $offset === null ? $bot->user(42)->profilePhotos() : $bot->user(42)->profilePhotos($offset);
+        }, 'getUserProfilePhotos', 100];
+        yield 'profile audios' => [static function (Bot $bot, ?int $offset): void {
+            $offset === null ? $bot->user(42)->profileAudios() : $bot->user(42)->profileAudios($offset);
+        }, 'getUserProfileAudios', 100];
+    }
+
+    /**
+     * @param Closure(Bot, int|null): void $call
+     */
+    #[DataProvider('pages')]
+    public function testPagesStartAtTheTopAndAreAsLongAsAllowed(Closure $call, string $method, int $limit): void
+    {
+        $fake = new FakeTelegram();
+        $call($fake->telegram()->bot(), null);
+
+        self::assertFalse($fake->lastCall($method)->has('offset'));
+        self::assertSame($limit, $fake->lastCall($method)->parameter('limit'));
+
+        $call($fake->telegram()->bot(), 5);
+
+        self::assertSame(5, $fake->lastCall($method)->parameter('offset'));
+    }
+
+    public function testPersonalChatMessagesComeAsManyAsAllowed(): void
+    {
+        $fake = new FakeTelegram();
+        $fake->telegram()->bot()->user(42)->personalChatMessages();
+
+        self::assertSame(20, $fake->lastCall('getUserPersonalChatMessages')->parameter('limit'));
+    }
 }

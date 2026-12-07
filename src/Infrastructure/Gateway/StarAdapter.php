@@ -29,7 +29,7 @@ final readonly class StarAdapter implements StarGateway
 
     public function transactions(int $offset, int $limit): array
     {
-        return array_map($this->stars->transaction(...), $this->client->call(new M\GetStarTransactions($offset, $limit))->transactions);
+        return array_map($this->stars->transaction(...), $this->client->call(new M\GetStarTransactions($offset === 0 ? null : $offset, $limit))->transactions);
     }
 
     public function setSubscriptionCanceled(UserId $user, TelegramPaymentChargeId $subscription, bool $canceled): void

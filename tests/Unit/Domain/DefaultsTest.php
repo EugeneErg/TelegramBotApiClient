@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Domain;
 
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestUsersButton;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Heading;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\TableCell;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
+use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Tests\Double\DomainBuilder;
 use EugeneErg\TelegramBotApiClient\Tests\Double\TrueByDefault;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -72,5 +77,29 @@ final class DefaultsTest extends TestCase
         foreach ($flags as $flag => $expected) {
             self::assertSame($expected, (new ReflectionProperty($object, $flag))->getValue($object), $flag);
         }
+    }
+
+    /**
+     * @return iterable<string, array{class-string, string, int}>
+     */
+    public static function counts(): iterable
+    {
+        yield 'a heading is top-level' => [Heading::class, 'level', 1];
+        yield 'a cell spans one column' => [TableCell::class, 'colspan', 1];
+        yield 'a cell spans one row' => [TableCell::class, 'rowspan', 1];
+        yield 'a users button asks for one user' => [RequestUsersButton::class, 'maxQuantity', 1];
+        yield 'a balance is whole stars' => [StarBalance::class, 'nanostars', 0];
+        yield 'a poll has no voters yet' => [Poll::class, 'totalVoterCount', 0];
+    }
+
+    /**
+     * @param class-string $class
+     */
+    #[DataProvider('counts')]
+    public function testCountsLeftOutMeanTheObviousOne(string $class, string $property, int $expected): void
+    {
+        $object = (new DomainBuilder())->build($class);
+
+        self::assertSame($expected, (new ReflectionProperty($object, $property))->getValue($object));
     }
 }
