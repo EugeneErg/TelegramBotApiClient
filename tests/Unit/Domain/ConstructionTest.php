@@ -14,7 +14,6 @@ use ReflectionClass;
 use ReflectionNamedType;
 use SplFileInfo;
 use stdClass;
-use TypeError;
 
 /**
  * Every public domain object is whole once created, and its lists take only what they are lists of.
@@ -95,9 +94,13 @@ final class ConstructionTest extends TestCase
 
                 try {
                     (new DomainBuilder())->build($class, [$parameter->getName() => [new stdClass()]]);
-                    $accepting[] = sprintf('%s::%s $%s', substr($class, strlen('EugeneErg\\TelegramBotApiClient\\Domain\\')), $creation->getName(), $parameter->getName());
-                } catch (InvalidArgumentException|TypeError) {
+                } catch (InvalidArgumentException $exception) {
+                    if (str_contains($exception->getMessage(), 'element [0] must be')) {
+                        continue;
+                    }
                 }
+
+                $accepting[] = sprintf('%s::%s $%s', substr($class, strlen('EugeneErg\\TelegramBotApiClient\\Domain\\')), $creation->getName(), $parameter->getName());
             }
         }
 

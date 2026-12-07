@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Api;
 use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\ApiEndpoint;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\FileDownloader;
+use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\DownloadFailedException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\TransportException;
 use EugeneErg\TelegramBotApiClient\Tests\Double\FakeHttpClient;
 use EugeneErg\TelegramBotApiClient\Tests\Double\FakeNetworkException;
@@ -50,6 +51,14 @@ final class FileDownloaderTest extends TestCase
 
         self::assertSame('remote', $this->downloader($http)->download(__FILE__));
         self::assertSame(file_get_contents(__FILE__), $this->downloader(new FakeHttpClient(), true)->download(__FILE__));
+    }
+
+    public function testMissingLocalFileFailsToDownload(): void
+    {
+        $this->expectException(DownloadFailedException::class);
+        $this->expectExceptionMessage('Unable to read local file "/no/such/file".');
+
+        $this->downloader(new FakeHttpClient(), true)->download('/no/such/file');
     }
 
     private function downloader(FakeHttpClient $http, bool $allowLocalFiles = false): FileDownloader

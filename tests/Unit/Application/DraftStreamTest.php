@@ -8,6 +8,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\DraftId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\Update\MessageGenerationStopped;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
@@ -62,6 +63,24 @@ final class DraftStreamTest extends TestCase
 
         $this->expectException(LogicException::class);
         $stream->show('late');
+    }
+
+    public function testFinishedStreamCannotBeFinishedAgain(): void
+    {
+        $stream = Gateways::bot($this->client())->draft(42);
+        $stream->finish('done');
+
+        $this->expectException(LogicException::class);
+        $stream->finish('again');
+    }
+
+    public function testFinishedStreamShowsNoRichDraft(): void
+    {
+        $stream = Gateways::bot($this->client())->draft(42);
+        $stream->finish('done');
+
+        $this->expectException(LogicException::class);
+        $stream->show(RichMessage::html('<p>late</p>'));
     }
 
     public function testFinalMessageStaysInTheDraftThread(): void

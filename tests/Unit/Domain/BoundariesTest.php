@@ -18,7 +18,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Inline\Result\Article;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\Thumbnail;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\CopyTextButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\InputFieldPlaceholder;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestChatButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestId;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestManagedBotButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\RequestUsersButton;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\DiceEmoji;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ChecklistItem;
@@ -52,6 +54,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetData;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetMessage;
+use EugeneErg\TelegramBotApiClient\Tests\Double\DomainBuilder;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -122,6 +125,9 @@ final class BoundariesTest extends TestCase
         yield 'text to copy' => [static fn(int $n) => new CopyTextButton('Copy', $text($n)), [1, 256], [0, 257]];
         yield 'input placeholder' => [static fn(int $n) => new InputFieldPlaceholder($text($n)), [1, 64], [0, 65]];
         yield 'request id' => [static fn(int $n) => RequestId::check($n), [-2147483648, 2147483647], [-2147483649, 2147483648]];
+        foreach ([RequestChatButton::class, RequestUsersButton::class, RequestManagedBotButton::class] as $button) {
+            yield 'request id of ' . $button => [static fn(int $n) => (new DomainBuilder())->build($button, ['requestId' => $n]), [-2147483648, 2147483647], [-2147483649, 2147483648]];
+        }
         yield 'checklist item' => [static fn(int $n) => new ChecklistItem(1, $text($n)), [1, 100], [0, 101]];
         yield 'paid media price' => [static fn(int $n) => new PaidMediaMessage($n, [new PaidPhoto(new FileId('p'))]), [1, 25000], [0, 25001]];
         yield 'paid media items' => [static fn(int $n) => new PaidMediaMessage(1, array_fill(0, $n, new PaidPhoto(new FileId('p')))), [1, 10], [11]]; // @phpstan-ignore argument.type (the size is checked at runtime)

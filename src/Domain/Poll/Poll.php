@@ -47,6 +47,8 @@ final readonly class Poll
         public ?Media $media = null,
     ) {
         Elements::check($options, 'Poll options', PollOption::class);
+        Elements::check($countryCodes, 'Poll country codes', 'string');
+        Elements::check($correctOptions, 'Poll correct options', 'int');
 
         if ($options === []) {
             throw new InvalidArgumentException('A poll has at least one option.');

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Application;
 
+use Closure;
+use EugeneErg\TelegramBotApiClient\Application\Bot;
 use EugeneErg\TelegramBotApiClient\Application\Update\UpdateDispatcher;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\AdminRight;
@@ -17,7 +19,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Update\MessageReceived;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Event\EventDispatcher;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Event\ListenerProvider;
 use EugeneErg\TelegramBotApiClient\Testing\FakeTelegram;
+use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 /**
  * Public calls that are otherwise only reached through other calls, each used directly.
@@ -66,5 +71,46 @@ final class EntryPointsTest extends TestCase
         $fake->telegram()->bot()->editText(new ChatMessage(new ChatId(-100), new MessageId(1)), 'hi', linkPreview: new LinkPreviewOptions(disabled: true));
 
         self::assertSame(['is_disabled' => true], $fake->lastCall('editMessageText')->parameter('link_preview_options'));
+    }
+
+    /**
+     * @return iterable<string, array{Closure(Bot, list<mixed>): void}>
+     */
+    public static function lists(): iterable
+    {
+        yield 'commands' => [static function (Bot $bot, array $wrong): void {
+            // @phpstan-ignore argument.type (a wrong element is the point, checked at run time)
+            $bot->settings()->setCommands($wrong);
+        }];
+        yield 'business messages' => [static function (Bot $bot, array $wrong): void {
+            // @phpstan-ignore argument.type (a wrong element is the point, checked at run time)
+            $bot->business(new BusinessConnectionId('bc'))->deleteMessages($wrong);
+        }];
+        yield 'copied messages' => [static function (Bot $bot, array $wrong): void {
+            // @phpstan-ignore argument.type (a wrong element is the point, checked at run time)
+            $bot->copyMany(-100, $wrong, 42);
+        }];
+        yield 'users with access' => [static function (Bot $bot, array $wrong): void {
+            $bot->managedBot(5)->restrictAccess($wrong);
+        }];
+        yield 'new stickers' => [static function (Bot $bot, array $wrong): void {
+            // @phpstan-ignore argument.type (a wrong element is the point, checked at run time)
+            $bot->stickers()->create(7, 'set_by_bot', 'Set', $wrong);
+        }];
+        yield 'passport errors' => [static function (Bot $bot, array $wrong): void {
+            $bot->user(7)->setPassportErrors($wrong);
+        }];
+    }
+
+    /**
+     * @param Closure(Bot, list<mixed>): void $call
+     */
+    #[DataProvider('lists')]
+    public function testListsRefuseWrongElements(Closure $call): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('element [0] must be');
+
+        $call((new FakeTelegram())->telegram()->bot(), [new stdClass()]);
     }
 }
