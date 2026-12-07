@@ -115,6 +115,59 @@ final class ArchitectureTest extends TestCase
         self::assertSame([], $unmarked);
     }
 
+    /**
+     * Flags of the public API are opt-in: a boolean parameter defaults to false. These are the exceptions,
+     * where Telegram's own default is on; changing any default changes what existing code sends.
+     */
+    private const TRUE_BY_DEFAULT = [
+        'Application\\Bot::setGameScore $editMessage',
+        'Domain\\Business\\AcceptedGifts::__construct $fromChannels',
+        'Domain\\Business\\AcceptedGifts::__construct $limited',
+        'Domain\\Business\\AcceptedGifts::__construct $premiumSubscription',
+        'Domain\\Business\\AcceptedGifts::__construct $unique',
+        'Domain\\Business\\AcceptedGifts::__construct $unlimited',
+        'Domain\\Chat\\Member\\AdministratorRights::anonymously $anonymous',
+        'Domain\\Gift\\GiftQuery::__construct $fromBlockchain',
+        'Domain\\Gift\\GiftQuery::__construct $limitedNonUpgradable',
+        'Domain\\Gift\\GiftQuery::__construct $limitedUpgradable',
+        'Domain\\Gift\\GiftQuery::__construct $unique',
+        'Domain\\Gift\\GiftQuery::__construct $unlimited',
+        'Domain\\Keyboard\\Reply\\ReplyKeyboard::__construct $resize',
+        'Domain\\Message\\Outgoing\\PollMessage::allowRevoting $allow',
+        'Domain\\Message\\Rich\\RichMessage::blocks $detectEntities',
+        'Domain\\Message\\Rich\\RichMessage::html $detectEntities',
+        'Domain\\Message\\Rich\\RichMessage::markdown $detectEntities',
+        'Domain\\Poll\\Poll::__construct $isAnonymous',
+    ];
+
+    public function testBooleanParametersDefaultToFalse(): void
+    {
+        $trueByDefault = [];
+
+        foreach ($this->classes() as $path => $class) {
+            $reflection = new ReflectionClass($class);
+
+            if (self::isInternalPath($path) || str_contains($path, 'Infrastructure/Raw/')) {
+                continue;
+            }
+
+            foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+                if ($method->getDeclaringClass()->getName() !== $class || str_contains((string) $method->getDocComment(), '@internal')) {
+                    continue;
+                }
+
+                foreach ($method->getParameters() as $parameter) {
+                    if (self::typeNames($parameter->getType()) === ['bool'] && $parameter->isDefaultValueAvailable() && $parameter->getDefaultValue() === true) {
+                        $trueByDefault[] = substr($class, strlen(self::ROOT)) . '::' . $method->getName() . ' $' . $parameter->getName();
+                    }
+                }
+            }
+        }
+
+        sort($trueByDefault);
+        self::assertSame(self::TRUE_BY_DEFAULT, $trueByDefault);
+    }
+
     public function testPublicSignaturesDoNotExposeInternalClasses(): void
     {
         $internal = [];
