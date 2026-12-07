@@ -251,6 +251,11 @@ final class FakeTelegram implements ClientInterface
                 fn(): array => $this->sentMessage($parameters),
                 is_array($parameters['media'] ?? null) ? $parameters['media'] : (is_array($parameters['message_ids'] ?? null) ? $parameters['message_ids'] : [null]),
             ),
+            // copies and forwards of several messages answer one id per message
+            $named instanceof ListType && is_array($parameters['message_ids'] ?? null) => array_map(
+                fn(): mixed => $this->faker->default($named->itemType),
+                $parameters['message_ids'],
+            ),
             $named instanceof NamedType => $this->faker->object($named->name),
             default => $this->faker->default($named),
         };
