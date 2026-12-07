@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.12.0] — 2026-12-07
+
 ### Добавлено
 
 - Мутационное тестирование на 100%: Infection не находит ни одного выжившего мутанта (было 89% покрытого кода). Порог в CI поднят до 100; мутант, который не может изменить поведение, помечен на месте `@infection-ignore-all` с причиной.
@@ -190,7 +192,8 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.11.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.12.0...HEAD
+[0.12.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.11.0...0.12.0
 [0.11.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.8.0...0.9.0
