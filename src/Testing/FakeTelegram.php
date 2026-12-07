@@ -127,7 +127,7 @@ final class FakeTelegram implements ClientInterface
      */
     public function update(array $update): Update
     {
-        $wire = $this->faker->object('Update', $update + ['update_id' => $this->faker->nextId()]);
+        $wire = $this->faker->object('Update', $update);
 
         return $this->telegram()->webhookParser()->parse(self::json($wire));
     }
@@ -138,7 +138,7 @@ final class FakeTelegram implements ClientInterface
      */
     public function textMessage(string $text, int $userId = 1001, ?int $chatId = null): Update
     {
-        return $this->update(['message' => $this->messageWire($text, $userId, $chatId ?? $userId)]);
+        return $this->update(['message' => $this->messageWire($text, self::user($userId), $chatId ?? $userId)]);
     }
 
     /**
@@ -151,7 +151,7 @@ final class FakeTelegram implements ClientInterface
             'from' => self::user($userId),
             'chat_instance' => 'instance-' . ($chatId ?? $userId),
             'data' => $data,
-            'message' => ['from' => self::user(1, isBot: true)] + $this->messageWire('', 1, $chatId ?? $userId),
+            'message' => $this->messageWire('', self::user(1, isBot: true), $chatId ?? $userId),
         ]]);
     }
 
@@ -176,19 +176,20 @@ final class FakeTelegram implements ClientInterface
             ? ['ok' => true, 'result' => $this->result($method, $parameters)]
             : array_shift($this->queued[$method]);
 
-        return $this->response($answer['ok'] ? 200 : ($answer['error_code'] ?? 400), self::json($answer));
+        return $this->response($answer['error_code'] ?? 200, self::json($answer));
     }
 
     /**
+     * @param array<string, mixed> $from
+     *
      * @return array<array-key, mixed>
      */
-    private function messageWire(string $text, int $userId, int $chatId): array
+    private function messageWire(string $text, array $from, int $chatId): array
     {
         $message = [
-            'message_id' => $this->faker->nextId(),
-            'date' => time(),
+            'date' => time(),   // a dated message is an accessible one
             'chat' => $chatId > 0 ? ['id' => $chatId, 'type' => 'private', 'first_name' => 'Test'] : ['id' => $chatId, 'type' => 'supergroup', 'title' => 'Group'],
-            'from' => self::user($userId),
+            'from' => $from,
             'text' => $text,
         ];
 
@@ -270,10 +271,11 @@ final class FakeTelegram implements ClientInterface
     {
         $chat = $parameters['chat_id'] ?? null;
         $given = [
-            'message_id' => $this->faker->nextId(),
-            'chat' => is_int($chat)
-                ? ['id' => $chat, 'type' => $chat > 0 ? 'private' : 'supergroup', 'title' => 'Chat']
-                : ['id' => -$this->faker->nextId(), 'type' => 'channel', 'title' => 'Chat', 'username' => is_string($chat) ? ltrim($chat, '@') : null],
+            'chat' => match (true) {
+                is_int($chat) => ['id' => $chat, 'type' => $chat > 0 ? 'private' : 'supergroup', 'title' => 'Chat'],
+                is_string($chat) => ['id' => -$this->faker->nextId(), 'type' => 'channel', 'title' => 'Chat', 'username' => ltrim($chat, '@')],
+                default => ['id' => -$this->faker->nextId(), 'type' => 'channel', 'title' => 'Chat'],
+            },
             'from' => self::user(1, isBot: true),
         ];
 
@@ -287,7 +289,7 @@ final class FakeTelegram implements ClientInterface
             $given['message_id'] = $parameters['message_id'];   // an edit returns the edited message
         }
 
-        return $this->faker->object('Message', array_filter($given, static fn(mixed $value): bool => $value !== null));
+        return $this->faker->object('Message', $given);
     }
 
     /**

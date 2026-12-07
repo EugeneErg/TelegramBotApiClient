@@ -128,7 +128,7 @@ final class WireFaker
                 ScalarType::Bool => false,
                 ScalarType::True => true,
             },
-            $type instanceof ListType => in_array($name, self::NON_EMPTY_LISTS, true) ? [$this->default($type->itemType, $path . '[]', $name)] : [],
+            $type instanceof ListType => in_array($name, self::NON_EMPTY_LISTS, true) ? [$this->default($type->itemType, $path, $name)] : [],
             $type instanceof NamedType => $this->named($type->name, $path, $name),
             $type instanceof UnionType => $this->default($type->types[0], $path, $name),
             default => null,

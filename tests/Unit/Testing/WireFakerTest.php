@@ -89,6 +89,8 @@ final class WireFakerTest extends TestCase
         self::assertArrayHasKey('persistent_id', $options[0]);
         self::assertSame('kept as is', $options[1]);
         self::assertSame(['a', 'b'], $faker->object('Giveaway', ['country_codes' => ['a', 'b']])['country_codes']);
+        self::assertSame(['not', 'an object'], $faker->object('Message', ['chat' => ['not', 'an object']])['chat']);
+        self::assertSame(['key' => ['id' => 1]], $faker->object('Giveaway', ['chats' => ['key' => ['id' => 1]]])['chats']);
     }
 
     public function testUnionsTakeTheGivenVariantOrTheFirstAndKeepAnUnknownOne(): void

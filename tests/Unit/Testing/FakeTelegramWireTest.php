@@ -21,6 +21,8 @@ use LogicException;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * What FakeTelegram answers on the wire, request by request.
@@ -146,6 +148,117 @@ final class FakeTelegramWireTest extends TestCase
         self::assertNotSame($first->id->value, $second->id->value);
         self::assertTrue($first->event instanceof MessageReceived && $second->event instanceof MessageReceived);
         self::assertNotSame($first->event->message->id->value, $second->event->message->id->value);
+    }
+
+    public function testGivenResultsAreCompletedByTheirType(): void
+    {
+        $fake = (new FakeTelegram())
+            ->willReturn('getUpdates', [['message' => ['text' => 'hi', 'date' => 1]]])
+            ->willReturn('editMessageText', ['text' => 'edited'], true);
+
+        $updates = self::answer($fake, 'getUpdates');
+        $edited = self::answer($fake, 'editMessageText');
+
+        self::assertIsArray($updates);
+        self::assertIsArray($updates[0]);
+        self::assertIsInt($updates[0]['update_id']);
+        self::assertIsArray($updates[0]['message']);
+        self::assertSame('hi', $updates[0]['message']['text']);
+        self::assertArrayHasKey('chat', $updates[0]['message']);
+        self::assertIsArray($edited);
+        self::assertSame('edited', $edited['text']);
+        self::assertArrayHasKey('message_id', $edited);
+        self::assertTrue(self::answer($fake, 'editMessageText'));
+    }
+
+    public function testEditsOfInlineMessagesAnswerTrueAndOfChatMessagesTheMessage(): void
+    {
+        $fake = new FakeTelegram();
+
+        self::assertTrue(self::answer($fake, 'editMessageText', ['inline_message_id' => 'im', 'text' => 'x']));
+        $edited = self::answer($fake, 'editMessageText', ['chat_id' => -100, 'message_id' => 77, 'text' => 'x']);
+        self::assertIsArray($edited);
+        self::assertSame(77, $edited['message_id']);
+        self::assertSame('x', $edited['text']);
+        self::assertSame(['id' => 1, 'is_bot' => true, 'first_name' => 'Bot'], $edited['from']);
+        self::assertSame(['id' => -100, 'type' => 'supergroup', 'title' => 'Chat'], $edited['chat']);
+    }
+
+    public function testSentToAUsernameLandsInThatChannel(): void
+    {
+        $sent = self::answer(new FakeTelegram(), 'sendMessage', ['chat_id' => '@news', 'text' => 'x']);
+
+        self::assertIsArray($sent);
+        self::assertIsArray($sent['chat']);
+        self::assertSame(['channel', 'news'], [$sent['chat']['type'], $sent['chat']['username']]);
+    }
+
+    public function testFilesAreDescribedByTheirId(): void
+    {
+        $file = self::answer(new FakeTelegram(), 'getFile', ['file_id' => 'abc']);
+
+        self::assertIsArray($file);
+        self::assertSame(['abc', 'files/abc'], [$file['file_id'], $file['file_path']]);
+    }
+
+    public function testAlbumsAnswerOneMessagePerItem(): void
+    {
+        $album = self::answer(new FakeTelegram(), 'sendMediaGroup', ['chat_id' => 1, 'media' => [[], [], []]]);
+
+        self::assertIsArray($album);
+        self::assertCount(3, $album);
+    }
+
+    public function testMultipartValuesKeepTheirTypes(): void
+    {
+        $fake = new FakeTelegram();
+        $boundary = 'XyZ';
+        $body = "--$boundary\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n42\r\n"
+            . "--$boundary\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n123\r\n"
+            . "--$boundary\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"a.jpg\"\r\nContent-Type: image/jpeg\r\n\r\njpeg\r\n"
+            . "--$boundary--\r\n";
+        $factory = new Psr17Factory();
+
+        $fake->sendRequest($factory->createRequest('POST', 'https://api.telegram.org/botT/sendPhoto')
+            ->withHeader('Content-Type', 'multipart/form-data; boundary=' . $boundary)
+            ->withBody($factory->createStream($body)));
+        $call = $fake->lastCall('sendPhoto');
+
+        self::assertSame(42, $call->parameter('chat_id'));
+        self::assertSame('123', $call->parameter('caption'));
+        self::assertSame(['a.jpg', 'image/jpeg', 'jpeg'], [$call->uploads['photo']->filename, $call->uploads['photo']->mimeType, $call->uploads['photo']->contents]);
+    }
+
+    public function testTheGivenResponseFactoryIsUsed(): void
+    {
+        $factory = new class implements ResponseFactoryInterface {
+            public int $created = 0;
+
+            public function createResponse(int $code = 200, string $reasonPhrase = ''): ResponseInterface
+            {
+                ++$this->created;
+
+                return (new Psr17Factory())->createResponse($code, $reasonPhrase);
+            }
+        };
+
+        (new FakeTelegram($factory))->sendRequest(self::request('/botT/getMe'));
+
+        self::assertSame(1, $factory->created);
+    }
+
+    /**
+     * @param array<string, mixed> $parameters
+     */
+    private static function answer(FakeTelegram $fake, string $method, array $parameters = []): mixed
+    {
+        $factory = new Psr17Factory();
+        $response = $fake->sendRequest($factory->createRequest('POST', 'https://api.telegram.org/botT/' . $method)
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody($factory->createStream(json_encode($parameters, JSON_THROW_ON_ERROR))));
+        $answer = json_decode((string) $response->getBody(), true);
+
+        return is_array($answer) ? $answer['result'] ?? null : null;
     }
 
     private static function text(mixed $event): Text
