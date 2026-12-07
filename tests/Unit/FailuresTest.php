@@ -122,6 +122,7 @@ final class FailuresTest extends TestCase
         yield 'unclosed' => ['list<int'];
         yield 'unopened' => ['list<int>>'];
         yield 'empty alternative' => ['int||string'];
+        yield 'closed before opened' => ['>int<'];
     }
 
     #[DataProvider('invalidTypes')]

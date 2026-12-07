@@ -140,6 +140,18 @@ final class InitDataValidatorTest extends TestCase
             ->validate(str_replace('hash=c501b71e', 'hash=C501B71E', self::SIGNED), null);
     }
 
+    public function testThirdPartySignatureMustBeEd25519SizedBase64(): void
+    {
+        foreach (['***', 'AAAA'] as $signature) {
+            try {
+                InitDataValidator::forThirdParty(self::THIRD_PARTY_BOT)->validate(preg_replace('/signature=[^&]+/', 'signature=' . $signature, self::THIRD_PARTY) ?? '', null);
+                self::fail($signature);
+            } catch (InvalidInitDataException $exception) {
+                self::assertEquals(InvalidInitDataException::signatureMismatch(), $exception);
+            }
+        }
+    }
+
     public function testThirdPartyCheckNeedsASignature(): void
     {
         $this->expectExceptionObject(InvalidInitDataException::malformed('no signature.'));

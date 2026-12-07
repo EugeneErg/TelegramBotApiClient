@@ -117,7 +117,7 @@ final readonly class InitDataValidator
                 continue;
             }
 
-            [$key, $value] = array_pad(explode('=', $pair, 2), 2, '');
+            [$key, $value] = explode('=', $pair, 2) + [1 => ''];
             $key = urldecode($key);
 
             if (array_key_exists($key, $fields)) {

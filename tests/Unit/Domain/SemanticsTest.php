@@ -11,23 +11,32 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\LeftMember;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\MembershipChange;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\RegularMember;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Supergroup;
+use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\File\RemoteFile;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\Result\Media;
+use EugeneErg\TelegramBotApiClient\Domain\Inline\Result\Video as VideoResult;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\CallbackButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\PayButton;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\ChecklistTask;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\ChecklistTaskId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\LinkPreviewOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageEffectId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AnimationMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\AudioMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DocumentMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\LinkAttachment;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ReplyTo;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\VideoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\CustomEmojiReaction;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\EmojiReaction;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Table;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\TableCell;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMedia;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text\PlainText;
 use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportElementType;
 use EugeneErg\TelegramBotApiClient\Domain\Passport\TranslationFileError;
@@ -44,6 +53,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Poll\PollOptionId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\Story\Area\AreaPosition;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
+use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\BotCommand as BotCommandEntity;
 use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
@@ -51,6 +61,7 @@ use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetData;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 /**
  * Small rules of domain objects, each checked from both sides.
@@ -233,6 +244,50 @@ final class SemanticsTest extends TestCase
 
         self::assertThrows(static fn() => $invoice->withTips(Money::of(10, 'USD')));
         self::assertThrows(static fn() => $invoice->withTips(Money::of(10, 'EUR'), Money::of(5, 'USD')));
+    }
+
+    public function testMainFilesCountForBeingOnTelegram(): void
+    {
+        $local = LocalFile::fromContents('x', 'a.bin');
+
+        self::assertFalse(RichMedia::storedOnTelegram(new VideoMessage($local)));
+        self::assertFalse(RichMedia::storedOnTelegram(new AnimationMessage($local)));
+        self::assertFalse(RichMedia::storedOnTelegram(new AudioMessage($local)));
+        self::assertFalse(RichMedia::storedOnTelegram(new DocumentMessage($local)));
+    }
+
+    public function testCellsAreChecked(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Table cells: element [0] must be TableCell');
+
+        new Table([[new stdClass()]]);
+    }
+
+    public function testNanostarsMayBeZeroWhateverTheStars(): void
+    {
+        self::assertSame(0, (new StarBalance(-1, 0))->nanostars);
+        self::assertSame(0, (new StarBalance(1, 0))->nanostars);
+        self::assertSame(-5, (new StarBalance(0, -5))->nanostars);
+    }
+
+    public function testCommandIsTheEntityAtTheStart(): void
+    {
+        $text = new FormattedText('/a /b', new BotCommandEntity(3, 2), new BotCommandEntity(0, 2));
+
+        self::assertSame('a', $text->command()?->name);
+    }
+
+    public function testFirstButtonOfKeyedRowsIsFirst(): void
+    {
+        $keyboard = new InlineKeyboard(...['top' => ['first' => new PayButton('Pay')]]); // @phpstan-ignore argument.type (keys are dropped at runtime)
+
+        self::assertCount(1, $keyboard->rows);
+    }
+
+    public function testCachedVideosAreNotEmbedded(): void
+    {
+        self::assertFalse(VideoResult::cached('r', new FileId('v'), 'T')->embedded);
     }
 
     private static function assertThrows(callable $call): void

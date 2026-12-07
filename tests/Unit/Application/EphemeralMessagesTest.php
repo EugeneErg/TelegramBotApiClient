@@ -146,6 +146,10 @@ final class EphemeralMessagesTest extends TestCase
         self::assertEquals(new W\EphemeralMessageParameters(7), $call->ephemeralMessageParameters);
         self::assertSame(3, $call->replyParameters?->ephemeralMessageId);
         self::assertNull($call->replyParameters->messageId);
+
+        Gateways::bot($client)->reply($incoming, TextMessage::plain('всем'), options: (new SendOptions())->ephemeral(Ephemeral::for(9)));
+
+        self::assertEquals(new W\EphemeralMessageParameters(9), $this->lastSend($client)->ephemeralMessageParameters);
     }
 
     public function testEditingAndDeleting(): void

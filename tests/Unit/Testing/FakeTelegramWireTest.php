@@ -53,6 +53,7 @@ final class FakeTelegramWireTest extends TestCase
     public function testOnlyBotApiPathsAreAnswered(): void
     {
         $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Not a Bot API request: /botT/getMe/extra');
 
         (new FakeTelegram())->sendRequest(self::request('/botT/getMe/extra'));
     }
@@ -227,6 +228,45 @@ final class FakeTelegramWireTest extends TestCase
         self::assertSame(42, $call->parameter('chat_id'));
         self::assertSame('123', $call->parameter('caption'));
         self::assertSame(['a.jpg', 'image/jpeg', 'jpeg'], [$call->uploads['photo']->filename, $call->uploads['photo']->mimeType, $call->uploads['photo']->contents]);
+    }
+
+    public function testQueuedResultsComeOneByOneThenTheDefault(): void
+    {
+        $fake = (new FakeTelegram())->willReturn('getMe', ['first_name' => 'One'], ['first_name' => 'Two']);
+
+        $first = self::answer($fake, 'getMe');
+        $second = self::answer($fake, 'getMe');
+        $third = self::answer($fake, 'getMe');
+
+        self::assertIsArray($first);
+        self::assertIsArray($second);
+        self::assertIsArray($third);
+        self::assertSame(['One', 'Two'], [$first['first_name'], $second['first_name']]);
+        self::assertNotSame('Two', $third['first_name']);
+    }
+
+    public function testBotTokensAreAnsweredForBothTokenMethods(): void
+    {
+        $fake = new FakeTelegram();
+
+        foreach (['getManagedBotToken', 'replaceManagedBotToken'] as $method) {
+            $token = self::answer($fake, $method, ['user_id' => 5]);
+            self::assertIsString($token);
+            self::assertMatchesRegularExpression('/^\d+:[\w-]+$/', $token);
+        }
+    }
+
+    public function testMultipartValuesMaySpanLines(): void
+    {
+        $fake = new FakeTelegram();
+        $factory = new Psr17Factory();
+        $body = "--B\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\nline one\r\nline two\r\n--B--\r\n";
+
+        $fake->sendRequest($factory->createRequest('POST', 'https://api.telegram.org/botT/sendPhoto')
+            ->withHeader('Content-Type', 'multipart/form-data; boundary=B')
+            ->withBody($factory->createStream($body)));
+
+        self::assertSame("line one\r\nline two", $fake->lastCall('sendPhoto')->parameter('caption'));
     }
 
     public function testTheGivenResponseFactoryIsUsed(): void

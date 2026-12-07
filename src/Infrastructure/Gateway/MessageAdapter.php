@@ -349,7 +349,7 @@ final readonly class MessageAdapter implements MessageGateway
      */
     private static function sorted(array $messages): array
     {
-        $ids = array_values(array_unique(array_map(static fn(MessageId $id): int => $id->value, $messages)));
+        $ids = array_unique(array_map(static fn(MessageId $id): int => $id->value, $messages));
         sort($ids);
 
         return $ids;

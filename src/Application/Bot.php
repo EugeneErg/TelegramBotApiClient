@@ -557,6 +557,7 @@ final readonly class Bot
      */
     public function deleteMany(ChatReference|int $chat, MessageId|int $first, MessageId|int ...$others): void
     {
+        // @infection-ignore-all the gateway sends the ids in chunks, which are lists whatever the keys here
         $this->messages->delete(self::chatReference($chat), array_map(
             static fn(MessageId|int $id): MessageId => is_int($id) ? new MessageId($id) : $id,
             [$first, ...array_values($others)],
@@ -990,6 +991,7 @@ final readonly class Bot
             throw new InvalidArgumentException('Pass 1-100 messages.');
         }
 
+        // @infection-ignore-all forwards and copies sort the ids, which makes a list whatever the keys here
         return array_values(array_map(static fn(MessageId|int $id): MessageId => is_int($id) ? new MessageId($id) : $id, $messages));
     }
 

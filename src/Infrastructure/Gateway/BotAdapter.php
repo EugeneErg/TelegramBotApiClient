@@ -43,9 +43,9 @@ final readonly class BotAdapter implements BotGateway
 
     public function shareThemeBackdrops(): array
     {
-        return array_values(array_map(
+        return array_map(
             static fn(W\ChatShareThemeBackdrop $backdrop): ShareThemeBackdrop => new ShareThemeBackdrop($backdrop->id, $backdrop->name, GiftMapper::backdropColors($backdrop->colors)),
             $this->client->call(new GetChatShareThemeBackdrops())->backdrops,
-        ));
+        );
     }
 }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text;
 
-use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
-
 /**
  * Consecutive parts of rich text.
  */
@@ -16,7 +14,6 @@ final readonly class Fragments implements RichText
 
     public function __construct(RichText ...$parts)
     {
-        Elements::check($parts, 'Rich text parts', RichText::class);
         $this->parts = array_values($parts);
     }
 

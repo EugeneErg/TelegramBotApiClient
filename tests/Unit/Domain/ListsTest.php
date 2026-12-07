@@ -26,6 +26,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\ButtonRow;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\ListBlock;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\ListItem;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Paragraph;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Quotation;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Table;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\TableCell;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichButton;
@@ -33,6 +34,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text\Fragments;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text\PlainText;
 use EugeneErg\TelegramBotApiClient\Domain\Passport\FilesError;
 use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportElementType;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\TranslationFilesError;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\LabeledPrice;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\ProviderInvoice;
@@ -93,6 +95,18 @@ final class ListsTest extends TestCase
             'options' => [new PollOption(new PollOptionId('a'), new FormattedText('a'), 0), new PollOption(new PollOptionId('b'), new FormattedText('b'), 0)],
             'correctOptions' => [5, 1],
         ])->correctAnswers()];
+        yield 'correct answers without gaps' => [static function (): array {
+            $answers = (new DomainBuilder())->build(Poll::class, [
+                'options' => [new PollOption(new PollOptionId('a'), new FormattedText('a'), 0)],
+                'correctOptions' => [5, 0],
+            ])->correctAnswers();
+            self::assertCount(1, $answers);
+
+            return $answers;
+        }];
+        yield 'quotation blocks' => [static fn(): array => (new Quotation(['a' => $paragraph]))->blocks];
+        yield 'translation files' => [static fn(): array => (new TranslationFilesError(PassportElementType::Passport, $named('hash'), 'bad'))->fileHashes];
+        yield 'poll options' => [static fn(): array => (new DomainBuilder())->build(Poll::class, ['options' => ['a' => new PollOption(new PollOptionId('a'), new FormattedText('a'), 0)]])->options];
         yield 'webhook updates' => [static fn(): array => (new WebhookSettings('https://example.com/hook', allowedUpdates: $named(UpdateType::Message)))->allowedUpdates]; // @phpstan-ignore argument.type (keys are dropped at runtime)
     }
 

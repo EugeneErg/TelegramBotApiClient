@@ -159,7 +159,7 @@ final class FakeTelegram implements ClientInterface
     {
         $path = $request->getUri()->getPath();
 
-        if (preg_match('#/file/bot[^/]+/files/(.+)$#', $path, $match) === 1) {
+        if (preg_match('#/file/bot[^/]+/files/(.+)#', $path, $match) === 1) {
             $contents = $this->files[rawurldecode($match[1])] ?? null;
 
             return $contents === null ? $this->response(404, 'Not Found') : $this->response(200, $contents);
@@ -257,7 +257,6 @@ final class FakeTelegram implements ClientInterface
                 fn(): mixed => $this->faker->default($named->itemType),
                 $parameters['message_ids'],
             ),
-            $named instanceof NamedType => $this->faker->object($named->name),
             default => $this->faker->default($named),
         };
     }
@@ -306,7 +305,7 @@ final class FakeTelegram implements ClientInterface
             return [is_array($decoded) ? self::stringKeys($decoded) : [], []];
         }
 
-        if (preg_match('/boundary=(.+)$/', $contentType, $match) !== 1) {
+        if (preg_match('/boundary=(.+)/', $contentType, $match) !== 1) {
             throw new LogicException('A multipart request without a boundary.');
         }
 
@@ -320,7 +319,7 @@ final class FakeTelegram implements ClientInterface
         $uploads = [];
 
         foreach (explode('--' . $match[1], $body) as $part) {
-            if (preg_match('/^\r\nContent-Disposition: form-data; name="([^"]*)"(?:; filename="([^"]*)")?\r\n(?:Content-Type: ([^\r]*)\r\n)?\r\n(.*)\r\n$/s', $part, $field) !== 1) {
+            if (preg_match('/^\r\nContent-Disposition: form-data; name="([^"]*)"(?:; filename="([^"]*)")?\r\n(?:Content-Type: ([^\r]*)\r\n)?\r\n(.*)\r\n/s', $part, $field) !== 1) {
                 continue;
             }
 

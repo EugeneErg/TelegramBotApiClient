@@ -58,7 +58,7 @@ final readonly class RichMessageMapper
         }
 
         if (is_array($text)) {
-            return new Text\Fragments(...array_map($this->part(...), array_values($text)));
+            return new Text\Fragments(...array_map($this->part(...), $text));
         }
 
         $style = self::STYLES[$text::class] ?? null;
