@@ -184,6 +184,10 @@ final class DomainBuilder
             return $this->make($this->firstSealed($reflection));
         }
 
+        if ($reflection->getConstructor() === null) {
+            return $reflection->newInstance();
+        }
+
         $creation = self::creation($class) ?? throw new RuntimeException(sprintf('%s cannot be created.', $class));
         $arguments = [];
 
@@ -230,22 +234,43 @@ final class DomainBuilder
     }
 
     /**
+     * Every class a sealed hierarchy allows, by full name.
+     *
+     * @param class-string $class
+     *
+     * @return list<class-string>
+     */
+    public static function sealed(string $class): array
+    {
+        $reflection = new ReflectionClass($class);
+
+        if (preg_match('/@phpstan-sealed (\S+)/', (string) $reflection->getDocComment(), $match) !== 1) {
+            throw new RuntimeException(sprintf('%s is not sealed.', $class));
+        }
+
+        $source = (string) file_get_contents((string) $reflection->getFileName());
+        $members = [];
+
+        foreach (explode('|', $match[1]) as $name) {
+            $member = preg_match('/^use ([\w\\\\]+\\\\' . preg_quote($name, '/') . ');/m', $source, $import) === 1
+                ? $import[1]
+                : $reflection->getNamespaceName() . '\\' . $name;
+            $members[] = class_exists($member) || interface_exists($member) ? $member : throw new RuntimeException(sprintf('Unknown %s in %s.', $name, $class));
+        }
+
+        return $members;
+    }
+
+    /**
      * @param ReflectionClass<object> $reflection
      */
     private function firstSealed(ReflectionClass $reflection): string
     {
-        if (preg_match('/@phpstan-sealed (\S+)/', (string) $reflection->getDocComment(), $match) !== 1) {
+        if (!str_contains((string) $reflection->getDocComment(), '@phpstan-sealed')) {
             throw new RuntimeException(sprintf('No recipe for %s.', $reflection->getName()));
         }
 
-        $first = explode('|', $match[1])[0];
-        $source = (string) file_get_contents((string) $reflection->getFileName());
-
-        if (preg_match('/^use ([\w\\\\]+\\\\' . preg_quote($first, '/') . ');/m', $source, $import) === 1) {
-            return $import[1];
-        }
-
-        return $reflection->getNamespaceName() . '\\' . $first;
+        return self::sealed($reflection->getName())[0];
     }
 
     private function object(mixed $value): object
