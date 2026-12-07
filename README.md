@@ -74,7 +74,7 @@ The project follows [semantic versioning](https://semver.org/). From 1.0, a mino
 - **`Infrastructure\Raw`** mirrors the Bot API one to one and changes when Telegram changes it, in minor releases.
 - **New Bot API versions** arrive in minor releases: new methods, new optional parameters at the end, new classes. Variants from a newer API than the library knows arrive as `Unknown*`, `UnsupportedContent` or `UnsupportedUpdate`, so an update from Telegram never breaks a running bot.
 
-Every pull request is compared with the latest release by [Roave BackwardCompatibilityCheck](https://github.com/Roave/BackwardCompatibilityCheck); a break fails the build unless the pull request is labelled `breaking-change`, which also means the next release is a major one. Before 1.0 such breaks go into minor releases, with an upgrade section in the [changelog](CHANGELOG.md).
+Every pull request is compared with the branch it goes into by [Roave BackwardCompatibilityCheck](https://github.com/Roave/BackwardCompatibilityCheck); a break fails the build unless the pull request is labelled `breaking-change`, which also means the next release is a major one. Before 1.0 such breaks go into minor releases, with an upgrade section in the [changelog](CHANGELOG.md).
 
 ## Development
 
