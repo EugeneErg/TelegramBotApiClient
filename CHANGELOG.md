@@ -5,6 +5,14 @@
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-07
+
+### Добавлено
+
+- Тест, что библиотека не блокирует при асинхронном PSR-18 клиенте на fibers (AMPHP, ReactPHP): запросы из разных fibers идут параллельно, `LongPolling` пережидает 429 через подменяемый `Sleeper`, не останавливая цикл событий. Пример с AMPHP — в документации.
+- Обещание совместимости в README (раздел «Versioning and compatibility»): что публично, что `@internal`, как приходят новые версии Bot API.
+- Проверка совместимости в CI: каждый PR сравнивается с последним релизом через Roave BackwardCompatibilityCheck; ломающее изменение допускается только с меткой `breaking-change`.
+
 ### Изменено (ломает совместимость)
 
 - Свои `Money` и `Currency` (`Domain\Payment`) вместо `moneyphp/money`: сумма в минимальных единицах валюты (`int`), как её передаёт Telegram. Зависимость `moneyphp/money` и требование `ext-bcmath` убраны; в runtime остались только PSR-интерфейсы и `php-http/discovery`.
@@ -15,15 +23,6 @@
 - `Money::EUR(1990)` → `Money::of(1990, 'EUR')`.
 - `$money->getAmount()` (строка) → `$money->amount` (`int`); `$money->getCurrency()->getCode()` → `$money->currency->code`.
 - `equals()`, `greaterThan()`, `add()`, `isPositive()` остались; суммы разных валют не складываются и не сравниваются (исключение).
-
-### Добавлено
-
-- Тест, что библиотека не блокирует при асинхронном PSR-18 клиенте на fibers (AMPHP, ReactPHP): запросы из разных fibers идут параллельно, `LongPolling` пережидает 429 через подменяемый `Sleeper`, не останавливая цикл событий. Пример с AMPHP — в документации.
-
-### Добавлено
-
-- Обещание совместимости в README (раздел «Versioning and compatibility»): что публично, что `@internal`, как приходят новые версии Bot API.
-- Проверка совместимости в CI: каждый PR сравнивается с последним релизом через Roave BackwardCompatibilityCheck; ломающее изменение допускается только с меткой `breaking-change`.
 
 ## [0.10.0] — 2026-12-04
 
@@ -178,7 +177,8 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.10.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.11.0...HEAD
+[0.11.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.7.0...0.8.0
