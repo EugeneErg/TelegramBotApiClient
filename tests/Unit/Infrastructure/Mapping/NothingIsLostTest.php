@@ -97,6 +97,20 @@ final class NothingIsLostTest extends TestCase
         yield 'quote' => ['TextQuote', ['text' => 'q', 'position' => 0], static fn(array $data): mixed => Mappers::messages()->message(
             self::hydrate(Fixtures::message(1, ['text' => 'a', 'reply_to_message' => Fixtures::message(2, ['text' => 'q']), 'quote' => $data]), W\Message::class),
         ), ['rich_texts' => [['type' => 'bold', 'text' => 'q']]], ['entities']];
+        yield 'unique gift received' => ['UniqueGiftInfo', ['gift' => self::uniqueGift(), 'origin' => 'transfer'], static fn(array $data): mixed => $graph->gifts()->uniqueReceived(self::hydrate($data, W\UniqueGiftInfo::class)), [], ['entities', 'last_resale_currency', 'last_resale_amount']];
+        yield 'unique gift resale' => ['UniqueGiftInfo', ['gift' => self::uniqueGift(), 'origin' => 'resale', 'last_resale_currency' => 'XTR'], static fn(array $data): mixed => $graph->gifts()->uniqueReceived(self::hydrate($data, W\UniqueGiftInfo::class)), [], self::allBut('UniqueGiftInfo', 'last_resale_amount')];
+        yield 'sticker' => ['Sticker', self::STICKER, static fn(array $data): mixed => $graph->files()->sticker(self::hydrate($data, W\Sticker::class)), ['custom_emoji_id' => '5368324170671202286'], []];
+        yield 'supergroup' => ['Chat', ['id' => -100, 'type' => 'supergroup', 'title' => 'G'], static fn(array $data): mixed => $graph->users()->chat(self::hydrate($data, W\Chat::class)), ['username' => 'some_group'], ['first_name', 'last_name']];
+        $payment = ['currency' => 'XTR', 'total_amount' => 5, 'invoice_payload' => 'p', 'telegram_payment_charge_id' => 't', 'provider_payment_charge_id' => 'p', 'subscription_expiration_date' => 1_800_000_000];
+        $successfulPayment = static fn(array $data): mixed => $graph->payments()->successfulPayment(self::hydrate($data, W\SuccessfulPayment::class));
+
+        // is_first_recurring only means something in a subscription payment
+        yield 'payment' => ['SuccessfulPayment', $payment, $successfulPayment, [], ['is_first_recurring']];
+        yield 'subscription payment' => ['SuccessfulPayment', $payment + ['is_recurring' => true], $successfulPayment, [], self::allBut('SuccessfulPayment', 'is_first_recurring')];
+        yield 'rich message' => ['RichMessage', ['blocks' => [['type' => 'divider']]], $content('rich_message'), [], []];
+        yield 'rich video' => ['RichBlockVideo', ['type' => 'video', 'video' => ['file_id' => 'v', 'file_unique_id' => 'vu', 'width' => 1, 'height' => 1, 'duration' => 1]], static fn(array $data): mixed => $content('rich_message')(['blocks' => [$data]]), ['caption' => ['text' => 'c']], []];
+        yield 'rich animation' => ['RichBlockAnimation', ['type' => 'animation', 'animation' => ['file_id' => 'v', 'file_unique_id' => 'vu', 'width' => 1, 'height' => 1, 'duration' => 1]], static fn(array $data): mixed => $content('rich_message')(['blocks' => [$data]]), ['caption' => ['text' => 'c']], []];
+
         $media = static fn(array $data): mixed => Mappers::messages()->message(self::hydrate($data, W\Message::class));
         $captioned = self::allBut('Message', 'caption', 'show_caption_above_media', 'has_media_spoiler');
         $video = ['file_id' => 'v', 'file_unique_id' => 'vu', 'width' => 1, 'height' => 1, 'duration' => 1];
@@ -105,6 +119,8 @@ final class NothingIsLostTest extends TestCase
         yield 'photo' => ['Message', Fixtures::message(1, ['photo' => [Fixtures::photoSize('p', 90)]]), $media, [], $captioned];
         yield 'video' => ['Message', Fixtures::message(1, ['video' => $video]), $media, [], $captioned];
         yield 'animation' => ['Message', Fixtures::message(1, ['animation' => $video, 'document' => $video]), $media, [], $captioned];
+        yield 'live photo' => ['Message', Fixtures::message(1, ['live_photo' => $video]), $media, [], $captioned];
+        yield 'paid media' => ['Message', Fixtures::message(1, ['paid_media' => ['star_count' => 5, 'paid_media' => [['type' => 'preview']]]]), $media, [], [...$captioned, 'has_media_spoiler']];
     }
 
     /**

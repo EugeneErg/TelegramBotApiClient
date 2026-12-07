@@ -84,11 +84,7 @@ final readonly class UserActions
      */
     public function boostsIn(Chat|ChatReference|int $chat): array
     {
-        return $this->users->boosts($this->user, match (true) {
-            $chat instanceof Chat => $chat->id,
-            is_int($chat) => new ChatId($chat),
-            default => $chat,
-        });
+        return $this->users->boosts($this->user, ChatId::reference($chat));
     }
 
     /**

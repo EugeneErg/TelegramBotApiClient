@@ -9,6 +9,8 @@ use EugeneErg\TelegramBotApiClient\Domain\User\User;
 
 /**
  * A gift owned by a user, chat or business account: {@see OwnedRegularGift} or {@see OwnedUniqueGift}.
+ *
+ * @phpstan-sealed OwnedRegularGift|OwnedUniqueGift
  */
 interface OwnedGift
 {

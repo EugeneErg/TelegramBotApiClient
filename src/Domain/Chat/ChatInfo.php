@@ -17,6 +17,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction\Reaction;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\TonWallet;
 
@@ -89,5 +90,8 @@ final readonly class ChatInfo
         public ?Community $community = null,
         public ?TonWallet $tonWallet = null,
         public ?ShareTheme $shareTheme = null,
-    ) {}
+    ) {
+        Elements::check($activeUsernames, 'Chat info active usernames', ChatUsername::class);
+        Elements::check($availableReactions ?? [], 'Chat info available reactions', Reaction::class);
+    }
 }

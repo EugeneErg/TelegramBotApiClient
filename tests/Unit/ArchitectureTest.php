@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit;
 
+use EugeneErg\TelegramBotApiClient\Tests\Double\TrueByDefault;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -113,6 +114,38 @@ final class ArchitectureTest extends TestCase
         }
 
         self::assertSame([], $unmarked);
+    }
+
+    /**
+     * Flags of the public API are opt-in: a boolean parameter defaults to false. These are the exceptions,
+     * where Telegram's own default is on; changing any default changes what existing code sends.
+     */
+    public function testBooleanParametersDefaultToFalse(): void
+    {
+        $trueByDefault = [];
+
+        foreach ($this->classes() as $path => $class) {
+            $reflection = new ReflectionClass($class);
+
+            if (self::isInternalPath($path) || str_contains($path, 'Infrastructure/Raw/')) {
+                continue;
+            }
+
+            foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+                if ($method->getDeclaringClass()->getName() !== $class || str_contains((string) $method->getDocComment(), '@internal')) {
+                    continue;
+                }
+
+                foreach ($method->getParameters() as $parameter) {
+                    if (self::typeNames($parameter->getType()) === ['bool'] && $parameter->isDefaultValueAvailable() && $parameter->getDefaultValue() === true) {
+                        $trueByDefault[] = substr($class, strlen(self::ROOT)) . '::' . $method->getName() . ' $' . $parameter->getName();
+                    }
+                }
+            }
+        }
+
+        sort($trueByDefault);
+        self::assertSame(TrueByDefault::FLAGS, $trueByDefault);
     }
 
     public function testPublicSignaturesDoNotExposeInternalClasses(): void

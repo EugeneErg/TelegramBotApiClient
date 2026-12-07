@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Domain\User;
 
 use EugeneErg\TelegramBotApiClient\Domain\File\AudioFile;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 
 final readonly class ProfileAudios
 {
@@ -15,5 +16,7 @@ final readonly class ProfileAudios
     public function __construct(
         public int $total,
         public array $audios,
-    ) {}
+    ) {
+        Elements::check($audios, 'Profile audios audios', AudioFile::class);
+    }
 }

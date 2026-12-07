@@ -196,7 +196,7 @@ final readonly class Bot
             throw new InvalidArgumentException('Game score must be non-negative.');
         }
 
-        return $this->games->setScore(self::target($game), self::userId($user), $score, $force, $editMessage);
+        return $this->games->setScore(self::target($game), UserId::of($user), $score, $force, $editMessage);
     }
 
     /**
@@ -209,7 +209,7 @@ final readonly class Bot
      */
     public function gameHighScores(ChatMessage|Message|InlineMessageId $game, User|UserId|int $user): array
     {
-        return $this->games->highScores(self::target($game), self::userId($user));
+        return $this->games->highScores(self::target($game), UserId::of($user));
     }
 
     /**
@@ -220,12 +220,12 @@ final readonly class Bot
      */
     public function managedBot(User|UserId|int $bot): ManagedBotActions
     {
-        return new ManagedBotActions(self::userId($bot), $this->managedBots);
+        return new ManagedBotActions(UserId::of($bot), $this->managedBots);
     }
 
     public function user(User|UserId|int $user): UserActions
     {
-        return new UserActions(self::userId($user), $this->users);
+        return new UserActions(UserId::of($user), $this->users);
     }
 
     /**
@@ -557,6 +557,7 @@ final readonly class Bot
      */
     public function deleteMany(ChatReference|int $chat, MessageId|int $first, MessageId|int ...$others): void
     {
+        // @infection-ignore-all the gateway sends the ids in chunks, which are lists whatever the keys here
         $this->messages->delete(self::chatReference($chat), array_map(
             static fn(MessageId|int $id): MessageId => is_int($id) ? new MessageId($id) : $id,
             [$first, ...array_values($others)],
@@ -602,13 +603,7 @@ final readonly class Bot
 
         return new DraftStream(
             $this->messages,
-            match (true) {
-                $chat instanceof PrivateChat => $chat->id,
-                // The private chat with a user has the user's id.
-                $chat instanceof User => new ChatId($chat->id->value),
-                is_int($chat) => new ChatId($chat),
-                default => $chat,
-            },
+            ChatId::privateWith($chat),
             match (true) {
                 $id === null => DraftId::random(),
                 is_int($id) => new DraftId($id),
@@ -820,7 +815,7 @@ final readonly class Bot
      */
     public function refundStarPayment(User|UserId|int $user, SuccessfulPayment|TelegramPaymentChargeId $payment): void
     {
-        $this->payments->refundStarPayment(self::userId($user), $payment instanceof SuccessfulPayment ? $payment->telegramChargeId : $payment);
+        $this->payments->refundStarPayment(UserId::of($user), $payment instanceof SuccessfulPayment ? $payment->telegramChargeId : $payment);
     }
 
     /**
@@ -878,7 +873,7 @@ final readonly class Bot
             throw new InvalidArgumentException('Allow sharing to at least one kind of chat.');
         }
 
-        return $this->inline->savePreparedInlineMessage(self::userId($user), $result, $allowUsers, $allowBots, $allowGroups, $allowChannels);
+        return $this->inline->savePreparedInlineMessage(UserId::of($user), $result, $allowUsers, $allowBots, $allowGroups, $allowChannels);
     }
 
     /**
@@ -982,14 +977,6 @@ final readonly class Bot
         return is_int($chat) ? new ChatId($chat) : $chat;
     }
 
-    private static function userId(User|UserId|int $user): UserId
-    {
-        return match (true) {
-            $user instanceof User => $user->id,
-            is_int($user) => new UserId($user),
-            default => $user,
-        };
-    }
 
     /**
      * @param array<MessageId|int> $messages
@@ -1004,6 +991,7 @@ final readonly class Bot
             throw new InvalidArgumentException('Pass 1-100 messages.');
         }
 
+        // @infection-ignore-all forwards and copies sort the ids, which makes a list whatever the keys here
         return array_values(array_map(static fn(MessageId|int $id): MessageId => is_int($id) ? new MessageId($id) : $id, $messages));
     }
 

@@ -21,6 +21,7 @@ final readonly class DraftId
 
     public static function random(): self
     {
+        // @infection-ignore-all the bounds of a random id cannot be observed
         return new self(random_int(1, PHP_INT_MAX));
     }
 

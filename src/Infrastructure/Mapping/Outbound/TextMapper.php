@@ -47,7 +47,7 @@ final readonly class TextMapper
         ];
     }
 
-    public function entity(Entity\MessageEntity $entity): W\MessageEntity
+    private function entity(Entity\MessageEntity $entity): W\MessageEntity
     {
         return match (true) {
             $entity instanceof Entity\Pre => new W\MessageEntity('pre', $entity->offset, $entity->length, language: $entity->language),

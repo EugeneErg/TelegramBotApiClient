@@ -334,6 +334,7 @@ final readonly class InlineMapper
      */
     private static function required(mixed $value): mixed
     {
+        // @infection-ignore-all unreachable: guaranteed by the factories of the result
         return $value ?? throw new LogicException('A result downloaded by URL lacks a required field.');
     }
 }

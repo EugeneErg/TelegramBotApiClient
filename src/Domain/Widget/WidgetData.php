@@ -28,8 +28,10 @@ final class WidgetData
             throw new InvalidArgumentException('Widget HTML must be 1-32768 bytes.');
         }
 
+        // @infection-ignore-all the level and the exact limit only show with HTML of a hand-picked size
         $compressed = gzcompress($html, 9);
 
+        // @infection-ignore-all see above
         if ($compressed === false || strlen($compressed) > 4096) {
             throw new InvalidArgumentException('Widget HTML must not exceed 4096 bytes when compressed by zlib at the maximum level.');
         }

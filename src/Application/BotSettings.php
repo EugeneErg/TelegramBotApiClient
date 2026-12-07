@@ -143,7 +143,7 @@ final readonly class BotSettings
      */
     public function menuButton(PrivateChat|User|ChatId|int|null $chat = null): MenuButton
     {
-        return $this->settings->menuButton(self::privateChat($chat));
+        return $this->settings->menuButton(($chat === null ? null : ChatId::privateWith($chat)));
     }
 
     /**
@@ -153,7 +153,7 @@ final readonly class BotSettings
      */
     public function setMenuButton(MenuButton $button, PrivateChat|User|ChatId|int|null $chat = null): void
     {
-        $this->settings->setMenuButton($button, self::privateChat($chat));
+        $this->settings->setMenuButton($button, ($chat === null ? null : ChatId::privateWith($chat)));
     }
 
     /**
@@ -231,14 +231,4 @@ final readonly class BotSettings
         return $text ?? '';
     }
 
-    private static function privateChat(PrivateChat|User|ChatId|int|null $chat): ?ChatId
-    {
-        return match (true) {
-            $chat instanceof PrivateChat => $chat->id,
-            // The private chat with a user has the user's id.
-            $chat instanceof User => new ChatId($chat->id->value),
-            is_int($chat) => new ChatId($chat),
-            default => $chat,
-        };
-    }
 }

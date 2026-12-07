@@ -140,6 +140,18 @@ final class InitDataValidatorTest extends TestCase
             ->validate(str_replace('hash=c501b71e', 'hash=C501B71E', self::SIGNED), null);
     }
 
+    public function testThirdPartySignatureMustBeEd25519SizedBase64(): void
+    {
+        foreach (['***', 'AAAA'] as $signature) {
+            try {
+                InitDataValidator::forThirdParty(self::THIRD_PARTY_BOT)->validate(preg_replace('/signature=[^&]+/', 'signature=' . $signature, self::THIRD_PARTY) ?? '', null);
+                self::fail($signature);
+            } catch (InvalidInitDataException $exception) {
+                self::assertEquals(InvalidInitDataException::signatureMismatch(), $exception);
+            }
+        }
+    }
+
     public function testThirdPartyCheckNeedsASignature(): void
     {
         $this->expectExceptionObject(InvalidInitDataException::malformed('no signature.'));
@@ -187,6 +199,7 @@ final class InitDataValidatorTest extends TestCase
             'chat' => '{"id":-5,"type":"group","title":"T","photo_url":"https://t.me/c.jpg"}',
         ]);
 
+        $initData = str_replace('a%3Db', 'a=b', $initData);
         $data = InitDataValidator::forBot($token)->validate('&' . str_replace('&', '&&', $initData) . '&', null);
 
         self::assertSame('a=b', $data->startParam);
@@ -204,6 +217,18 @@ final class InitDataValidatorTest extends TestCase
         $data = InitDataValidator::forBot($token)->validate(str_replace('flag=', 'flag', self::sign($token, ['auth_date' => '1', 'flag' => ''])), null);
 
         self::assertSame('', $data->fields['flag'] ?? null);
+    }
+
+    public function testJsonFieldsNestUpToEightLevels(): void
+    {
+        $token = BotToken::fromString('123:abc');
+        $nested = static fn(int $levels): string => '{"id":7,"first_name":"Ann","extra":' . str_repeat('[', $levels - 2) . str_repeat(']', $levels - 2) . '}';
+
+        $data = InitDataValidator::forBot($token)->validate(self::sign($token, ['auth_date' => '1', 'user' => $nested(8)]), null);
+        self::assertSame(7, $data->user?->id->value);
+
+        $this->expectException(InvalidInitDataException::class);
+        InitDataValidator::forBot($token)->validate(self::sign($token, ['auth_date' => '1', 'user' => $nested(9)]), null);
     }
 
     public function testFlagsAreRead(): void

@@ -49,7 +49,7 @@ final readonly class PollMapper
         );
     }
 
-    public function option(W\PollOption $option): Poll\PollOption
+    private function option(W\PollOption $option): Poll\PollOption
     {
         return new Poll\PollOption(
             new Poll\PollOptionId($option->persistentId),

@@ -197,6 +197,7 @@ final readonly class MessageMapper
      */
     private function externalReply(W\ExternalReplyInfo $reply, W\Chat $chat): ExternalReply
     {
+        // @infection-ignore-all placeholders: only the content fields of this message are read
         $content = new W\Message(
             messageId: 0,
             date: 0,

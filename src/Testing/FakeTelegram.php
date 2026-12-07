@@ -127,7 +127,7 @@ final class FakeTelegram implements ClientInterface
      */
     public function update(array $update): Update
     {
-        $wire = $this->faker->object('Update', $update + ['update_id' => $this->faker->nextId()]);
+        $wire = $this->faker->object('Update', $update);
 
         return $this->telegram()->webhookParser()->parse(self::json($wire));
     }
@@ -138,7 +138,7 @@ final class FakeTelegram implements ClientInterface
      */
     public function textMessage(string $text, int $userId = 1001, ?int $chatId = null): Update
     {
-        return $this->update(['message' => $this->messageWire($text, $userId, $chatId ?? $userId)]);
+        return $this->update(['message' => $this->messageWire($text, self::user($userId), $chatId ?? $userId)]);
     }
 
     /**
@@ -151,7 +151,7 @@ final class FakeTelegram implements ClientInterface
             'from' => self::user($userId),
             'chat_instance' => 'instance-' . ($chatId ?? $userId),
             'data' => $data,
-            'message' => ['from' => self::user(1, isBot: true)] + $this->messageWire('', 1, $chatId ?? $userId),
+            'message' => $this->messageWire('', self::user(1, isBot: true), $chatId ?? $userId),
         ]]);
     }
 
@@ -159,7 +159,7 @@ final class FakeTelegram implements ClientInterface
     {
         $path = $request->getUri()->getPath();
 
-        if (preg_match('#/file/bot[^/]+/files/(.+)$#', $path, $match) === 1) {
+        if (preg_match('#/file/bot[^/]+/files/(.+)#', $path, $match) === 1) {
             $contents = $this->files[rawurldecode($match[1])] ?? null;
 
             return $contents === null ? $this->response(404, 'Not Found') : $this->response(200, $contents);
@@ -176,19 +176,21 @@ final class FakeTelegram implements ClientInterface
             ? ['ok' => true, 'result' => $this->result($method, $parameters)]
             : array_shift($this->queued[$method]);
 
-        return $this->response($answer['ok'] ? 200 : ($answer['error_code'] ?? 400), self::json($answer));
+        return $this->response($answer['error_code'] ?? 200, self::json($answer));
     }
 
     /**
+     * @param array<string, mixed> $from
+     *
      * @return array<array-key, mixed>
      */
-    private function messageWire(string $text, int $userId, int $chatId): array
+    private function messageWire(string $text, array $from, int $chatId): array
     {
         $message = [
-            'message_id' => $this->faker->nextId(),
-            'date' => time(),
+            'date' => time(),   // a dated message is an accessible one
+            // @infection-ignore-all 0 is no chat id
             'chat' => $chatId > 0 ? ['id' => $chatId, 'type' => 'private', 'first_name' => 'Test'] : ['id' => $chatId, 'type' => 'supergroup', 'title' => 'Group'],
-            'from' => self::user($userId),
+            'from' => $from,
             'text' => $text,
         ];
 
@@ -238,6 +240,10 @@ final class FakeTelegram implements ClientInterface
         $named = $type instanceof UnionType ? $type->types[0] : $type;
 
         return match (true) {
+            // the only methods that answer a bare string: links and bot tokens
+            $method === 'exportChatInviteLink' => 'https://t.me/+fake-invite',
+            $method === 'createInvoiceLink' => 'https://t.me/$fake-invoice',
+            $method === 'getManagedBotToken', $method === 'replaceManagedBotToken' => '987654321:FAKE-managed-bot-token_0123456789ab',
             $method === 'getFile' => $this->faker->object('File', [
                 'file_id' => $parameters['file_id'] ?? '',
                 'file_path' => 'files/' . (is_string($parameters['file_id'] ?? null) ? $parameters['file_id'] : ''),
@@ -247,7 +253,11 @@ final class FakeTelegram implements ClientInterface
                 fn(): array => $this->sentMessage($parameters),
                 is_array($parameters['media'] ?? null) ? $parameters['media'] : (is_array($parameters['message_ids'] ?? null) ? $parameters['message_ids'] : [null]),
             ),
-            $named instanceof NamedType => $this->faker->object($named->name),
+            // copies and forwards of several messages answer one id per message
+            $named instanceof ListType && is_array($parameters['message_ids'] ?? null) => array_map(
+                fn(): mixed => $this->faker->default($named->itemType),
+                $parameters['message_ids'],
+            ),
             default => $this->faker->default($named),
         };
     }
@@ -261,10 +271,12 @@ final class FakeTelegram implements ClientInterface
     {
         $chat = $parameters['chat_id'] ?? null;
         $given = [
-            'message_id' => $this->faker->nextId(),
-            'chat' => is_int($chat)
-                ? ['id' => $chat, 'type' => $chat > 0 ? 'private' : 'supergroup', 'title' => 'Chat']
-                : ['id' => -$this->faker->nextId(), 'type' => 'channel', 'title' => 'Chat', 'username' => is_string($chat) ? ltrim($chat, '@') : null],
+            'chat' => match (true) {
+                // @infection-ignore-all 0 is no chat id
+                is_int($chat) => ['id' => $chat, 'type' => $chat > 0 ? 'private' : 'supergroup', 'title' => 'Chat'],
+                is_string($chat) => ['id' => -$this->faker->nextId(), 'type' => 'channel', 'title' => 'Chat', 'username' => ltrim($chat, '@')],
+                default => ['id' => -$this->faker->nextId(), 'type' => 'channel', 'title' => 'Chat'],
+            },
             'from' => self::user(1, isBot: true),
         ];
 
@@ -278,7 +290,7 @@ final class FakeTelegram implements ClientInterface
             $given['message_id'] = $parameters['message_id'];   // an edit returns the edited message
         }
 
-        return $this->faker->object('Message', array_filter($given, static fn(mixed $value): bool => $value !== null));
+        return $this->faker->object('Message', $given);
     }
 
     /**
@@ -295,7 +307,7 @@ final class FakeTelegram implements ClientInterface
             return [is_array($decoded) ? self::stringKeys($decoded) : [], []];
         }
 
-        if (preg_match('/boundary=(.+)$/', $contentType, $match) !== 1) {
+        if (preg_match('/boundary=(.+)/', $contentType, $match) !== 1) {
             throw new LogicException('A multipart request without a boundary.');
         }
 
@@ -308,8 +320,9 @@ final class FakeTelegram implements ClientInterface
         $parameters = [];
         $uploads = [];
 
+        // @infection-ignore-all the dashes before a boundary are cut off by the part pattern either way
         foreach (explode('--' . $match[1], $body) as $part) {
-            if (preg_match('/^\r\nContent-Disposition: form-data; name="([^"]*)"(?:; filename="([^"]*)")?\r\n(?:Content-Type: ([^\r]*)\r\n)?\r\n(.*)\r\n$/s', $part, $field) !== 1) {
+            if (preg_match('/^\r\nContent-Disposition: form-data; name="([^"]*)"(?:; filename="([^"]*)")?\r\n(?:Content-Type: ([^\r]*)\r\n)?\r\n(.*)\r\n/s', $part, $field) !== 1) {
                 continue;
             }
 
@@ -332,7 +345,7 @@ final class FakeTelegram implements ClientInterface
         }
 
         try {
-            return json_decode($value, true, 512, JSON_THROW_ON_ERROR);
+            return json_decode($value, true, flags: JSON_THROW_ON_ERROR);
         } catch (JsonException) {
             return $value;
         }
@@ -348,6 +361,7 @@ final class FakeTelegram implements ClientInterface
         $result = [];
 
         foreach ($values as $key => $value) {
+            // @infection-ignore-all PHP keeps numeric keys as integers whatever the cast; the cast is for the type system
             $result[(string) $key] = $value;
         }
 

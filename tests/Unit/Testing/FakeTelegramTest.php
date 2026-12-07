@@ -22,6 +22,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PollMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\UserSender;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\StarsInvoice;
 use EugeneErg\TelegramBotApiClient\Domain\Update\CallbackQueryReceived;
 use EugeneErg\TelegramBotApiClient\Domain\Update\MessageEdited;
 use EugeneErg\TelegramBotApiClient\Domain\Update\MessageReceived;
@@ -246,6 +247,15 @@ final class FakeTelegramTest extends TestCase
         $call = $fake->lastCall('sendPhoto');
         self::assertTrue($call->parameter('show_caption_above_media'));
         self::assertSame(['inline_keyboard' => [[['text' => 'Ok', 'callback_data' => 'ok']]]], $call->parameter('reply_markup'));
+    }
+
+    public function testMethodsAnsweringAStringGetAUsableOne(): void
+    {
+        $bot = (new FakeTelegram())->telegram()->bot();
+
+        self::assertStringStartsWith('https://t.me/', $bot->chat(-100)->replacePrimaryInviteLink());
+        self::assertStringStartsWith('https://t.me/', $bot->createInvoiceLink(StarsInvoice::create('T', 'D', 'p', 5))->value);
+        self::assertSame(987654321, $bot->managedBot(9)->token()->botId());
     }
 
     public function testRejectsUnknownMethods(): void

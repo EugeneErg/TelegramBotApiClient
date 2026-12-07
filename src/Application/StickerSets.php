@@ -66,7 +66,7 @@ final readonly class StickerSets
      */
     public function upload(User|UserId|int $owner, LocalFile $file, StickerFormat $format): FileInfo
     {
-        return $this->stickers->upload(self::user($owner), $file, $format);
+        return $this->stickers->upload(UserId::of($owner), $file, $format);
     }
 
     /**
@@ -95,7 +95,7 @@ final readonly class StickerSets
             throw new InvalidArgumentException('Only custom emoji can be repainted.');
         }
 
-        $this->stickers->create(self::user($owner), StickerSetName::of($name), self::title($title), array_values($stickers), $kind, $needsRepainting);
+        $this->stickers->create(UserId::of($owner), StickerSetName::of($name), self::title($title), array_values($stickers), $kind, $needsRepainting);
     }
 
     /**
@@ -103,7 +103,7 @@ final readonly class StickerSets
      */
     public function add(User|UserId|int $owner, StickerSetName|string $name, NewSticker $sticker): void
     {
-        $this->stickers->add(self::user($owner), StickerSetName::of($name), $sticker);
+        $this->stickers->add(UserId::of($owner), StickerSetName::of($name), $sticker);
     }
 
     /**
@@ -113,7 +113,7 @@ final readonly class StickerSets
      */
     public function replace(User|UserId|int $owner, StickerSetName|string $name, StickerFile|FileId $old, NewSticker $sticker): void
     {
-        $this->stickers->replace(self::user($owner), StickerSetName::of($name), self::file($old), $sticker);
+        $this->stickers->replace(UserId::of($owner), StickerSetName::of($name), self::file($old), $sticker);
     }
 
     /**
@@ -191,7 +191,7 @@ final readonly class StickerSets
      */
     public function setThumbnail(StickerSetName|string $name, User|UserId|int $owner, FileSource $thumbnail, StickerFormat $format): void
     {
-        $this->stickers->setThumbnail(StickerSetName::of($name), self::user($owner), $thumbnail, $format);
+        $this->stickers->setThumbnail(StickerSetName::of($name), UserId::of($owner), $thumbnail, $format);
     }
 
     /**
@@ -201,7 +201,7 @@ final readonly class StickerSets
      */
     public function removeThumbnail(StickerSetName|string $name, User|UserId|int $owner): void
     {
-        $this->stickers->setThumbnail(StickerSetName::of($name), self::user($owner), null, StickerFormat::Static);
+        $this->stickers->setThumbnail(StickerSetName::of($name), UserId::of($owner), null, StickerFormat::Static);
     }
 
     /**
@@ -224,14 +224,6 @@ final readonly class StickerSets
         $this->stickers->delete(StickerSetName::of($name));
     }
 
-    private static function user(User|UserId|int $user): UserId
-    {
-        return match (true) {
-            $user instanceof User => $user->id,
-            is_int($user) => new UserId($user),
-            default => $user,
-        };
-    }
 
     private static function file(StickerFile|FileId $sticker): FileId
     {

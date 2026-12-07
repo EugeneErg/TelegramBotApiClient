@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Passport;
 
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
+
 /**
  * A Telegram Passport element as shared with the bot.
  */
@@ -28,5 +30,8 @@ final readonly class EncryptedPassportElement
         public ?PassportFile $reverseSide = null,
         public ?PassportFile $selfie = null,
         public array $translation = [],
-    ) {}
+    ) {
+        Elements::check($files, 'Encrypted passport element files', PassportFile::class);
+        Elements::check($translation, 'Encrypted passport element translation', PassportFile::class);
+    }
 }

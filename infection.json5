@@ -6,8 +6,10 @@
         "excludes": ["Infrastructure/Raw", "Infrastructure/Serialization/GeneratedSchema.php"]
     },
     "timeout": 30,
-    // The baseline of the first run; raise it as tests get stronger, never lower it.
-    "minCoveredMsi": 89,
+    // Every mutant is killed. A mutant that cannot change behaviour is marked in place with
+    // "@infection-ignore-all" and the reason; anything else that survives is a missing test.
+    "minMsi": 100,
+    "minCoveredMsi": 100,
     "logs": {
         "text": "var/infection/infection.log",
         "summary": "var/infection/summary.log",

@@ -36,6 +36,7 @@ use EugeneErg\TelegramBotApiClient\Tests\Double\Mappers;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Wire;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\ListenerProviderInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
 use RuntimeException;
 use Throwable;
@@ -211,6 +212,33 @@ final class UpdatesTest extends TestCase
         }
 
         self::assertSame(2, $polling->offset()?->value);
+    }
+
+    public function testListenersAfterTheStopAreNotEvenFetched(): void
+    {
+        $event = new StoppableCounter();
+        $provider = new class implements ListenerProviderInterface {
+            public int $fetched = 0;
+
+            /**
+             * @return iterable<callable(StoppableCounter): void>
+             */
+            public function getListenersForEvent(object $event): iterable
+            {
+                for ($i = 0; $i < 3; ++$i) {
+                    ++$this->fetched;
+
+                    yield static function (StoppableCounter $e): void {
+                        ++$e->calls;
+                    };
+                }
+            }
+        };
+
+        (new EventDispatcher($provider))->dispatch($event);
+
+        self::assertSame(1, $event->calls);
+        self::assertSame(2, $provider->fetched);
     }
 
     public function testDispatcherHonoursStoppableEvents(): void

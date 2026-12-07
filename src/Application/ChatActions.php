@@ -184,7 +184,7 @@ final readonly class ChatActions
      */
     public function banSenderChat(Chat|ChatId|int $sender): void
     {
-        $this->members->banSenderChat($this->chat, self::chatId($sender));
+        $this->members->banSenderChat($this->chat, ChatId::of($sender));
     }
 
     /**
@@ -192,7 +192,7 @@ final readonly class ChatActions
      */
     public function unbanSenderChat(Chat|ChatId|int $sender): void
     {
-        $this->members->unbanSenderChat($this->chat, self::chatId($sender));
+        $this->members->unbanSenderChat($this->chat, ChatId::of($sender));
     }
 
     /**
@@ -530,11 +530,7 @@ final readonly class ChatActions
 
     private static function user(User|UserId|int $user): UserId
     {
-        return match (true) {
-            $user instanceof User => $user->id,
-            is_int($user) => new UserId($user),
-            default => $user,
-        };
+        return UserId::of($user);
     }
 
     private static function actor(User|UserId|Chat|ChatId $actor): UserId|ChatId
@@ -546,14 +542,6 @@ final readonly class ChatActions
         };
     }
 
-    private static function chatId(Chat|ChatId|int $chat): ChatId
-    {
-        return match (true) {
-            $chat instanceof Chat => $chat->id,
-            is_int($chat) => new ChatId($chat),
-            default => $chat,
-        };
-    }
 
     private static function link(InviteLink|string $link): string
     {

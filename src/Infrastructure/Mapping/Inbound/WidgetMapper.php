@@ -76,6 +76,7 @@ final readonly class WidgetMapper
         $fields = [];
 
         foreach (is_array($data) ? $data : [] as $key => $value) {
+            // @infection-ignore-all PHP keeps numeric keys as integers whatever the cast; the cast is for the type system
             $fields[(string) $key] = $value;
         }
 

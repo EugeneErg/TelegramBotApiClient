@@ -137,4 +137,12 @@ final class ResponseDecoderTest extends TestCase
     {
         return $this->decoder->decode($method, new Response($status, [], json_encode($envelope, JSON_THROW_ON_ERROR)));
     }
+
+    public function testLongBodiesAreShortenedInTheMessage(): void
+    {
+        $fits = str_repeat('a', 200);
+
+        self::assertSame('Invalid response to "getMe" (HTTP 502): ' . $fits, InvalidResponseException::create('getMe', 502, $fits)->getMessage());
+        self::assertSame('Invalid response to "getMe" (HTTP 502): ' . $fits . '...', InvalidResponseException::create('getMe', 502, $fits . 'b')->getMessage());
+    }
 }

@@ -43,7 +43,6 @@ use EugeneErg\TelegramBotApiClient\Domain\Widget\TonWallet;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use Exception;
-use InvalidArgumentException;
 
 /**
  * @internal
@@ -139,7 +138,7 @@ final readonly class ChatMapper
             $appearance = $this->appearance($chat);
             $business = $this->business($chat);
             $birthdate = $chat->birthdate === null ? null : new Birthdate($chat->birthdate->day, $chat->birthdate->month, $chat->birthdate->year);
-        } catch (InvalidArgumentException|Exception $exception) {
+        } catch (Exception $exception) {   // a broken domain rule, or an unknown time zone
             throw MappingException::because('Invalid chat information.', $exception);
         }
 
@@ -178,7 +177,7 @@ final readonly class ChatMapper
             hiddenMembers: $chat->hasHiddenMembers ?? false,
             visibleHistory: $chat->hasVisibleHistory ?? false,
             aggressiveAntiSpam: $chat->hasAggressiveAntiSpamEnabled ?? false,
-            activeUsernames: array_values($usernames),
+            activeUsernames: $usernames,
             appearance: $appearance,
             availableReactions: $chat->availableReactions === null ? null : array_map($this->reactions->reaction(...), $chat->availableReactions),
             birthdate: $birthdate,
@@ -244,10 +243,10 @@ final readonly class ChatMapper
             ),
             $hours === null ? null : new OpeningHours(
                 new DateTimeZone($hours->timeZoneName),
-                array_values(array_map(
+                array_map(
                     static fn(W\BusinessOpeningHoursInterval $interval): OpeningInterval => new OpeningInterval($interval->openingMinute, $interval->closingMinute),
                     $hours->openingHours,
-                )),
+                ),
             ),
         );
     }
@@ -256,14 +255,14 @@ final readonly class ChatMapper
     {
         return match (true) {
             $theme instanceof W\ChatShareThemeEmoji => new EmojiShareTheme(
-                array_values(array_map(
+                array_map(
                     static fn(W\EmojiType $emoji): string|CustomEmojiId => match (true) {
                         $emoji instanceof W\EmojiTypeEmoji => $emoji->emoji,
                         $emoji instanceof W\EmojiTypeCustomEmoji => new CustomEmojiId($emoji->customEmojiId),
                         $emoji instanceof W\UnknownEmojiType => throw MappingException::unknown('emoji type', $emoji),
                     },
                     $theme->emojis,
-                )),
+                ),
                 $theme->backgroundBackdropId,
             ),
             $theme instanceof W\ChatShareThemeUniqueGift => new UniqueGiftShareTheme($this->gifts->unique($theme->gift)),

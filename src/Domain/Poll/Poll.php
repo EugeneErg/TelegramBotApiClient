@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Poll;
 use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Media;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
 use InvalidArgumentException;
 
@@ -45,6 +46,10 @@ final readonly class Poll
         public ?FormattedText $description = null,
         public ?Media $media = null,
     ) {
+        Elements::check($options, 'Poll options', PollOption::class);
+        Elements::check($countryCodes, 'Poll country codes', 'string');
+        Elements::check($correctOptions, 'Poll correct options', 'int');
+
         if ($options === []) {
             throw new InvalidArgumentException('A poll has at least one option.');
         }

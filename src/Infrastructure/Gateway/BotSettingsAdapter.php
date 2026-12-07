@@ -133,7 +133,7 @@ final readonly class BotSettingsAdapter implements BotSettingsGateway
 
     public function setProfileAnimation(LocalFile $animation, ?Duration $mainFrame): void
     {
-        $this->client->call(new M\SetMyProfilePhoto(new W\InputProfilePhotoAnimated($this->files->upload($animation), $mainFrame === null ? null : (float) $mainFrame->seconds)));
+        $this->client->call(new M\SetMyProfilePhoto(new W\InputProfilePhotoAnimated($this->files->upload($animation), $mainFrame?->seconds)));
     }
 
     public function removeProfilePhoto(): void
@@ -188,6 +188,7 @@ final readonly class BotSettingsAdapter implements BotSettingsGateway
      */
     private static function required(mixed $value): mixed
     {
+        // @infection-ignore-all unreachable: guaranteed by the factories of CommandScope
         return $value ?? throw new LogicException('Command scope lacks its chat or user.');
     }
 }

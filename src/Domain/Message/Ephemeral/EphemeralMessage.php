@@ -30,10 +30,6 @@ final readonly class EphemeralMessage
             throw new InvalidArgumentException('The message is not ephemeral.');
         }
 
-        return new self($message->chat->id, match (true) {
-            $receiver instanceof User => $receiver->id,
-            is_int($receiver) => new UserId($receiver),
-            default => $receiver,
-        }, $message->ephemeralId);
+        return new self($message->chat->id, UserId::of($receiver), $message->ephemeralId);
     }
 }

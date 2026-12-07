@@ -30,6 +30,6 @@ final class SerializationException extends RuntimeException implements TelegramE
 
     public static function fromPrevious(string $message, Throwable $previous): self
     {
-        return new self($message . ': ' . $previous->getMessage(), 0, $previous);
+        return new self($message . ': ' . $previous->getMessage(), previous: $previous);
     }
 }

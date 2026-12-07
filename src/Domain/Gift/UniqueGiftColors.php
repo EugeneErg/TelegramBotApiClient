@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Gift;
 
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 
 /**
@@ -22,5 +23,8 @@ final readonly class UniqueGiftColors
         public array $lightOther,
         public int $darkMain,
         public array $darkOther,
-    ) {}
+    ) {
+        Elements::check($lightOther, 'Unique gift colors light other', 'int');
+        Elements::check($darkOther, 'Unique gift colors dark other', 'int');
+    }
 }
