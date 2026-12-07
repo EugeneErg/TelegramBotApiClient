@@ -31,7 +31,7 @@ final readonly class UnionDefinition
     public function resolve(mixed $discriminatorValue): ?string
     {
         if (is_string($discriminatorValue) || is_int($discriminatorValue)) {
-            $variant = $this->variants[(string) $discriminatorValue] ?? null;
+            $variant = $this->variants[$discriminatorValue] ?? null;
 
             if ($variant !== null) {
                 return $variant;

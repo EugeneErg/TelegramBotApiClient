@@ -33,6 +33,7 @@ final readonly class JsonUpdateDeserializer implements UpdateDeserializer
 
         $update = $this->hydrator->hydrate($data, new NamedType('Update'));
 
+        // @infection-ignore-all the hydrator returns an Update or throws; the check is for the type system
         return $update instanceof RawUpdate
             ? $this->updates->update($update)
             : throw HydrationException::unexpectedValue('$', 'Update', $update);

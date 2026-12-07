@@ -188,6 +188,7 @@ final readonly class BotSettingsAdapter implements BotSettingsGateway
      */
     private static function required(mixed $value): mixed
     {
+        // @infection-ignore-all unreachable: guaranteed by the factories of CommandScope
         return $value ?? throw new LogicException('Command scope lacks its chat or user.');
     }
 }

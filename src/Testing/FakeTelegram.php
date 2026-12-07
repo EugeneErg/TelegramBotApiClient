@@ -188,6 +188,7 @@ final class FakeTelegram implements ClientInterface
     {
         $message = [
             'date' => time(),   // a dated message is an accessible one
+            // @infection-ignore-all 0 is no chat id
             'chat' => $chatId > 0 ? ['id' => $chatId, 'type' => 'private', 'first_name' => 'Test'] : ['id' => $chatId, 'type' => 'supergroup', 'title' => 'Group'],
             'from' => $from,
             'text' => $text,
@@ -271,6 +272,7 @@ final class FakeTelegram implements ClientInterface
         $chat = $parameters['chat_id'] ?? null;
         $given = [
             'chat' => match (true) {
+                // @infection-ignore-all 0 is no chat id
                 is_int($chat) => ['id' => $chat, 'type' => $chat > 0 ? 'private' : 'supergroup', 'title' => 'Chat'],
                 is_string($chat) => ['id' => -$this->faker->nextId(), 'type' => 'channel', 'title' => 'Chat', 'username' => ltrim($chat, '@')],
                 default => ['id' => -$this->faker->nextId(), 'type' => 'channel', 'title' => 'Chat'],
@@ -358,6 +360,7 @@ final class FakeTelegram implements ClientInterface
         $result = [];
 
         foreach ($values as $key => $value) {
+            // @infection-ignore-all PHP keeps numeric keys as integers whatever the cast; the cast is for the type system
             $result[(string) $key] = $value;
         }
 

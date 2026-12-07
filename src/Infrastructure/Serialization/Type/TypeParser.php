@@ -76,6 +76,7 @@ final class TypeParser
             $current .= $char;
         }
 
+        // @infection-ignore-all an unclosed expression also fails as a part, with the same message
         if ($depth !== 0) {
             throw new InvalidArgumentException(sprintf('Invalid type expression "%s".', $expression));
         }

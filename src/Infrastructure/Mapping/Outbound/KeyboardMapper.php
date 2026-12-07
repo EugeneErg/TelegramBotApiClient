@@ -52,6 +52,7 @@ final readonly class KeyboardMapper
         if ($button instanceof Inline\UnsupportedButton) {
             $raw = $this->hydrator->hydrate($button->data, new NamedType('InlineKeyboardButton'));
 
+            // @infection-ignore-all unreachable: the hydrator returns the named type or throws
             return $raw instanceof W\InlineKeyboardButton ? $raw : throw new LogicException('Invalid raw button.');
         }
 

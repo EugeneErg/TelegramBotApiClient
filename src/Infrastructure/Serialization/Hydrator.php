@@ -11,7 +11,6 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\NamedType;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\ScalarType;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\TypeRef;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\UnionType;
-use LogicException;
 
 /**
  * Builds domain objects from decoded JSON (associative arrays) according to the schema.
@@ -36,7 +35,6 @@ final readonly class Hydrator
             $type instanceof ListType => $this->hydrateList($value, $type, $path),
             $type instanceof UnionType => $this->hydrateUnion($value, $type, $path),
             $type instanceof NamedType => $this->hydrateNamed($value, $type->name, $path),
-            default => throw new LogicException(sprintf('Unsupported type reference %s.', $type::class)),
         };
     }
 
@@ -127,6 +125,7 @@ final readonly class Hydrator
         if ($variant === $union->fallback) {
             $class = $this->schema->classOf($variant);
 
+            // @infection-ignore-all instantiation by reflection casts the value to string by itself
             return $this->instantiate($class, [is_scalar($discriminatorValue) ? (string) $discriminatorValue : '', $value], $path);
         }
 

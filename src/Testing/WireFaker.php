@@ -90,6 +90,7 @@ final class WireFaker
 
             if ($variant === null) {
                 $key = array_key_first($union->variants);
+                // @infection-ignore-all every union of the schema has variants
                 $variant = $union->variants[$key] ?? $union->default ?? $type;
                 $discriminator = $key;
             }
@@ -120,6 +121,7 @@ final class WireFaker
                     default => 0,
                 },
                 ScalarType::Float => 0.0,
+                // @infection-ignore-all no path of STRINGS has a name of NAMED_STRINGS
                 ScalarType::String => self::STRINGS[$path] ?? self::NAMED_STRINGS[$name] ?? match (true) {
                     $name === 'id', str_ends_with($name, '_id') => $name . '-' . $this->nextId(),
                     $name === 'url', str_ends_with($name, '_url') => 'https://example.com/' . $this->nextId(),
@@ -131,7 +133,6 @@ final class WireFaker
             $type instanceof ListType => in_array($name, self::NON_EMPTY_LISTS, true) ? [$this->default($type->itemType, $path, $name)] : [],
             $type instanceof NamedType => $this->named($type->name, $path, $name),
             $type instanceof UnionType => $this->default($type->types[0], $path, $name),
-            default => null,
         };
     }
 

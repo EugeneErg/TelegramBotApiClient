@@ -17,8 +17,10 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\UnionDefinition;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\UnknownFields;
 use EugeneErg\TelegramBotApiClient\Testing\FakeTelegram;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Fixtures;
+use EugeneErg\TelegramBotApiClient\Tests\Double\Lookalikes\Message as Lookalike;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Wire;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 /**
  * How a union picks its variant, and how fields unknown to the schema are kept.
@@ -46,6 +48,14 @@ final class UnionsAndUnknownFieldsTest extends TestCase
 
         self::assertSame(['novelty' => 1], UnknownFields::of($first));
         self::assertSame(['surprise' => 2], UnknownFields::of($second));
+    }
+
+    public function testOnlyWireTypesHaveAWireName(): void
+    {
+        self::assertSame('Message', Wire::schema()->typeNameOf(Wire::hydrate(Fixtures::message(1, ['text' => 'a']), W\Message::class)));
+        self::assertNull(Wire::schema()->typeNameOf(new Lookalike()));
+        self::assertNull(Wire::schema()->typeNameOf(new stdClass()));
+        self::assertSame(W\InputFile::class, Wire::schema()->classOf('InputFile'));
     }
 
     public function testPaidVideoWithoutDurationSendsNone(): void

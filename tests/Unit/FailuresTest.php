@@ -81,6 +81,7 @@ final class FailuresTest extends TestCase
     public function testObjectExpectedButScalarGiven(): void
     {
         $this->expectException(HydrationException::class);
+        $this->expectExceptionMessage('Unexpected value at $.chat: Chat expected, int given.');
 
         Wire::hydrate(['message_id' => 1, 'date' => 1, 'chat' => 5], W\Message::class);
     }
@@ -88,6 +89,7 @@ final class FailuresTest extends TestCase
     public function testNoAlternativeOfAUnionFits(): void
     {
         $this->expectException(HydrationException::class);
+        $this->expectExceptionMessage('Unexpected value at $.text: RichText expected, int given.');
 
         Wire::hydrate(['type' => 'paragraph', 'text' => 5], W\RichBlock::class);
     }

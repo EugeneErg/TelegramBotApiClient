@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Serialization;
 
-use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\TypeParser;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\TypeRef;
 
@@ -70,10 +69,6 @@ final class Schema
      */
     public function classOf(string $typeName): string
     {
-        if ($typeName === 'InputFile') {
-            return InputFile::class;
-        }
-
         /** @var class-string */
         return $this->typeNamespace . '\\' . $typeName;
     }
@@ -83,16 +78,10 @@ final class Schema
      */
     public function typeNameOf(object $object): ?string
     {
-        $class = $object::class;
         $prefix = $this->typeNamespace . '\\';
+        $name = substr($object::class, strlen($prefix));
 
-        if (!str_starts_with($class, $prefix)) {
-            return null;
-        }
-
-        $name = substr($class, strlen($prefix));
-
-        return isset($this->types[$name]) ? $name : null;
+        return str_starts_with($object::class, $prefix) && isset($this->types[$name]) ? $name : null;
     }
 
     /**

@@ -264,6 +264,7 @@ final readonly class RichMessageMapper
         $result = [];
 
         foreach ($data as $key => $value) {
+            // @infection-ignore-all PHP keeps numeric keys as integers whatever the cast; the cast is for the type system
             $result[(string) $key] = $value;
         }
 

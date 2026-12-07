@@ -269,6 +269,25 @@ final class FakeTelegramWireTest extends TestCase
         self::assertSame("line one\r\nline two", $fake->lastCall('sendPhoto')->parameter('caption'));
     }
 
+    public function testGivenResultsOfAnotherShapeAreKeptAsGiven(): void
+    {
+        $fake = (new FakeTelegram())
+            ->willReturn('getMe', ['not', 'an object'])
+            ->willReturn('getUpdates', ['not' => 'a list']);
+
+        self::assertSame(['not', 'an object'], self::answer($fake, 'getMe'));
+        self::assertSame(['not' => 'a list'], self::answer($fake, 'getUpdates'));
+    }
+
+    public function testMessagesNotSentToAChatComeFromAChannel(): void
+    {
+        $messages = (new FakeTelegram())->telegram()->bot()->user(7)->personalChatMessages();
+
+        self::assertCount(1, $messages);
+        self::assertInstanceOf(Channel::class, $messages[0]->chat);
+        self::assertLessThan(0, $messages[0]->chat->id->value);
+    }
+
     public function testTheGivenResponseFactoryIsUsed(): void
     {
         $factory = new class implements ResponseFactoryInterface {
