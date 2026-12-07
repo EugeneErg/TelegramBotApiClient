@@ -47,7 +47,7 @@ final readonly class KeyboardMapper
         ));
     }
 
-    public function inlineButton(Inline\InlineButton $button): W\InlineKeyboardButton
+    private function inlineButton(Inline\InlineButton $button): W\InlineKeyboardButton
     {
         if ($button instanceof Inline\UnsupportedButton) {
             $raw = $this->hydrator->hydrate($button->data, new NamedType('InlineKeyboardButton'));

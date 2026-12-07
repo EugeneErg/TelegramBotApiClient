@@ -94,7 +94,7 @@ final readonly class RichBlockMapper
         };
     }
 
-    public function button(RichButton $button): W\RichMessageButton
+    private function button(RichButton $button): W\RichMessageButton
     {
         $action = $button->action;
         $text = $this->text($button->text);

@@ -107,7 +107,7 @@ final readonly class RichMessageMapper
         };
     }
 
-    public function button(W\RichMessageButton $button): RichButton
+    private function button(W\RichMessageButton $button): RichButton
     {
         $text = $this->text($button->text);
         $plain = $text->plainText() === '' ? '?' : $text->plainText();

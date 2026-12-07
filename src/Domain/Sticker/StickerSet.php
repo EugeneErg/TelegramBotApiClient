@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Sticker;
 use EugeneErg\TelegramBotApiClient\Domain\File\PhotoSize;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerFile;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerKind;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 
 final readonly class StickerSet
 {
@@ -19,5 +20,7 @@ final readonly class StickerSet
         public StickerKind $kind,
         public array $stickers,
         public ?PhotoSize $thumbnail = null,
-    ) {}
+    ) {
+        Elements::check($stickers, 'Sticker set stickers', StickerFile::class);
+    }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Domain\Update\Webhook;
 
 use DateTimeImmutable;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
 
@@ -26,7 +27,9 @@ final readonly class WebhookStatus
         public ?DateTimeImmutable $lastSynchronizationErrorAt = null,
         public ?int $maxConnections = null,
         public array $allowedUpdates = [],
-    ) {}
+    ) {
+        Elements::check($allowedUpdates, 'Webhook status allowed updates', UpdateType::class);
+    }
 
     public function isSet(): bool
     {

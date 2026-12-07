@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Reaction;
 use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 
 /**
@@ -25,7 +26,10 @@ final readonly class ReactionChange
         public DateTimeImmutable $at,
         public array $old,
         public array $new,
-    ) {}
+    ) {
+        Elements::check($old, 'Reaction change old', Reaction::class);
+        Elements::check($new, 'Reaction change new', Reaction::class);
+    }
 
     /**
      * @return list<Reaction>

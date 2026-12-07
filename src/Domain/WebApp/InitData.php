@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\WebAppQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 
 /**
  * Mini App launch data (Telegram.WebApp.initData) whose signature has been checked.
@@ -34,5 +35,7 @@ final readonly class InitData
         public ?string $startParam = null,
         public ?Duration $canSendAfter = null,
         public array $fields = [],
-    ) {}
+    ) {
+        Elements::check($fields, 'Init data fields', 'string');
+    }
 }

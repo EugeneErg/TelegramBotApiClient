@@ -8,6 +8,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 
 /**
  * An event about a message: listen to this interface to handle new and edited messages and posts alike.
+ *
+ * @phpstan-sealed BusinessMessageEdited|BusinessMessageReceived|ChannelPostEdited|ChannelPostPublished|MessageEdited|MessageReceived
  */
 interface MessageEvent extends UpdateEvent
 {

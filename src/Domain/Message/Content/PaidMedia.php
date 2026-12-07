@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\Content;
 
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
 
 /**
@@ -20,7 +21,9 @@ final readonly class PaidMedia implements MessageContent
         public array $items,
         public ?FormattedText $caption = null,
         public bool $captionAboveMedia = false,
-    ) {}
+    ) {
+        Elements::check($items, 'Paid media items', PaidMediaItem::class);
+    }
 
     public function isPurchased(): bool
     {

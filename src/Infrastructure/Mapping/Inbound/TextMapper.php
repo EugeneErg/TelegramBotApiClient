@@ -58,7 +58,7 @@ final readonly class TextMapper
         return $text === null || $text === '' ? null : $this->formatted($text, $entities);
     }
 
-    public function entity(W\MessageEntity $entity): Entity\MessageEntity
+    private function entity(W\MessageEntity $entity): Entity\MessageEntity
     {
         try {
             return $this->known($entity) ?? $this->unknown($entity);

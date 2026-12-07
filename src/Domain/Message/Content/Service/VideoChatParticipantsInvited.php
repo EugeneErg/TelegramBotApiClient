@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service;
 
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 
 /**
@@ -16,5 +17,7 @@ final readonly class VideoChatParticipantsInvited implements ServiceEvent
      */
     public function __construct(
         public array $users,
-    ) {}
+    ) {
+        Elements::check($users, 'Video chat participants invited users', User::class);
+    }
 }

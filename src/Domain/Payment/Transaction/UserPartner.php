@@ -8,6 +8,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Gift\Gift;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\PaidMediaItem;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\InvoicePayload;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 
 /**
@@ -34,5 +35,7 @@ final readonly class UserPartner implements TransactionPartner
         public ?int $premiumMonths = null,
         public array $paidMedia = [],
         public ?Affiliate $affiliate = null,
-    ) {}
+    ) {
+        Elements::check($paidMedia, 'User partner paid media', PaidMediaItem::class);
+    }
 }

@@ -8,6 +8,8 @@ use DateTimeImmutable;
 
 /**
  * Where a forwarded message originally came from.
+ *
+ * @phpstan-sealed ChannelOrigin|ChatOrigin|HiddenUserOrigin|UnknownOrigin|UserOrigin
  */
 abstract readonly class ForwardOrigin
 {

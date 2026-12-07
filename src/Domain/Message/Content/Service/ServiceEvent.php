@@ -8,5 +8,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Content\MessageContent;
 
 /**
  * A service message about a change in the chat, not written by a user.
+ *
+ * @phpstan-sealed AutoDeleteTimerChanged|BoostAdded|ChannelCreated|ChatBackgroundSet|ChatOwnerChanged|ChatOwnerLeft|ChatPhotoDeleted|ChatShared|ChecklistTasksAdded|ChecklistTasksDone|CommunityChatAdded|CommunityChatJoined|CommunityChatRemoved|DirectMessagePriceChanged|GeneralTopicHidden|GeneralTopicUnhidden|GiftReceived|GiveawayCompleted|GiveawayCreated|GroupCreated|ManagedBotCreated|MemberLeft|MembersJoined|MessagePinned|MigratedFromGroup|MigratedToSupergroup|PaidMessagePriceChanged|PaidMessagesWaived|PassportDataReceived|PaymentRefunded|PaymentSucceeded|PhotoChanged|PollOptionAdded|PollOptionDeleted|ProximityAlertTriggered|SuggestedPostApprovalFailed|SuggestedPostApproved|SuggestedPostDeclined|SuggestedPostPaid|SuggestedPostRefunded|SupergroupCreated|TitleChanged|TonWalletTransferred|TopicClosed|TopicCreated|TopicEdited|TopicReopened|UniqueGiftReceived|UsersShared|VideoChatEnded|VideoChatParticipantsInvited|VideoChatScheduled|VideoChatStarted|WebAppDataReceived|WebsiteConnected|WriteAccessAllowed
  */
 interface ServiceEvent extends MessageContent {}

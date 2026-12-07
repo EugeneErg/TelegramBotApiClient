@@ -6,10 +6,12 @@ namespace EugeneErg\TelegramBotApiClient\Tests\Double;
 
 use Closure;
 use DateTimeImmutable;
+use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Background\BackgroundFill;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Background\SolidFill;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatUsername;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatMember;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\Owner;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Supergroup;
@@ -19,22 +21,40 @@ use EugeneErg\TelegramBotApiClient\Domain\File\FileUniqueId;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\File\PhotoSize;
 use EugeneErg\TelegramBotApiClient\Domain\File\PhotoSizes;
+use EugeneErg\TelegramBotApiClient\Domain\File\StickerFormat;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\CallbackButton;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\ReplyKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Reply\TextButton;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\MessageContent;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service\MembersJoined;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Text;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Forward\ForwardOrigin;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Forward\HiddenUserOrigin;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ChecklistItem;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\ChecklistMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PaidMediaMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PaidPhoto;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\PhotoMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\ListBlock;
+use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\ListItem;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\FileError;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\FilesError;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\FrontSideError;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportElementType;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\ReverseSideError;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\SelfieError;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\TranslationFileError;
+use EugeneErg\TelegramBotApiClient\Domain\Passport\TranslationFilesError;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Currency;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\PollId;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\PollKind;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\PollOption;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\PollOptionId;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
+use EugeneErg\TelegramBotApiClient\Domain\Sticker\NewSticker;
 use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
@@ -73,6 +93,23 @@ final class DomainBuilder
             ReplyKeyboard::class => static fn(): object => new ReplyKeyboard([[new TextButton('a')]]),
             PaidMediaMessage::class => static fn(): object => new PaidMediaMessage(1, [new PaidPhoto(new FileId('p'))]),
             ChecklistMessage::class => static fn(): object => new ChecklistMessage('T', [new ChecklistItem(1, 'a')]),
+            ListBlock::class => static fn(): object => new ListBlock([new ListItem([])]),
+            NewSticker::class => static fn(): object => new NewSticker(LocalFile::fromContents('x', 'a.webp'), StickerFormat::Static, ['🙂']),
+            Album::class => static fn(): object => new Album(new PhotoMessage(new FileId('a')), new PhotoMessage(new FileId('b'))),
+            MembersJoined::class => static fn(): object => new MembersJoined(new User(new UserId(7), 'Ann')),
+            InlineKeyboard::class => static fn(): object => new InlineKeyboard([new CallbackButton('a', 'b')]),
+            // values with a format
+            ChatUsername::class => static fn(): object => new ChatUsername('channel_name'),
+            Url::class => static fn(): object => new Url('https://example.com'),
+            BotToken::class => static fn(): object => BotToken::fromString('123:abc'),
+            // passport errors about files refer to document sections
+            FileError::class => static fn(): object => new FileError(PassportElementType::UtilityBill, 'h', 'm'),
+            FilesError::class => static fn(): object => new FilesError(PassportElementType::UtilityBill, ['h'], 'm'),
+            FrontSideError::class => static fn(): object => new FrontSideError(PassportElementType::Passport, 'h', 'm'),
+            ReverseSideError::class => static fn(): object => new ReverseSideError(PassportElementType::DriverLicense, 'h', 'm'),
+            SelfieError::class => static fn(): object => new SelfieError(PassportElementType::Passport, 'h', 'm'),
+            TranslationFileError::class => static fn(): object => new TranslationFileError(PassportElementType::Passport, 'h', 'm'),
+            TranslationFilesError::class => static fn(): object => new TranslationFilesError(PassportElementType::Passport, ['h'], 'm'),
         ];
     }
 
@@ -80,12 +117,13 @@ final class DomainBuilder
      * @template T of object
      *
      * @param class-string<T> $class
+     * @param array<string, mixed> $given arguments by parameter name, used instead of built ones
      *
      * @return T
      */
-    public function build(string $class): object
+    public function build(string $class, array $given = []): object
     {
-        $object = $this->make($class);
+        $object = $this->make($class, $given);
 
         if (!$object instanceof $class) {
             throw new RuntimeException(sprintf('Built %s instead of %s.', $object::class, $class));
@@ -121,9 +159,12 @@ final class DomainBuilder
         return null;
     }
 
-    private function make(string $class): object
+    /**
+     * @param array<string, mixed> $given arguments by parameter name, used instead of built ones
+     */
+    private function make(string $class, array $given = []): object
     {
-        if (isset($this->recipes[$class])) {
+        if ($given === [] && isset($this->recipes[$class])) {
             return ($this->recipes[$class])();
         }
 
@@ -150,11 +191,11 @@ final class DomainBuilder
         $urls = str_contains($creation->getName(), 'Url');
 
         foreach ($creation->getParameters() as $parameter) {
-            if ($parameter->isOptional()) {
-                break;
+            if (array_key_exists($parameter->getName(), $given)) {
+                $arguments[$parameter->getName()] = $given[$parameter->getName()];
+            } elseif (!$parameter->isOptional()) {
+                $arguments[$parameter->getName()] = $this->value($parameter->getType(), $urls ? 'url' : $parameter->getName());
             }
-
-            $arguments[] = $this->value($parameter->getType(), $urls ? 'url' : $parameter->getName());
         }
 
         return $creation->isStatic()

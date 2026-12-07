@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Content;
 use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 
 /**
@@ -30,5 +31,7 @@ final readonly class GiveawayWinners implements MessageContent
         public bool $onlyNewMembers = false,
         public bool $refunded = false,
         public ?string $prizeDescription = null,
-    ) {}
+    ) {
+        Elements::check($winners, 'Giveaway winners winners', User::class);
+    }
 }

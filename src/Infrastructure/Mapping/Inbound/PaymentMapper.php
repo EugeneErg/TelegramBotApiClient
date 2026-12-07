@@ -73,7 +73,7 @@ final readonly class PaymentMapper
     /**
      * Telegram sends amounts in the smallest units of the currency, which is exactly what Money stores.
      */
-    public static function money(int $amount, string $currency): Money
+    private static function money(int $amount, string $currency): Money
     {
         if ($currency === '') {
             throw MappingException::because('Payment currency is missing.');

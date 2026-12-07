@@ -9,5 +9,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Message\Content;
  *
  * {@see Photo}, {@see Video}, {@see Animation}, {@see Audio}, {@see Document}, {@see Sticker},
  * {@see Location}, {@see Venue}, {@see Link}; kinds not covered yet arrive as {@see UnsupportedContent}.
+ *
+ * @phpstan-sealed Animation|Audio|Document|Link|LivePhoto|Location|Photo|Sticker|UnsupportedContent|Venue|Video
  */
 interface Media {}

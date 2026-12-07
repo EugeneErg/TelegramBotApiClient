@@ -7,6 +7,8 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Payment;
 /**
  * What to bill: {@see StarsInvoice} for digital goods in Telegram Stars,
  * {@see ProviderInvoice} for payments through a payment provider.
+ *
+ * @phpstan-sealed ProviderInvoice|StarsInvoice
  */
 interface Invoice
 {
