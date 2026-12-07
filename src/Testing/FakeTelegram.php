@@ -332,7 +332,7 @@ final class FakeTelegram implements ClientInterface
         }
 
         try {
-            return json_decode($value, true, 512, JSON_THROW_ON_ERROR);
+            return json_decode($value, true, flags: JSON_THROW_ON_ERROR);
         } catch (JsonException) {
             return $value;
         }

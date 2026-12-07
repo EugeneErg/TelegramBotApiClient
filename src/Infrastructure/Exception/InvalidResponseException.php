@@ -17,6 +17,6 @@ final class InvalidResponseException extends RuntimeException implements Telegra
     {
         $snippet = strlen($body) > 200 ? substr($body, 0, 200) . '...' : $body;
 
-        return new self(sprintf('Invalid response to "%s" (HTTP %d): %s', $method, $statusCode, $snippet), 0, $previous);
+        return new self(sprintf('Invalid response to "%s" (HTTP %d): %s', $method, $statusCode, $snippet), previous: $previous);
     }
 }

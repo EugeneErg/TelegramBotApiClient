@@ -7,9 +7,11 @@ namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Application;
 use Closure;
 use EugeneErg\TelegramBotApiClient\Application\Bot;
 use EugeneErg\TelegramBotApiClient\Application\BusinessActions;
+use EugeneErg\TelegramBotApiClient\Domain\Bot\BotCommand;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerFormat;
+use EugeneErg\TelegramBotApiClient\Domain\Gift\GiftId;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\Result\Article;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
@@ -17,6 +19,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Sticker\NewSticker;
+use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetId;
 use EugeneErg\TelegramBotApiClient\Testing\FakeTelegram;
 use InvalidArgumentException;
@@ -108,6 +111,46 @@ final class LimitsTest extends TestCase
         yield 'sticker keyword length' => [static function (Bot $bot, int $n) use ($text): void {
             $bot->stickers()->setKeywords(new FileId('s'), $text($n));
         }, [64], [65]];
+
+        yield 'bot name' => [static function (Bot $bot, int $n) use ($text): void {
+            $bot->settings()->setName($text($n));
+        }, [64], [65]];
+        yield 'bot description' => [static function (Bot $bot, int $n) use ($text): void {
+            $bot->settings()->setDescription($text($n));
+        }, [512], [513]];
+        yield 'bot short description' => [static function (Bot $bot, int $n) use ($text): void {
+            $bot->settings()->setShortDescription($text($n));
+        }, [120], [121]];
+        yield 'bot commands' => [static function (Bot $bot, int $n): void {
+            $bot->settings()->setCommands(array_map(static fn(int $i): BotCommand => new BotCommand('c' . $i, 'd'), range(1, $n)));
+        }, [100], [101]];
+        yield 'gift text' => [static function (Bot $bot, int $n) use ($text): void {
+            $bot->gifts()->send(new UserId(7), new GiftId('g'), $text($n));
+        }, [128], [129]];
+        yield 'managed bot access' => [static function (Bot $bot, int $n): void {
+            $bot->managedBot(9)->restrictAccess(range(1, $n));
+        }, [10], [11]];
+        yield 'star transactions page' => [static function (Bot $bot, int $n): void {
+            $bot->stars()->transactions(limit: $n);
+        }, [1, 100], [0, 101]];
+        yield 'star transactions offset' => [static function (Bot $bot, int $n): void {
+            $bot->stars()->transactions($n);
+        }, [0], [-1]];
+        yield 'personal chat messages' => [static function (Bot $bot, int $n): void {
+            $bot->user(7)->personalChatMessages($n);
+        }, [1, 20], [0, 21]];
+        yield 'profile photos page' => [static function (Bot $bot, int $n): void {
+            $bot->user(7)->profilePhotos(limit: $n);
+        }, [1, 100], [0, 101]];
+        yield 'profile photos offset' => [static function (Bot $bot, int $n): void {
+            $bot->user(7)->profilePhotos($n);
+        }, [0], [-1]];
+        yield 'profile audios page' => [static function (Bot $bot, int $n): void {
+            $bot->user(7)->profileAudios(limit: $n);
+        }, [1, 100], [0, 101]];
+        yield 'verification description' => [static function (Bot $bot, int $n) use ($text): void {
+            $bot->user(7)->verify($text($n));
+        }, [70], [71]];
     }
 
     /**

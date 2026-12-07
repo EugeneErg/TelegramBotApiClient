@@ -35,11 +35,11 @@ final class HydrationException extends RuntimeException implements TelegramExcep
 
     public static function invalidJson(Throwable $previous): self
     {
-        return new self('Invalid JSON: ' . $previous->getMessage(), 0, $previous);
+        return new self('Invalid JSON: ' . $previous->getMessage(), previous: $previous);
     }
 
     public static function constructionFailed(string $path, string $class, Throwable $previous): self
     {
-        return new self(sprintf('Unable to create %s at %s: %s', $class, $path, $previous->getMessage()), 0, $previous);
+        return new self(sprintf('Unable to create %s at %s: %s', $class, $path, $previous->getMessage()), previous: $previous);
     }
 }
