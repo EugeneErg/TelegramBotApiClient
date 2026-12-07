@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Domain;
 
 use EugeneErg\TelegramBotApiClient\Tests\Double\DomainBuilder;
+use EugeneErg\TelegramBotApiClient\Tests\Double\TrueByDefault;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -13,13 +14,14 @@ use ReflectionProperty;
 use SplFileInfo;
 
 /**
- * An object built only from its required values has every flag off: a flag left out means "no".
+ * An object built only from its required values has every flag off, but those listed in TrueByDefault:
+ * a flag left out means "no". The expectation is fixed in the list, not read back from the code.
  * Covers each public domain class whose constructor or factory takes boolean flags.
  */
 final class DefaultsTest extends TestCase
 {
     /**
-     * @return iterable<string, array{class-string, list<string>}>
+     * @return iterable<string, array{class-string, array<string, bool>}>
      */
     public static function classes(): iterable
     {
@@ -46,8 +48,9 @@ final class DefaultsTest extends TestCase
             $flags = [];
 
             foreach ($creation->getParameters() as $parameter) {
-                if ($parameter->isDefaultValueAvailable() && $parameter->getDefaultValue() === false && property_exists($class, $parameter->getName())) {
-                    $flags[] = $parameter->getName();
+                if ($parameter->isDefaultValueAvailable() && is_bool($parameter->getDefaultValue()) && property_exists($class, $parameter->getName())) {
+                    $key = sprintf('%s::%s $%s', substr($creation->getDeclaringClass()->getName(), strlen('EugeneErg\\TelegramBotApiClient\\')), $creation->getName(), $parameter->getName());
+                    $flags[$parameter->getName()] = in_array($key, TrueByDefault::FLAGS, true);
                 }
             }
 
@@ -59,15 +62,15 @@ final class DefaultsTest extends TestCase
 
     /**
      * @param class-string $class
-     * @param list<string> $flags
+     * @param array<string, bool> $flags expected value of each flag left out
      */
     #[DataProvider('classes')]
     public function testFlagsAreOffUnlessGiven(string $class, array $flags): void
     {
         $object = (new DomainBuilder())->build($class);
 
-        foreach ($flags as $flag) {
-            self::assertFalse((new ReflectionProperty($object, $flag))->getValue($object), $flag);
+        foreach ($flags as $flag => $expected) {
+            self::assertSame($expected, (new ReflectionProperty($object, $flag))->getValue($object), $flag);
         }
     }
 }
