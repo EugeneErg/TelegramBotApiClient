@@ -37,12 +37,17 @@ use EugeneErg\TelegramBotApiClient\Domain\Payment\LabeledPrice;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\ProviderInvoice;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\ShippingOption;
+use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
+use EugeneErg\TelegramBotApiClient\Domain\Poll\PollOption;
+use EugeneErg\TelegramBotApiClient\Domain\Poll\PollOptionId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
 use EugeneErg\TelegramBotApiClient\Domain\Sticker\NewSticker;
+use EugeneErg\TelegramBotApiClient\Domain\Text\FormattedText;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use EugeneErg\TelegramBotApiClient\Tests\Double\DomainBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -63,7 +68,7 @@ final class ListsTest extends TestCase
         $ann = new User(new UserId(1), 'Ann');
         $named = static fn(mixed $value): array => ['first' => $value, 'second' => $value];
 
-        yield 'business rights' => [static fn(): array => (new BusinessRights(...['a' => BusinessRight::Reply, 'b' => BusinessRight::ReadMessages]))->granted];
+        yield 'business rights' => [static fn(): array => (new BusinessRights(...['a' => BusinessRight::ManageStories]))->granted];
         yield 'inline keyboard row' => [static fn(): array => (new InlineKeyboard($named(new CallbackButton('a', 'a'))))->rows[0]]; // @phpstan-ignore argument.type (keys are dropped at runtime)
         yield 'inline keyboard rows' => [static fn(): array => (new InlineKeyboard(...['top' => [new CallbackButton('a', 'a')]]))->rows];
         yield 'reply keyboard row' => [static fn(): array => (new ReplyKeyboard([$named(new TextButton('a'))]))->rows[0]]; // @phpstan-ignore argument.type (keys are dropped at runtime)
@@ -84,6 +89,10 @@ final class ListsTest extends TestCase
         yield 'shipping prices' => [static fn(): array => (new ShippingOption('s', 'S', $price, ...['x' => $price]))->prices];
         yield 'sticker emoji' => [static fn(): array => (new NewSticker(new FileId('s'), StickerFormat::Static, $named('😀')))->emoji]; // @phpstan-ignore argument.type (keys are dropped at runtime)
         yield 'sticker keywords' => [static fn(): array => (new NewSticker(new FileId('s'), StickerFormat::Static, ['😀'], $named('cat')))->keywords]; // @phpstan-ignore argument.type (keys are dropped at runtime)
+        yield 'correct answers' => [static fn(): array => (new DomainBuilder())->build(Poll::class, [
+            'options' => [new PollOption(new PollOptionId('a'), new FormattedText('a'), 0), new PollOption(new PollOptionId('b'), new FormattedText('b'), 0)],
+            'correctOptions' => [5, 1],
+        ])->correctAnswers()];
         yield 'webhook updates' => [static fn(): array => (new WebhookSettings('https://example.com/hook', allowedUpdates: $named(UpdateType::Message)))->allowedUpdates]; // @phpstan-ignore argument.type (keys are dropped at runtime)
     }
 
