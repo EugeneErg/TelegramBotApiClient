@@ -38,6 +38,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Passport\EncryptedCredentials;
 use EugeneErg\TelegramBotApiClient\Domain\Passport\EncryptedPassportElement;
 use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportElementType;
 use EugeneErg\TelegramBotApiClient\Domain\Passport\PassportFile;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Currency;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Stars;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Ton;
@@ -55,8 +57,6 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\UnknownFields;
 use InvalidArgumentException;
-use Money\Currency;
-use Money\Money;
 
 /**
  * Messages: the envelope, the content and service events.
@@ -539,11 +539,13 @@ final readonly class MessageMapper
 
     private static function nanotons(string $amount): Money
     {
-        if (!is_numeric($amount) || preg_match('/^-?\d+$/', $amount) !== 1) {
+        $nanotons = filter_var($amount, FILTER_VALIDATE_INT);
+
+        if ($nanotons === false) {
             throw MappingException::because('Invalid TON transfer amount.');
         }
 
-        return new Money($amount, Ton::currency());
+        return new Money($nanotons, Ton::currency());
     }
 
     private function background(W\BackgroundType $type): Background\Background

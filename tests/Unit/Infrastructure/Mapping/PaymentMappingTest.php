@@ -17,6 +17,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\InvoiceMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\InvoicePhoto;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\LabeledPrice;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\ProviderInvoice;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarsInvoice;
 use EugeneErg\TelegramBotApiClient\Domain\Update\PreCheckoutQueryReceived;
@@ -27,7 +28,6 @@ use EugeneErg\TelegramBotApiClient\Tests\Double\Fixtures;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Mappers;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Wire;
 use InvalidArgumentException;
-use Money\Money;
 use PHPUnit\Framework\TestCase;
 
 final class PaymentMappingTest extends TestCase
@@ -38,7 +38,7 @@ final class PaymentMappingTest extends TestCase
     {
         $invoice = $this->content(['invoice' => ['title' => 'T-shirt', 'description' => 'Black', 'start_parameter' => 'shirt', 'currency' => 'EUR', 'total_amount' => 1990]]);
         self::assertInstanceOf(InvoiceContent::class, $invoice);
-        self::assertEquals(Money::EUR(1990), $invoice->total);
+        self::assertEquals(Money::of(1990, 'EUR'), $invoice->total);
 
         $paid = $this->content(['successful_payment' => [
             'currency' => 'XTR', 'total_amount' => 250, 'invoice_payload' => 'premium-1',
@@ -72,7 +72,7 @@ final class PaymentMappingTest extends TestCase
             'id' => 'pc', 'from' => Fixtures::user(), 'currency' => 'EUR', 'total_amount' => 2490, 'invoice_payload' => 'order-42', 'shipping_option_id' => 'express',
         ]], W\Update::class))->event;
         self::assertInstanceOf(PreCheckoutQueryReceived::class, $checkout);
-        self::assertEquals(Money::EUR(2490), $checkout->query->total);
+        self::assertEquals(Money::of(2490, 'EUR'), $checkout->query->total);
         self::assertSame('express', $checkout->query->shippingOptionId?->value);
     }
 
@@ -95,10 +95,10 @@ final class PaymentMappingTest extends TestCase
 
     public function testProviderInvoicePayload(): void
     {
-        $invoice = ProviderInvoice::create('provider-token', 'T-shirt', 'Black', 'order-42', new LabeledPrice('T-shirt', Money::EUR(1990)))
+        $invoice = ProviderInvoice::create('provider-token', 'T-shirt', 'Black', 'order-42', new LabeledPrice('T-shirt', Money::of(1990, 'EUR')))
             ->requestEmail(shareWithProvider: true)
             ->requestShippingAddress(flexiblePrice: true)
-            ->withTips(Money::EUR(500), Money::EUR(100));
+            ->withTips(Money::of(500, 'EUR'), Money::of(100, 'EUR'));
 
         self::assertSame([
             'chat_id' => 1,
@@ -120,7 +120,7 @@ final class PaymentMappingTest extends TestCase
 
     public function testProviderInvoiceAskingForNameAndPhone(): void
     {
-        $invoice = ProviderInvoice::create('provider-token', 'T-shirt', 'Black', 'order-42', new LabeledPrice('T-shirt', Money::EUR(1990)))
+        $invoice = ProviderInvoice::create('provider-token', 'T-shirt', 'Black', 'order-42', new LabeledPrice('T-shirt', Money::of(1990, 'EUR')))
             ->requestName()
             ->requestPhoneNumber(shareWithProvider: true);
 

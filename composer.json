@@ -11,10 +11,8 @@
     ],
     "require": {
         "php": "^8.2",
-        "ext-bcmath": "*",
         "ext-json": "*",
         "ext-mbstring": "*",
-        "moneyphp/money": "^4.5",
         "php-http/discovery": "^1.19",
         "psr/event-dispatcher": "^1.0",
         "psr/http-client": "^1.0",

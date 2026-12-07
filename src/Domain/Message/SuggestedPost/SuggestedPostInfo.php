@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost;
 
 use DateTimeImmutable;
-use Money\Money;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 
 /**
  * A received message that is a suggested post: its state, proposed price and date.

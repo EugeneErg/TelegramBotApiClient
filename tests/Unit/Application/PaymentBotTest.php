@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Application;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\InvoicePayload;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\LabeledPrice;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\PreCheckoutQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\ProviderInvoice;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\ProviderPaymentChargeId;
@@ -21,7 +22,6 @@ use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Tests\Double\FakeRawClient;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Gateways;
 use InvalidArgumentException;
-use Money\Money;
 use PHPUnit\Framework\TestCase;
 
 final class PaymentBotTest extends TestCase
@@ -31,7 +31,7 @@ final class PaymentBotTest extends TestCase
         $client = new FakeRawClient(static fn(): bool => true);
         $bot = Gateways::bot($client);
 
-        $bot->answerShippingQuery(new ShippingQueryId('sq'), new ShippingOption('express', 'Express', new LabeledPrice('Delivery', Money::EUR(500))));
+        $bot->answerShippingQuery(new ShippingQueryId('sq'), new ShippingOption('express', 'Express', new LabeledPrice('Delivery', Money::of(500, 'EUR'))));
         $bot->rejectShippingQuery(new ShippingQueryId('sq'), 'We do not ship there');
         $bot->approveCheckout(new PreCheckoutQueryId('pc'));
         $bot->rejectCheckout(new PreCheckoutQueryId('pc'), 'Out of stock');
@@ -66,7 +66,7 @@ final class PaymentBotTest extends TestCase
         $client = new FakeRawClient(static fn(): string => 'https://t.me/$invoice');
         $bot = Gateways::bot($client);
 
-        $link = $bot->createInvoiceLink(ProviderInvoice::create('token', 'T', 'D', 'p', new LabeledPrice('Item', Money::EUR(100))));
+        $link = $bot->createInvoiceLink(ProviderInvoice::create('token', 'T', 'D', 'p', new LabeledPrice('Item', Money::of(100, 'EUR'))));
         $subscription = $bot->createSubscriptionLink(StarsInvoice::create('Club', 'Monthly', 'club', 100), new BusinessConnectionId('bc'));
 
         self::assertSame('https://t.me/$invoice', $link->value);

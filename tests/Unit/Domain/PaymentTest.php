@@ -8,13 +8,13 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\DeepLinkedInvoiceMess
 use EugeneErg\TelegramBotApiClient\Domain\Payment\InvoicePayload;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\InvoicePhoto;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\LabeledPrice;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\ProviderInvoice;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\ProviderToken;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\ShippingOption;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Stars;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarsInvoice;
 use InvalidArgumentException;
-use Money\Money;
 use PHPUnit\Framework\TestCase;
 
 final class PaymentTest extends TestCase
@@ -25,7 +25,7 @@ final class PaymentTest extends TestCase
             ->withPhoto(new InvoicePhoto('https://example.com/premium.png', 512, 512));
 
         self::assertEquals(Stars::amount(250), $invoice->total());
-        self::assertSame('XTR', $invoice->currency()->getCode());
+        self::assertSame('XTR', $invoice->currency()->code);
         self::assertCount(1, $invoice->prices());
         self::assertSame('Premium', $invoice->prices()[0]->label);
         self::assertSame('premium-1', $invoice->payload()->value);
@@ -46,16 +46,16 @@ final class PaymentTest extends TestCase
             'T-shirt',
             'Black, size M',
             'order-42',
-            new LabeledPrice('T-shirt', Money::EUR(1990)),
-            new LabeledPrice('Discount', Money::EUR(-200)),
+            new LabeledPrice('T-shirt', Money::of(1990, 'EUR')),
+            new LabeledPrice('Discount', Money::of(-200, 'EUR')),
         )
             ->requestName()
             ->requestPhoneNumber(shareWithProvider: true)
             ->requestShippingAddress(flexiblePrice: true)
-            ->withTips(Money::EUR(500), Money::EUR(100), Money::EUR(300))
+            ->withTips(Money::of(500, 'EUR'), Money::of(100, 'EUR'), Money::of(300, 'EUR'))
             ->withProviderData(['receipt' => ['items' => 1]]);
 
-        self::assertEquals(Money::EUR(1790), $invoice->total());
+        self::assertEquals(Money::of(1790, 'EUR'), $invoice->total());
         self::assertTrue($invoice->contact->name);
         self::assertTrue($invoice->contact->sharePhoneNumberWithProvider);
         self::assertTrue($invoice->requestsShippingAddress);
@@ -76,34 +76,34 @@ final class PaymentTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        ProviderInvoice::create('token', 'T', 'D', 'p', new LabeledPrice('Item', Money::EUR(100)), new LabeledPrice('Tax', Money::USD(10)));
+        ProviderInvoice::create('token', 'T', 'D', 'p', new LabeledPrice('Item', Money::of(100, 'EUR')), new LabeledPrice('Tax', Money::of(10, 'USD')));
     }
 
     public function testTipsRules(): void
     {
-        $invoice = ProviderInvoice::create('token', 'T', 'D', 'p', new LabeledPrice('Item', Money::EUR(100)));
+        $invoice = ProviderInvoice::create('token', 'T', 'D', 'p', new LabeledPrice('Item', Money::of(100, 'EUR')));
 
         $this->expectException(InvalidArgumentException::class);
 
-        $invoice->withTips(Money::EUR(500), Money::EUR(300), Money::EUR(100));
+        $invoice->withTips(Money::of(500, 'EUR'), Money::of(300, 'EUR'), Money::of(100, 'EUR'));
     }
 
     public function testAtMostFourSuggestedTips(): void
     {
-        $invoice = ProviderInvoice::create('token', 'T', 'D', 'p', new LabeledPrice('Item', Money::EUR(100)));
+        $invoice = ProviderInvoice::create('token', 'T', 'D', 'p', new LabeledPrice('Item', Money::of(100, 'EUR')));
 
         $this->expectException(InvalidArgumentException::class);
 
-        $invoice->withTips(Money::EUR(500), Money::EUR(1), Money::EUR(2), Money::EUR(3), Money::EUR(4), Money::EUR(5));
+        $invoice->withTips(Money::of(500, 'EUR'), Money::of(1, 'EUR'), Money::of(2, 'EUR'), Money::of(3, 'EUR'), Money::of(4, 'EUR'), Money::of(5, 'EUR'));
     }
 
     public function testTipAboveMaximum(): void
     {
-        $invoice = ProviderInvoice::create('token', 'T', 'D', 'p', new LabeledPrice('Item', Money::EUR(100)));
+        $invoice = ProviderInvoice::create('token', 'T', 'D', 'p', new LabeledPrice('Item', Money::of(100, 'EUR')));
 
         $this->expectException(InvalidArgumentException::class);
 
-        $invoice->withTips(Money::EUR(500), Money::EUR(600));
+        $invoice->withTips(Money::of(500, 'EUR'), Money::of(600, 'EUR'));
     }
 
     public function testTitleAndDescriptionLimits(): void
@@ -128,10 +128,10 @@ final class PaymentTest extends TestCase
 
     public function testShippingOptionNeedsTitle(): void
     {
-        self::assertSame('express', (new ShippingOption('express', 'Express', new LabeledPrice('Delivery', Money::EUR(500))))->id->value);
+        self::assertSame('express', (new ShippingOption('express', 'Express', new LabeledPrice('Delivery', Money::of(500, 'EUR'))))->id->value);
 
         $this->expectException(InvalidArgumentException::class);
-        new ShippingOption('x', '', new LabeledPrice('Delivery', Money::EUR(500)));
+        new ShippingOption('x', '', new LabeledPrice('Delivery', Money::of(500, 'EUR')));
     }
 
     public function testDeepLinkNeedsValidStartParameter(): void

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Message\Content;
 
-use Money\Money;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 
 /**
  * A message with an invoice for a payment.

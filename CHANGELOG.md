@@ -5,6 +5,17 @@
 
 ## [Unreleased]
 
+### Изменено (ломает совместимость)
+
+- Свои `Money` и `Currency` (`Domain\Payment`) вместо `moneyphp/money`: сумма в минимальных единицах валюты (`int`), как её передаёт Telegram. Зависимость `moneyphp/money` и требование `ext-bcmath` убраны; в runtime остались только PSR-интерфейсы и `php-http/discovery`.
+
+### Как обновиться
+
+- `use Money\Money` → `use EugeneErg\TelegramBotApiClient\Domain\Payment\Money`, то же для `Currency`.
+- `Money::EUR(1990)` → `Money::of(1990, 'EUR')`.
+- `$money->getAmount()` (строка) → `$money->amount` (`int`); `$money->getCurrency()->getCode()` → `$money->currency->code`.
+- `equals()`, `greaterThan()`, `add()`, `isPositive()` остались; суммы разных валют не складываются и не сравниваются (исключение).
+
 ### Добавлено
 
 - Обещание совместимости в README (раздел «Versioning and compatibility»): что публично, что `@internal`, как приходят новые версии Bot API.

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Domain\Payment;
 
 use InvalidArgumentException;
-use Money\Money;
 
 /**
  * A component of a price: the product itself, tax, discount (negative), delivery, ...

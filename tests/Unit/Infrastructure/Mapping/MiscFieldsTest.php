@@ -147,7 +147,7 @@ final class MiscFieldsTest extends TestCase
         self::assertTrue($info->canSendPaidMedia);
         self::assertSame(300, $info->rating?->nextLevelRating);
         self::assertSame('a', $info->firstProfileAudio?->file->file->id->value);
-        self::assertSame('25', $info->paidMessagePrice?->getAmount());
+        self::assertSame(25, $info->paidMessagePrice?->amount);
         self::assertSame('Guard', $info->guardBot?->firstName);
         self::assertSame('Club', $info->community?->name);
         self::assertSame('1000', $info->tonWallet?->balance);

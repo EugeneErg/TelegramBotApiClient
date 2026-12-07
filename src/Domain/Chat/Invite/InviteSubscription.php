@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Domain\Chat\Invite;
 
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
-use Money\Money;
 
 /**
  * Paid membership: the price in Telegram Stars is charged once per period.

@@ -22,6 +22,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPost;
 use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostRefundReason;
 use EugeneErg\TelegramBotApiClient\Domain\Message\SuggestedPost\SuggestedPostState;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Currency;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Stars;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Ton;
@@ -34,8 +36,6 @@ use EugeneErg\TelegramBotApiClient\Tests\Double\Gateways;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Mappers;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Wire;
 use InvalidArgumentException;
-use Money\Currency;
-use Money\Money;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
