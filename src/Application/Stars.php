@@ -59,7 +59,7 @@ final readonly class Stars
      */
     public function cancelSubscription(User|UserId|int $user, SuccessfulPayment|TelegramPaymentChargeId $subscription): void
     {
-        $this->stars->setSubscriptionCanceled(self::user($user), self::charge($subscription), true);
+        $this->stars->setSubscriptionCanceled(UserId::of($user), self::charge($subscription), true);
     }
 
     /**
@@ -69,17 +69,9 @@ final readonly class Stars
      */
     public function allowSubscriptionRenewal(User|UserId|int $user, SuccessfulPayment|TelegramPaymentChargeId $subscription): void
     {
-        $this->stars->setSubscriptionCanceled(self::user($user), self::charge($subscription), false);
+        $this->stars->setSubscriptionCanceled(UserId::of($user), self::charge($subscription), false);
     }
 
-    private static function user(User|UserId|int $user): UserId
-    {
-        return match (true) {
-            $user instanceof User => $user->id,
-            is_int($user) => new UserId($user),
-            default => $user,
-        };
-    }
 
     private static function charge(SuccessfulPayment|TelegramPaymentChargeId $payment): TelegramPaymentChargeId
     {

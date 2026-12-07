@@ -30,7 +30,7 @@ final readonly class Ephemeral
      */
     public static function for(User|UserId|int $user): self
     {
-        return new self(self::userId($user), null, false);
+        return new self(UserId::of($user), null, false);
     }
 
     /**
@@ -44,12 +44,4 @@ final readonly class Ephemeral
         return new self(null, $query instanceof CallbackQuery ? $query->id : $query, $replaceMessage);
     }
 
-    private static function userId(User|UserId|int $user): UserId
-    {
-        return match (true) {
-            $user instanceof User => $user->id,
-            is_int($user) => new UserId($user),
-            default => $user,
-        };
-    }
 }

@@ -67,11 +67,7 @@ final readonly class ManagedBotActions
         }
 
         /** @var list<User|UserId|int> $users */
-        $this->gateway->setAccess($this->bot, true, array_map(static fn(User|UserId|int $user): UserId => match (true) {
-            $user instanceof User => $user->id,
-            is_int($user) => new UserId($user),
-            default => $user,
-        }, array_values($users)));
+        $this->gateway->setAccess($this->bot, true, array_map(static fn(User|UserId|int $user): UserId => UserId::of($user), array_values($users)));
     }
 
     /**
