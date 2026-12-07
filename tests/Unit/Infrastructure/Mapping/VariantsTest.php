@@ -127,7 +127,7 @@ final class VariantsTest extends TestCase
     /**
      * @return list<string>
      */
-    private static function classesIn(mixed $value): array
+    public static function classesIn(mixed $value): array
     {
         if (is_array($value)) {
             return array_merge([], ...array_map(self::classesIn(...), array_values($value)));

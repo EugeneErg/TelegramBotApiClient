@@ -30,12 +30,42 @@ final class WireFaker
         'Poll.type' => 'regular',
         'StickerSet.sticker_type' => 'regular',
         'ReactionTypeEmoji.emoji' => '👍',
+        'Dice.emoji' => '🎲',
+        'PollOption.text' => 'Option',
+        'SuggestedPostRefunded.reason' => 'post_deleted',
+        'InlineKeyboardButton.text' => 'Button',
+        'InlineKeyboardButton.callback_data' => 'data',
+    ];
+
+    private const INTS = [
+        'Dice.value' => 1,
+        'MessageEntity.length' => 1,
+    ];
+
+    /**
+     * Strings the domain checks by meaning, wherever they occur.
+     */
+    private const NAMED_STRINGS = [
+        'currency' => 'XTR',
+        'invoice_payload' => 'payload',
+        'amount' => '1',
+    ];
+
+    /**
+     * Optional fields of which Telegram always sends at least one, faked too.
+     */
+    private const ALSO_FILLED = [
+        'CallbackQuery' => ['inline_message_id'],
+        'PollAnswer' => ['user'],
+        'MessageReactionUpdated' => ['user'],
+        'SuggestedPostPaid' => ['star_amount'],
+        'InlineKeyboardButton' => ['callback_data'],
     ];
 
     /**
      * Lists the domain never accepts empty, such as the sizes of a photo.
      */
-    private const NON_EMPTY_LISTS = ['photo'];
+    private const NON_EMPTY_LISTS = ['photo', 'options', 'chats', 'users', 'paid_media', 'message_ids', 'inline_keyboard'];
 
     private int $sequence = 0;
 
@@ -73,7 +103,7 @@ final class WireFaker
         foreach ($this->schema->fields($type) as $field) {
             if (array_key_exists($field->wireName, $given)) {
                 $result[$field->wireName] = $this->merge($field->type, $given[$field->wireName]);
-            } elseif ($field->required) {
+            } elseif ($field->required || in_array($field->wireName, self::ALSO_FILLED[$type] ?? [], true)) {
                 $result[$field->wireName] = $this->default($field->type, $type . '.' . $field->wireName, $field->wireName);
             }
         }
@@ -85,13 +115,13 @@ final class WireFaker
     {
         return match (true) {
             $type instanceof ScalarType => match ($type) {
-                ScalarType::Int => match (true) {
+                ScalarType::Int => self::INTS[$path] ?? match (true) {
                     $name === 'date' => time(),
                     $name === 'id', str_ends_with($name, '_id') => $this->nextId(),
                     default => 0,
                 },
                 ScalarType::Float => 0.0,
-                ScalarType::String => self::STRINGS[$path] ?? match (true) {
+                ScalarType::String => self::STRINGS[$path] ?? self::NAMED_STRINGS[$name] ?? match (true) {
                     $name === 'id', str_ends_with($name, '_id') => $name . '-' . $this->nextId(),
                     $name === 'url', str_ends_with($name, '_url') => 'https://example.com/' . $this->nextId(),
                     default => '',
@@ -99,7 +129,7 @@ final class WireFaker
                 ScalarType::Bool => false,
                 ScalarType::True => true,
             },
-            $type instanceof ListType => in_array($name, self::NON_EMPTY_LISTS, true) ? [$this->default($type->itemType, $path . '[]')] : [],
+            $type instanceof ListType => in_array($name, self::NON_EMPTY_LISTS, true) ? [$this->default($type->itemType, $path . '[]', $name)] : [],
             $type instanceof NamedType => $this->named($type->name, $path, $name),
             $type instanceof UnionType => $this->default($type->types[0], $path, $name),
             default => null,
