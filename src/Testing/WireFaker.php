@@ -29,7 +29,13 @@ final class WireFaker
         'MessageEntity.type' => 'bold',
         'Poll.type' => 'regular',
         'StickerSet.sticker_type' => 'regular',
+        'ReactionTypeEmoji.emoji' => '👍',
     ];
+
+    /**
+     * Lists the domain never accepts empty, such as the sizes of a photo.
+     */
+    private const NON_EMPTY_LISTS = ['photo'];
 
     private int $sequence = 0;
 
@@ -85,15 +91,30 @@ final class WireFaker
                     default => 0,
                 },
                 ScalarType::Float => 0.0,
-                ScalarType::String => self::STRINGS[$path] ?? ($name === 'id' || str_ends_with($name, '_id') ? $name . '-' . $this->nextId() : ''),
+                ScalarType::String => self::STRINGS[$path] ?? match (true) {
+                    $name === 'id', str_ends_with($name, '_id') => $name . '-' . $this->nextId(),
+                    $name === 'url', str_ends_with($name, '_url') => 'https://example.com/' . $this->nextId(),
+                    default => '',
+                },
                 ScalarType::Bool => false,
                 ScalarType::True => true,
             },
-            $type instanceof ListType => [],
-            $type instanceof NamedType => $this->object($type->name),
+            $type instanceof ListType => in_array($name, self::NON_EMPTY_LISTS, true) ? [$this->default($type->itemType, $path . '[]')] : [],
+            $type instanceof NamedType => $this->named($type->name, $path, $name),
             $type instanceof UnionType => $this->default($type->types[0], $path, $name),
             default => null,
         };
+    }
+
+    /**
+     * A union that also comes as a plain value (rich text as a string) is faked as that value:
+     * its object variants may nest the union itself without end.
+     */
+    private function named(string $type, string $path, string $name): mixed
+    {
+        $alternative = $this->schema->union($type)->alternatives[0] ?? null;
+
+        return $alternative === null ? $this->object($type) : $this->default($alternative, $path, $name);
     }
 
     private function merge(TypeRef $type, mixed $given): mixed

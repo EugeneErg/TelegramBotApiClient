@@ -20,7 +20,7 @@ final class Wire
     /**
      * @template T of object
      *
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      * @param class-string<T> $class
      *
      * @return T
