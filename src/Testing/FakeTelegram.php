@@ -238,6 +238,10 @@ final class FakeTelegram implements ClientInterface
         $named = $type instanceof UnionType ? $type->types[0] : $type;
 
         return match (true) {
+            // the only methods that answer a bare string: links and bot tokens
+            $method === 'exportChatInviteLink' => 'https://t.me/+fake-invite',
+            $method === 'createInvoiceLink' => 'https://t.me/$fake-invoice',
+            $method === 'getManagedBotToken', $method === 'replaceManagedBotToken' => '987654321:FAKE-managed-bot-token_0123456789ab',
             $method === 'getFile' => $this->faker->object('File', [
                 'file_id' => $parameters['file_id'] ?? '',
                 'file_path' => 'files/' . (is_string($parameters['file_id'] ?? null) ? $parameters['file_id'] : ''),
