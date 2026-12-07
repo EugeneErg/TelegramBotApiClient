@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Application;
 use Closure;
 use EugeneErg\TelegramBotApiClient\Application\Bot;
 use EugeneErg\TelegramBotApiClient\Application\BusinessActions;
+use EugeneErg\TelegramBotApiClient\Domain\Bot\BotSettingsChange;
 use EugeneErg\TelegramBotApiClient\Domain\Business\AcceptedGifts;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
@@ -14,10 +15,14 @@ use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Gift\OwnedGiftId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
+use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarsInvoice;
+use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Story\NewStory;
 use EugeneErg\TelegramBotApiClient\Domain\Story\StoryPhoto;
+use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
+use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetId;
 use EugeneErg\TelegramBotApiClient\Testing\FakeTelegram;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -62,6 +67,27 @@ final class CallDefaultsTest extends TestCase
         yield 'upgrade gift' => [static function (Bot $bot) use ($business): void {
             $business($bot)->upgradeGift(new OwnedGiftId('g'));
         }, 'upgradeGift', ['keep_original_details']];
+        yield 'game score keeps the message updated' => [static function (Bot $bot) use ($message): void {
+            $bot->setGameScore($message, 7, 10);
+        }, 'setGameScore', ['disable_edit_message']];
+        yield 'default administrator rights for groups' => [static function (Bot $bot): void {
+            $bot->settings()->defaultAdministratorRights();
+        }, 'getMyDefaultAdministratorRights', ['for_channels']];
+        yield 'settings changed partly' => [static function (Bot $bot): void {
+            $bot->settings()->change(new BotSettingsChange(supportsInlineQueries: true));
+        }, 'setMySettings', ['inline_feedback_share_denominator', 'callback_query_mode', 'can_join_groups']];
+        yield 'custom emoji thumbnail removed' => [static function (Bot $bot): void {
+            $bot->stickers()->setCustomEmojiThumbnail('set_by_bot', null);
+        }, 'setCustomEmojiStickerSetThumbnail', ['custom_emoji_id']];
+        yield 'webhook without secret' => [static function (Bot $bot): void {
+            $bot->setWebhook(new WebhookSettings('https://example.com/hook'));
+        }, 'setWebhook', ['secret_token']];
+        yield 'shared widget without cache time' => [static function (Bot $bot): void {
+            $bot->editSharedWidgetData(new WidgetId('w'), 'data');
+        }, 'editSharedWidgetData', ['cache_time']];
+        yield 'suggested post published now' => [static function (Bot $bot): void {
+            $bot->approveSuggestedPost(new ChatMessage(new ChatId(-100), new MessageId(1)));
+        }, 'approveSuggestedPost', ['send_date']];
         yield 'post story' => [static function (Bot $bot) use ($business): void {
             $business($bot)->postStory(new NewStory(new StoryPhoto(LocalFile::fromContents('jpeg', 'a.jpg'))));
         }, 'postStory', ['post_to_chat_page', 'protect_content']];
@@ -82,6 +108,39 @@ final class CallDefaultsTest extends TestCase
         foreach ($absent as $parameter) {
             self::assertFalse($sent->has($parameter), $parameter);
         }
+    }
+
+    public function testGameScoreCanLeaveTheMessageAlone(): void
+    {
+        $fake = new FakeTelegram();
+        $fake->telegram()->bot()->setGameScore(new InlineMessageId('im'), 7, 10, editMessage: false);
+        $call = $fake->lastCall('setGameScore');
+
+        self::assertTrue($call->parameter('disable_edit_message'));
+        self::assertSame('im', $call->parameter('inline_message_id'));
+    }
+
+    public function testProfileAnimationMainFrameIsInSeconds(): void
+    {
+        $fake = new FakeTelegram();
+        $settings = $fake->telegram()->bot()->settings();
+        $settings->setProfileAnimation(LocalFile::fromContents('mp4', 'a.mp4'));
+        $without = $fake->lastCall('setMyProfilePhoto')->parameter('photo');
+        $settings->setProfileAnimation(LocalFile::fromContents('mp4', 'a.mp4'), Duration::seconds(2));
+        $with = $fake->lastCall('setMyProfilePhoto')->parameter('photo');
+
+        self::assertIsArray($without);
+        self::assertArrayNotHasKey('main_frame_timestamp', $without);
+        self::assertIsArray($with);
+        self::assertSame(2.0, $with['main_frame_timestamp']);
+    }
+
+    public function testDraftThinkingSendsEmptyText(): void
+    {
+        $fake = new FakeTelegram();
+        $fake->telegram()->bot()->draft(7)->thinking();
+
+        self::assertSame('', $fake->lastCall('sendMessageDraft')->parameter('text'));
     }
 
     public function testGiftSettingsHideTheButtonUnlessAsked(): void
