@@ -8,6 +8,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Bot\BotCommand;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Channel;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Supergroup;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\UnsupportedButton;
+use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\UrlButton;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Block\Paragraph;
@@ -18,8 +19,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\Text\UnsupportedRichText;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Transaction\FragmentPartner;
+use EugeneErg\TelegramBotApiClient\Domain\Payment\Transaction\UserPartner;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Transaction\WithdrawalStatus;
 use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\Bold;
+use EugeneErg\TelegramBotApiClient\Domain\Text\Entity\UnknownEntity;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UnsupportedUpdate;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
 use EugeneErg\TelegramBotApiClient\Domain\Update\WidgetQueryReceived;
@@ -157,6 +160,10 @@ final class InboundDetailsTest extends TestCase
 
     public function testInvalidValuesMakeAnUpdateUnsupported(): void
     {
+        $poll = Mappers::updates()->update(Wire::hydrate(['update_id' => 1, 'poll' => (new WireFaker(Wire::schema()))->object('Poll', ['options' => []])], W\Update::class))->event;
+        self::assertInstanceOf(UnsupportedUpdate::class, $poll);
+        self::assertSame('A poll has at least one option.', $poll->reason);
+
         $event = Mappers::updates()->update(Wire::hydrate(['update_id' => 1, 'callback_query' => [
             'id' => 'q', 'from' => Fixtures::user(), 'chat_instance' => 'ci', 'inline_message_id' => 'im', 'data' => str_repeat('x', 65),
         ]], W\Update::class))->event;
@@ -206,6 +213,7 @@ final class InboundDetailsTest extends TestCase
         $text = self::paragraph($button);
         self::assertInstanceOf(ButtonText::class, $text);
         self::assertSame('?', $text->button->action?->text);
+        self::assertInstanceOf(UrlButton::class, $text->button->action);
     }
 
     public function testResalePriceNeedsACurrencyAndAnAmount(): void
@@ -259,6 +267,60 @@ final class InboundDetailsTest extends TestCase
     {
         self::assertNull(self::message(['photo' => [Fixtures::photoSize('p', 10)]])->command());
         self::assertSame('start', self::message(['text' => '/start', 'entities' => [['type' => 'bot_command', 'offset' => 0, 'length' => 6]]])->command()?->name);
+    }
+
+    public function testCaptionOfEveryMediaIsItsText(): void
+    {
+        $faker = new WireFaker(Wire::schema());
+
+        foreach (['photo' => [Fixtures::photoSize('p', 10)], 'video' => $faker->object('Video'), 'animation' => $faker->object('Animation'),
+            'audio' => $faker->object('Audio'), 'document' => $faker->object('Document'), 'voice' => $faker->object('Voice')] as $kind => $media) {
+            self::assertSame('caption', self::message([$kind => $media, 'caption' => 'caption'])->text()?->value, $kind);
+        }
+
+        self::assertNull(self::message(['sticker' => $faker->object('Sticker')])->text());
+    }
+
+    public function testWidgetCaptionMayBeAboveIt(): void
+    {
+        $widget = self::content(['widget' => ['html' => '<p>w</p>'], 'show_caption_above_media' => true]);
+
+        self::assertInstanceOf(Content\WidgetContent::class, $widget);
+        self::assertTrue($widget->captionAboveMedia);
+    }
+
+    public function testInvalidPollMediaIsKeptUnderItsKind(): void
+    {
+        $media = Mappers::graph()->media()->pollMedia(Wire::hydrate(['photo' => []], W\PollMedia::class));
+
+        self::assertInstanceOf(Content\UnsupportedContent::class, $media);
+        self::assertSame('photo', $media->kind);
+    }
+
+    public function testUnknownEntitiesAreNotTakenForKnownOnesByTheirFields(): void
+    {
+        $content = self::content(['text' => 'hello', 'entities' => [
+            ['type' => 'sparkle', 'offset' => 0, 'length' => 1, 'url' => 'https://example.com'],
+            ['type' => 'sparkle', 'offset' => 1, 'length' => 1, 'user' => Fixtures::user()],
+            ['type' => 'sparkle', 'offset' => 2, 'length' => 1, 'custom_emoji_id' => '1'],
+            ['type' => 'sparkle', 'offset' => 3, 'length' => 1, 'unix_time' => 1],
+        ]]);
+
+        self::assertInstanceOf(Content\Text::class, $content);
+        self::assertContainsOnlyInstancesOf(UnknownEntity::class, $content->text->entities);
+    }
+
+    public function testPaidMediaOfAPurchaseSkipsUnknownItems(): void
+    {
+        $partner = Mappers::graph()->stars()->partner(Wire::hydrate([
+            'type' => 'user', 'transaction_type' => 'paid_media_payment', 'user' => Fixtures::user(),
+            'paid_media' => [['type' => 'teleport'], ['type' => 'preview'], ['type' => 'teleport'], ['type' => 'preview']],
+        ], W\TransactionPartner::class));
+
+        self::assertInstanceOf(UserPartner::class, $partner);
+        self::assertCount(2, $partner->paidMedia);
+        self::assertSame([0, 1], array_keys($partner->paidMedia));
+        self::assertContainsOnlyInstancesOf(Content\PaidMediaPreview::class, $partner->paidMedia);
     }
 
     private static function paragraph(Content\RichContent $content): RichText

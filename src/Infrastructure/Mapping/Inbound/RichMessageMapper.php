@@ -90,8 +90,7 @@ final readonly class RichMessageMapper
                 $text instanceof W\RichTextAnchorLink => new Text\AnchorLink($this->text($text->text), $text->anchorName),
                 $text instanceof W\RichTextReference => new Text\Reference($this->text($text->text), $text->name),
                 $text instanceof W\RichTextReferenceLink => new Text\ReferenceLink($this->text($text->text), $text->referenceName),
-                $text instanceof W\UnknownRichText => new Text\UnsupportedRichText($text->type, $this->data($text->data)),
-                default => $this->unsupportedText($text),
+                default => $this->unsupportedText($text),   // a rich text kind newer than this version
             };
         } catch (InvalidArgumentException) {
             return $this->unsupportedText($text);
@@ -100,6 +99,7 @@ final readonly class RichMessageMapper
 
     private function part(mixed $part): Text\RichText
     {
+        // @infection-ignore-all the hydrator only gives rich text, strings and lists of them here; the rest is for the type system
         return match (true) {
             $part instanceof W\RichText, is_string($part) => $this->text($part),
             is_array($part) => $this->text(array_values($part)),

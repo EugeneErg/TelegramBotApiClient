@@ -320,6 +320,7 @@ final class FakeTelegram implements ClientInterface
         $parameters = [];
         $uploads = [];
 
+        // @infection-ignore-all the dashes before a boundary are cut off by the part pattern either way
         foreach (explode('--' . $match[1], $body) as $part) {
             if (preg_match('/^\r\nContent-Disposition: form-data; name="([^"]*)"(?:; filename="([^"]*)")?\r\n(?:Content-Type: ([^\r]*)\r\n)?\r\n(.*)\r\n/s', $part, $field) !== 1) {
                 continue;

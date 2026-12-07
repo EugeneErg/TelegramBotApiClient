@@ -77,6 +77,6 @@ final class UnionsAndUnknownFieldsTest extends TestCase
 
         self::assertIsArray($reply);
         self::assertIsArray($reply['quote_rich_texts'] ?? null);
-        self::assertTrue(array_is_list($reply['quote_rich_texts']));
+        self::assertSame(['q'], $reply['quote_rich_texts']);
     }
 }

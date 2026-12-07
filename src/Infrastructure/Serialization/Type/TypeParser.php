@@ -69,6 +69,7 @@ final class TypeParser
                 default => 0,
             };
 
+            // @infection-ignore-all a closing bracket without an opening one also fails as a part, with the same message
             if ($depth < 0) {
                 throw new InvalidArgumentException(sprintf('Invalid type expression "%s".', $expression));
             }
