@@ -31,9 +31,7 @@ final class WireFaker
         'StickerSet.sticker_type' => 'regular',
         'ReactionTypeEmoji.emoji' => '👍',
         'Dice.emoji' => '🎲',
-        'PollOption.text' => 'Option',
         'SuggestedPostRefunded.reason' => 'post_deleted',
-        'InlineKeyboardButton.text' => 'Button',
         'InlineKeyboardButton.callback_data' => 'data',
     ];
 
@@ -47,6 +45,7 @@ final class WireFaker
      */
     private const NAMED_STRINGS = [
         'currency' => 'XTR',
+        'text' => 'Text',
         'invoice_payload' => 'payload',
         'amount' => '1',
     ];

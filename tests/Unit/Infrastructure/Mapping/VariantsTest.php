@@ -7,6 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Mapping;
 use Closure;
 use DateTimeInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
+use EugeneErg\TelegramBotApiClient\Testing\FakeTelegram;
 use EugeneErg\TelegramBotApiClient\Testing\WireFaker;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Fixtures;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Mappers;
@@ -26,9 +27,10 @@ final class VariantsTest extends TestCase
     private const UNKNOWN = 'variant-from-the-future';
 
     /**
-     * Variants the Bot API itself defines as "something else", which the domain rightly keeps with unknown ones.
+     * Variants the domain rightly keeps with unknown ones: a partner the Bot API itself calls "other",
+     * and the default menu button, which a button kind this version does not know is shown as.
      */
-    private const UNKNOWN_BY_DEFINITION = ['TransactionPartner other'];
+    private const UNKNOWN_BY_DEFINITION = ['TransactionPartner other', 'MenuButton default'];
 
     /**
      * What the faker cannot guess: values the domain checks beyond their wire type.
@@ -72,6 +74,7 @@ final class VariantsTest extends TestCase
             'EmojiType' => static fn(array $v): mixed => $chatInfo(['type' => 'emoji', 'emojis' => [$v]]),
             'RichBlock' => static fn(array $v): mixed => $message(['rich_message' => ['blocks' => [$v]]]),
             'RichText' => static fn(array $v): mixed => $message(['rich_message' => ['blocks' => [['type' => 'paragraph', 'text' => $v]]]]),
+            'MenuButton' => static fn(array $v): mixed => (new FakeTelegram())->willReturn('getChatMenuButton', $v)->telegram()->bot()->settings()->menuButton(),
             'WidgetQueryType' => static fn(array $v): mixed => Mappers::updates()->update(Wire::hydrate(Fixtures::update(1, [
                 'widget_query' => (new WireFaker(Wire::schema()))->object('WidgetQuery', ['from' => Fixtures::user(), 'type' => $v]),
             ]), W\Update::class)),

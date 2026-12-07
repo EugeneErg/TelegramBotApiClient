@@ -118,4 +118,26 @@ final class MinimalTest extends TestCase
 
         return $on;
     }
+
+    public function testEventsCarriedByAPlainValueAreEachTheirOwn(): void
+    {
+        $events = [
+            'new_chat_title' => 'Title',
+            'delete_chat_photo' => true,
+            'group_chat_created' => true,
+            'supergroup_chat_created' => true,
+            'channel_chat_created' => true,
+            'migrate_to_chat_id' => -1_001,
+            'migrate_from_chat_id' => -1_002,
+            'connected_website' => 'example.com',
+        ];
+        $kinds = [];
+
+        foreach ($events as $field => $value) {
+            $kinds[$field] = Mappers::messages()->message(Wire::hydrate(Fixtures::message(1, [$field => $value]), W\Message::class))->content::class;
+        }
+
+        self::assertSame([], array_filter($kinds, static fn(string $class): bool => preg_match(self::FALLBACK, $class) === 1));
+        self::assertSame(array_values(array_unique($kinds)), array_values($kinds));
+    }
 }

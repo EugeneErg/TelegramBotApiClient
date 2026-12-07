@@ -6,7 +6,11 @@ namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Mapping;
 
 use Closure;
 use EugeneErg\TelegramBotApiClient\Application\Bot;
+use EugeneErg\TelegramBotApiClient\Domain\Bot\BotCommand;
+use EugeneErg\TelegramBotApiClient\Domain\Bot\CommandScope;
+use EugeneErg\TelegramBotApiClient\Domain\Bot\CommandScopeKind;
 use EugeneErg\TelegramBotApiClient\Domain\Bot\MenuButton;
+use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\Album;
@@ -30,6 +34,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Story\Area\AreaPosition;
 use EugeneErg\TelegramBotApiClient\Domain\Story\Area\StoryArea;
 use EugeneErg\TelegramBotApiClient\Domain\Story\NewStory;
 use EugeneErg\TelegramBotApiClient\Domain\Story\StoryPhoto;
+use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use EugeneErg\TelegramBotApiClient\Testing\FakeCall;
 use EugeneErg\TelegramBotApiClient\Testing\FakeTelegram;
 use EugeneErg\TelegramBotApiClient\Tests\Double\DomainBuilder;
@@ -132,6 +137,29 @@ final class OutgoingVariantsTest extends TestCase
         }
 
         self::assertSame(array_values(array_unique($kinds, SORT_REGULAR)), array_values($kinds), 'Two variants went out as the same kind.');
+    }
+
+    public function testEveryCommandScopeGoesOutAsItsOwnKind(): void
+    {
+        $chat = new ChatId(-100);
+        $scopes = [
+            CommandScope::default(),
+            CommandScope::allPrivateChats(),
+            CommandScope::allGroupChats(),
+            CommandScope::allChatAdministrators(),
+            CommandScope::chat($chat),
+            CommandScope::chatAdministrators($chat),
+            CommandScope::chatMember($chat, new UserId(7)),
+        ];
+        $kinds = [];
+
+        foreach ($scopes as $scope) {
+            $fake = new FakeTelegram();
+            $fake->telegram()->bot()->settings()->setCommands([new BotCommand('start', 'Start')], $scope);
+            $kinds[] = serialize(self::at($fake->lastCall('setMyCommands')->parameter('scope'), 'type'));
+        }
+
+        self::assertCount(count(CommandScopeKind::cases()), array_unique($kinds));
     }
 
     private static function at(mixed $value, int|string ...$path): mixed
