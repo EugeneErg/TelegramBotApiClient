@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Api;
 
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\SerializationException;
+use EugeneErg\TelegramBotApiClient\Exception\SerializationException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Http\MultipartFormData;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\AttachmentCollector;

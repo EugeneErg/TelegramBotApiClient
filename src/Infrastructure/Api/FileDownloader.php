@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Api;
 
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\DownloadFailedException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\TransportException;
+use EugeneErg\TelegramBotApiClient\Exception\DownloadFailedException;
+use EugeneErg\TelegramBotApiClient\Exception\TransportException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
@@ -43,7 +43,7 @@ final readonly class FileDownloader
                 $this->requestFactory->createRequest('GET', $this->endpoint->fileUrl($filePath)),
             );
         } catch (ClientExceptionInterface $exception) {
-            throw TransportException::fromClient($exception, $this->endpoint->token->redact($exception->getMessage()));
+            throw TransportFailure::of($exception, $this->endpoint->token->redact($exception->getMessage()));
         }
 
         if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {

@@ -52,7 +52,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\Widget;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetId;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\UnknownFields;
@@ -567,7 +567,7 @@ final readonly class MessageMapper
                 $type->isMoving ?? false,
             ),
             $type instanceof W\BackgroundTypeChatTheme => new Background\ChatThemeBackground($type->themeName),
-            $type instanceof W\UnknownBackgroundType => throw MappingException::unknown('background type', $type),
+            $type instanceof W\UnknownBackgroundType => throw MappingException::unknown('background type', $type->getDiscriminator()),
         };
     }
 
@@ -577,7 +577,7 @@ final readonly class MessageMapper
             $fill instanceof W\BackgroundFillSolid => new Background\SolidFill($fill->color),
             $fill instanceof W\BackgroundFillGradient => new Background\GradientFill($fill->topColor, $fill->bottomColor, $fill->rotationAngle),
             $fill instanceof W\BackgroundFillFreeformGradient => new Background\FreeformGradientFill($fill->colors),
-            $fill instanceof W\UnknownBackgroundFill => throw MappingException::unknown('background fill', $fill),
+            $fill instanceof W\UnknownBackgroundFill => throw MappingException::unknown('background fill', $fill->getDiscriminator()),
         };
     }
 

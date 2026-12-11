@@ -12,10 +12,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\AdministratorRights;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatMember;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatPermissions;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * Members of a chat: statuses, bans, restrictions, administrators, join requests.

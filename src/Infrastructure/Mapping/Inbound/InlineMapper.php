@@ -13,7 +13,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Inline\PreparedInlineMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\PreparedInlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 

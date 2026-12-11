@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Application\Port;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetId;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetQueryId;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * @internal

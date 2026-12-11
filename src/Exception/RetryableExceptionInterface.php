@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EugeneErg\TelegramBotApiClient\Domain\Exception;
+namespace EugeneErg\TelegramBotApiClient\Exception;
 
 /**
  * A temporary failure: the same request may succeed later (flood control, server or network error).

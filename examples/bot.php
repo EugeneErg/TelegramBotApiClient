@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 use EugeneErg\TelegramBotApiClient\Application\Bot;
 use EugeneErg\TelegramBotApiClient\Application\Update\UpdateDispatcher;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ForbiddenException;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\CallbackButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
@@ -24,6 +23,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Update\CallbackQueryReceived;
 use EugeneErg\TelegramBotApiClient\Domain\Update\MessageReceived;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Update;
+use EugeneErg\TelegramBotApiClient\Exception\ForbiddenException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Event\EventDispatcher;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Event\ListenerProvider;
 use EugeneErg\TelegramBotApiClient\Telegram;

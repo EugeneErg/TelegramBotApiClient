@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Application\Port;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Game\GameHighScore;
 use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * Scores of games.

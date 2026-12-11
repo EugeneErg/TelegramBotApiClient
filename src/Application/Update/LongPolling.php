@@ -6,14 +6,14 @@ namespace EugeneErg\TelegramBotApiClient\Application\Update;
 
 use EugeneErg\TelegramBotApiClient\Application\Port\Sleeper;
 use EugeneErg\TelegramBotApiClient\Application\Port\UpdateGateway;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\RetryableExceptionInterface;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TooManyRequestsException;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Update;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateId;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
+use EugeneErg\TelegramBotApiClient\Exception\RetryableExceptionInterface;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
+use EugeneErg\TelegramBotApiClient\Exception\TooManyRequestsException;
 use Generator;
 use InvalidArgumentException;
 

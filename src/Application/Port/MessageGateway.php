@@ -8,7 +8,6 @@ use DateTimeImmutable;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
@@ -36,6 +35,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Poll\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * Sending and changing messages.

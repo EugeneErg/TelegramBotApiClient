@@ -11,7 +11,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\ChatMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Message;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\MessageMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\UserMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\Flag;

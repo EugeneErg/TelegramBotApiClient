@@ -15,7 +15,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\UserSender;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Transaction\UserPartner;
 use EugeneErg\TelegramBotApiClient\Domain\Update\WidgetQueryReceived;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Testing\WireFaker;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Fixtures;

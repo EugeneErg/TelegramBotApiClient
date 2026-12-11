@@ -7,7 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Reaction;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 
@@ -53,7 +53,7 @@ final readonly class ReactionMapper
                 $reaction instanceof W\ReactionTypeEmoji => new Reaction\EmojiReaction($reaction->emoji),
                 $reaction instanceof W\ReactionTypeCustomEmoji => new Reaction\CustomEmojiReaction(new CustomEmojiId($reaction->customEmojiId)),
                 $reaction instanceof W\ReactionTypePaid => new Reaction\PaidReaction(),
-                $reaction instanceof W\UnknownReactionType => throw MappingException::unknown('reaction', $reaction),
+                $reaction instanceof W\UnknownReactionType => throw MappingException::unknown('reaction', $reaction->getDiscriminator()),
             };
         } catch (InvalidArgumentException $exception) {
             throw MappingException::because('Invalid reaction.', $exception);

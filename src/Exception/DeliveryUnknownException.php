@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EugeneErg\TelegramBotApiClient\Infrastructure\Exception;
+namespace EugeneErg\TelegramBotApiClient\Exception;
 
 /**
  * The request was sent, or may have been, but no valid response came back: Telegram may have processed it.

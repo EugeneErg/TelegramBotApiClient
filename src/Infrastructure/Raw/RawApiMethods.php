@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Raw;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\AddStickerToSet;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\AnswerCallbackQuery;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\AnswerChatJoinRequestQuery;

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Api;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ApiException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\BadRequestException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ChatMigratedException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ForbiddenException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TooManyRequestsException;
+use EugeneErg\TelegramBotApiClient\Exception\ApiException;
+use EugeneErg\TelegramBotApiClient\Exception\BadRequestException;
+use EugeneErg\TelegramBotApiClient\Exception\ChatMigratedException;
+use EugeneErg\TelegramBotApiClient\Exception\ForbiddenException;
+use EugeneErg\TelegramBotApiClient\Exception\InvalidResponseException;
+use EugeneErg\TelegramBotApiClient\Exception\SerializationException;
+use EugeneErg\TelegramBotApiClient\Exception\TooManyRequestsException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\ResponseDecoder;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\InvalidResponseException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\SerializationException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\BotFullInfo;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Hydrator;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Schema;

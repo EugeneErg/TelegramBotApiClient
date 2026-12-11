@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace EugeneErg\TelegramBotApiClient\Application\Exception;
+namespace EugeneErg\TelegramBotApiClient\Exception;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use RuntimeException;
 
 /**

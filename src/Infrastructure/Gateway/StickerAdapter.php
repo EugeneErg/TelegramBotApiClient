@@ -17,7 +17,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Sticker\StickerSet;
 use EugeneErg\TelegramBotApiClient\Domain\Sticker\StickerSetName;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\Flag;

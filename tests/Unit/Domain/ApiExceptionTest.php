@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Domain;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ApiException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\BadRequestException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ChatMigratedException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ConflictException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ForbiddenException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\NotFoundException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ServerErrorException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TooManyRequestsException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\UnauthorizedException;
+use EugeneErg\TelegramBotApiClient\Exception\ApiException;
+use EugeneErg\TelegramBotApiClient\Exception\BadRequestException;
+use EugeneErg\TelegramBotApiClient\Exception\ChatMigratedException;
+use EugeneErg\TelegramBotApiClient\Exception\ConflictException;
+use EugeneErg\TelegramBotApiClient\Exception\ForbiddenException;
+use EugeneErg\TelegramBotApiClient\Exception\NotFoundException;
+use EugeneErg\TelegramBotApiClient\Exception\ServerErrorException;
+use EugeneErg\TelegramBotApiClient\Exception\TooManyRequestsException;
+use EugeneErg\TelegramBotApiClient\Exception\UnauthorizedException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

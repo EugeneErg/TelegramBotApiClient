@@ -16,7 +16,7 @@ use EugeneErg\TelegramBotApiClient\Domain\User\BotCapabilities;
 use EugeneErg\TelegramBotApiClient\Domain\User\BotProfile;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 

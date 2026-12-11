@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Api;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ApiException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\HydrationException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\InvalidResponseException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\SerializationException;
+use EugeneErg\TelegramBotApiClient\Exception\ApiException;
+use EugeneErg\TelegramBotApiClient\Exception\HydrationException;
+use EugeneErg\TelegramBotApiClient\Exception\InvalidResponseException;
+use EugeneErg\TelegramBotApiClient\Exception\SerializationException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\ResponseParameters;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Hydrator;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Schema;

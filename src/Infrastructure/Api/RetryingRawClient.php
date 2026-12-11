@@ -6,8 +6,8 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Api;
 
 use DateInterval;
 use EugeneErg\TelegramBotApiClient\Application\Port\Sleeper;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\RetryableExceptionInterface;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TooManyRequestsException;
+use EugeneErg\TelegramBotApiClient\Exception\RetryableExceptionInterface;
+use EugeneErg\TelegramBotApiClient\Exception\TooManyRequestsException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use InvalidArgumentException;

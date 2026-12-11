@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Application;
 
 use DateTimeImmutable;
-use EugeneErg\TelegramBotApiClient\Application\Exception\FileDownloadException;
 use EugeneErg\TelegramBotApiClient\Application\Port\BotGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\BotSettingsGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\BusinessGateway;
@@ -37,7 +36,6 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestDecision;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\PrivateChat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ShareTheme\ShareThemeBackdrop;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerFile;
 use EugeneErg\TelegramBotApiClient\Domain\File\StoredFile;
@@ -102,6 +100,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetData;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetId;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetQueryId;
+use EugeneErg\TelegramBotApiClient\Exception\FileNotAvailableException;
+use EugeneErg\TelegramBotApiClient\Exception\FileWriteException;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 use InvalidArgumentException;
 
 /**
@@ -894,7 +895,7 @@ final readonly class Bot
         $stored = $file instanceof StoredFile && $file->isDownloadable() ? $file : $this->prepareFile($file);
 
         if ($stored->path === null) {
-            throw FileDownloadException::notAvailable($stored->file->id->value);
+            throw FileNotAvailableException::forFile($stored->file->id->value);
         }
 
         return $this->files->download($stored->path);
@@ -908,7 +909,7 @@ final readonly class Bot
         $contents = $this->download($file);
 
         if (@file_put_contents($destination, $contents) === false) {
-            throw FileDownloadException::unableToWrite($destination);
+            throw FileWriteException::to($destination);
         }
     }
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Application\Update;
 
-use EugeneErg\TelegramBotApiClient\Application\Exception\InvalidWebhookRequestException;
 use EugeneErg\TelegramBotApiClient\Application\Port\UpdateDeserializer;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Update;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSecret;
+use EugeneErg\TelegramBotApiClient\Exception\InvalidWebhookRequestException;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * Turns an incoming webhook request into an update, checking the secret token if one was set.

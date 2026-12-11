@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Application;
 
 use DateTimeImmutable;
-use EugeneErg\TelegramBotApiClient\Application\Exception\InvalidInitDataException;
 use EugeneErg\TelegramBotApiClient\Application\WebApp\InitDataValidator;
 use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\WebApp\WebAppChatType;
+use EugeneErg\TelegramBotApiClient\Exception\InvalidInitDataException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

@@ -6,7 +6,6 @@ namespace EugeneErg\TelegramBotApiClient\Application;
 
 use EugeneErg\TelegramBotApiClient\Application\Port\MessageGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\ReplyMarkup;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\DraftId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Draft\GenerationStop;
@@ -17,6 +16,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\SendOptions;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Rich\RichMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 use InvalidArgumentException;
 use LogicException;
 

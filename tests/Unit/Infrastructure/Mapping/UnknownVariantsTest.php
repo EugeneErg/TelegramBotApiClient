@@ -6,7 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Mapping;
 
 use Closure;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\UnsupportedContent;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Fixtures;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Mappers;

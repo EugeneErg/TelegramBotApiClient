@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Application\Port;
 
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * @internal

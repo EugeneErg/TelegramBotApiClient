@@ -9,7 +9,6 @@ use EugeneErg\TelegramBotApiClient\Domain\Business\AcceptedGifts;
 use EugeneErg\TelegramBotApiClient\Domain\Business\BusinessConnection;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Gift\GiftQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Gift\OwnedGift;
@@ -26,6 +25,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Story\NewStory;
 use EugeneErg\TelegramBotApiClient\Domain\Story\Story;
 use EugeneErg\TelegramBotApiClient\Domain\Story\StoryId;
 use EugeneErg\TelegramBotApiClient\Domain\Story\StoryPeriod;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 use InvalidArgumentException;
 
 /**

@@ -17,7 +17,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Payment\SubscriptionState;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\Update;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookStatus;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\UnknownFields;

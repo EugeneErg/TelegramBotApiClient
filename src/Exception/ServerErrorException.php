@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EugeneErg\TelegramBotApiClient\Domain\Exception;
+namespace EugeneErg\TelegramBotApiClient\Exception;
 
 /**
  * Telegram server error (HTTP 5xx), the request may be retried.

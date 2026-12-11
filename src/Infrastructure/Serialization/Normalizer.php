@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Serialization;
 
 use BackedEnum;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\SerializationException;
+use EugeneErg\TelegramBotApiClient\Exception\SerializationException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\InputFile;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\UnknownVariantInterface;

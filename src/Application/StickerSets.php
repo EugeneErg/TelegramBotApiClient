@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Application;
 
 use EugeneErg\TelegramBotApiClient\Application\Port\StickerGateway;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileInfo;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileSource;
@@ -21,6 +20,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Sticker\StickerSetName;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 use InvalidArgumentException;
 
 /**

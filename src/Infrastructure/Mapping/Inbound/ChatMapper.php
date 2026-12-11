@@ -40,7 +40,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\GeoPoint;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\TonWallet;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use Exception;
 
@@ -81,7 +81,7 @@ final readonly class ChatMapper
             ),
             $member instanceof W\ChatMemberLeft => new Member\LeftMember($this->users->user($member->user)),
             $member instanceof W\ChatMemberBanned => new Member\BannedMember($this->users->user($member->user), self::until($member->untilDate)),
-            $member instanceof W\UnknownChatMember => throw MappingException::unknown('chat member status', $member),
+            $member instanceof W\UnknownChatMember => throw MappingException::unknown('chat member status', $member->getDiscriminator()),
         };
     }
 
@@ -259,14 +259,14 @@ final readonly class ChatMapper
                     static fn(W\EmojiType $emoji): string|CustomEmojiId => match (true) {
                         $emoji instanceof W\EmojiTypeEmoji => $emoji->emoji,
                         $emoji instanceof W\EmojiTypeCustomEmoji => new CustomEmojiId($emoji->customEmojiId),
-                        $emoji instanceof W\UnknownEmojiType => throw MappingException::unknown('emoji type', $emoji),
+                        $emoji instanceof W\UnknownEmojiType => throw MappingException::unknown('emoji type', $emoji->getDiscriminator()),
                     },
                     $theme->emojis,
                 ),
                 $theme->backgroundBackdropId,
             ),
             $theme instanceof W\ChatShareThemeUniqueGift => new UniqueGiftShareTheme($this->gifts->unique($theme->gift)),
-            $theme instanceof W\UnknownChatShareTheme => throw MappingException::unknown('share theme', $theme),
+            $theme instanceof W\UnknownChatShareTheme => throw MappingException::unknown('share theme', $theme->getDiscriminator()),
         };
     }
 

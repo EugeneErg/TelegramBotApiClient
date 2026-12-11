@@ -7,10 +7,10 @@ namespace EugeneErg\TelegramBotApiClient\Application\Port;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Forum\ForumTopic;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Forum\TopicIconColor;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerFile;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageThreadId;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * Topics of forum supergroups. A null topic means the General topic.

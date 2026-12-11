@@ -6,7 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Gateway;
 
 use EugeneErg\TelegramBotApiClient\Application\Port\UpdateDeserializer;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Update;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\HydrationException;
+use EugeneErg\TelegramBotApiClient\Exception\HydrationException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\UpdateMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\Update as RawUpdate;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Hydrator;

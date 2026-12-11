@@ -8,7 +8,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\ChatSender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\UserSender;
 use EugeneErg\TelegramBotApiClient\Domain\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 
 /**
