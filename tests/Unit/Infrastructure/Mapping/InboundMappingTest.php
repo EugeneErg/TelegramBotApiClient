@@ -56,7 +56,7 @@ final class InboundMappingTest extends TestCase
         self::assertSame('team_chat', $message->chat->username?->value);
         self::assertSame(3, $message->threadId?->value);
         self::assertTrue($message->isTopicMessage);
-        self::assertSame(1_700_000_000, $message->date->getTimestamp());
+        self::assertSame(1_700_000_000, $message->sentAt->getTimestamp());
         self::assertTrue($message->isEdited());
         self::assertSame('Ivan', $message->author()?->firstName);
 

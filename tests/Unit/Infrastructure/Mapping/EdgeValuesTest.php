@@ -39,7 +39,7 @@ final class EdgeValuesTest extends TestCase
         $origin = self::message(['text' => 'hi', 'forward_origin' => ['type' => 'time_machine']])->forward?->origin;
 
         self::assertInstanceOf(UnknownOrigin::class, $origin);
-        self::assertSame(0, $origin->date->getTimestamp());
+        self::assertSame(0, $origin->sentAt->getTimestamp());
     }
 
     public function testChecklistTaskCompletedAtZeroIsNotDone(): void

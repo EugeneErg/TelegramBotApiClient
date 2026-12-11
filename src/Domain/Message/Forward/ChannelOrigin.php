@@ -11,11 +11,11 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
 final readonly class ChannelOrigin extends ForwardOrigin
 {
     public function __construct(
-        DateTimeImmutable $date,
+        DateTimeImmutable $sentAt,
         public Chat $channel,
         public MessageId $messageId,
         public ?string $authorSignature = null,
     ) {
-        parent::__construct($date);
+        parent::__construct($sentAt);
     }
 }

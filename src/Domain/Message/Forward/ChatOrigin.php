@@ -12,8 +12,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Chat;
  */
 final readonly class ChatOrigin extends ForwardOrigin
 {
-    public function __construct(DateTimeImmutable $date, public Chat $chat, public ?string $authorSignature = null)
+    public function __construct(DateTimeImmutable $sentAt, public Chat $chat, public ?string $authorSignature = null)
     {
-        parent::__construct($date);
+        parent::__construct($sentAt);
     }
 }

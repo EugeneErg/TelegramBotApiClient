@@ -80,15 +80,15 @@ final readonly class InitDataValidator
         $fields = self::fields($initData);
         $this->checkSignature($fields);
 
-        $authDate = self::authDate($fields);
+        $authenticatedAt = self::authenticatedAt($fields);
 
-        if ($maxAge !== null && $now->getTimestamp() - $authDate->getTimestamp() > $maxAge->seconds) {
-            throw InvalidInitDataException::expired($now->getTimestamp() - $authDate->getTimestamp(), $maxAge->seconds);
+        if ($maxAge !== null && $now->getTimestamp() - $authenticatedAt->getTimestamp() > $maxAge->seconds) {
+            throw InvalidInitDataException::expired($now->getTimestamp() - $authenticatedAt->getTimestamp(), $maxAge->seconds);
         }
 
         try {
             return new InitData(
-                $authDate,
+                $authenticatedAt,
                 isset($fields['query_id']) ? new WebAppQueryId($fields['query_id']) : null,
                 isset($fields['chat_join_request_query_id']) ? new JoinRequestQueryId($fields['chat_join_request_query_id']) : null,
                 isset($fields['user']) ? self::user(self::json($fields['user'], 'user')) : null,
@@ -186,7 +186,7 @@ final readonly class InitDataValidator
     /**
      * @param array<string, string> $fields
      */
-    private static function authDate(array $fields): DateTimeImmutable
+    private static function authenticatedAt(array $fields): DateTimeImmutable
     {
         $timestamp = self::integer($fields['auth_date'] ?? throw InvalidInitDataException::malformed('no auth_date.'), 'auth_date');
 

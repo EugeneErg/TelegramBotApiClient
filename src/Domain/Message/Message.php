@@ -35,7 +35,7 @@ final readonly class Message implements MaybeInaccessibleMessage
     public function __construct(
         public MessageId $id,
         public Chat $chat,
-        public DateTimeImmutable $date,
+        public DateTimeImmutable $sentAt,
         public MessageContent $content,
         public ?Sender $sender = null,
         public ?Forward $forward = null,

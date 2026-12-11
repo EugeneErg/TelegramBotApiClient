@@ -169,7 +169,7 @@ final class FakeTelegramTest extends TestCase
         self::assertSame(1001, $message->sender->user->id->value);
         self::assertFalse($message->sender->user->isBot);
         self::assertFalse($message->isCommand('hi'));
-        self::assertEqualsWithDelta(time(), $message->date->getTimestamp(), 5);
+        self::assertEqualsWithDelta(time(), $message->sentAt->getTimestamp(), 5);
 
         $group = $fake->textMessage('/stats@my_bot now', userId: 5, chatId: -100);
         self::assertInstanceOf(MessageReceived::class, $group->event);

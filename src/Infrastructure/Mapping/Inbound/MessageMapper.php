@@ -107,7 +107,7 @@ final readonly class MessageMapper
         return new Message(
             id: new MessageId($message->messageId),
             chat: $chat,
-            date: UserMapper::date($message->date),
+            sentAt: UserMapper::date($message->date),
             content: $this->content($message),
             sender: $this->sender($message),
             forward: $message->forwardOrigin === null ? null : new Forward\Forward(

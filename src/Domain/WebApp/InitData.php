@@ -24,7 +24,7 @@ final readonly class InitData
      * @param array<string, string> $fields every received field as is, including those this model does not know yet
      */
     public function __construct(
-        public DateTimeImmutable $authDate,
+        public DateTimeImmutable $authenticatedAt,
         public ?WebAppQueryId $queryId = null,
         public ?JoinRequestQueryId $joinRequestQueryId = null,
         public ?WebAppUser $user = null,

@@ -27,7 +27,7 @@ final class InitDataValidatorTest extends TestCase
     {
         $data = InitDataValidator::forBot(BotToken::fromString(self::SIGNED_TOKEN))->validate(self::SIGNED, null);
 
-        self::assertSame(1662771648, $data->authDate->getTimestamp());
+        self::assertSame(1662771648, $data->authenticatedAt->getTimestamp());
         self::assertSame('AAHdF6IQAAAAAN0XohDhrOrc', $data->queryId?->value);
         self::assertSame(279058397, $data->user?->id->value);
         self::assertSame('Vladislav', $data->user->firstName);
@@ -54,7 +54,7 @@ final class InitDataValidatorTest extends TestCase
         $validator = InitDataValidator::forBot(BotToken::fromString(self::SIGNED_TOKEN));
         $now = (new DateTimeImmutable())->setTimestamp(1662771648 + 3600);
 
-        self::assertSame(1662771648, $validator->validate(self::SIGNED, Duration::minutes(60), $now)->authDate->getTimestamp());
+        self::assertSame(1662771648, $validator->validate(self::SIGNED, Duration::minutes(60), $now)->authenticatedAt->getTimestamp());
 
         $this->expectExceptionObject(InvalidInitDataException::expired(3601, 3600));
         $validator->validate(self::SIGNED, Duration::minutes(60), $now->modify('+1 second'));

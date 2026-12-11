@@ -14,8 +14,8 @@ final readonly class UnknownOrigin extends ForwardOrigin
     /**
      * @param array<string, mixed> $data
      */
-    public function __construct(DateTimeImmutable $date, public string $type, public array $data)
+    public function __construct(DateTimeImmutable $sentAt, public string $type, public array $data)
     {
-        parent::__construct($date);
+        parent::__construct($sentAt);
     }
 }

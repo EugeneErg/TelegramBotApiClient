@@ -52,7 +52,7 @@ $onMessage = static function (MessageReceived $event) use ($bot, $counter): void
     if ($message->isCommand('start')) {
         $bot->reply($message, TextMessage::plain('Счётчик: 0'), $counter(0));
     } elseif ($message->isCommand('file')) {
-        $report = sprintf("chat: %d\ntime: %s\n", $message->chat->id->value, $message->date->format(DATE_ATOM));
+        $report = sprintf("chat: %d\ntime: %s\n", $message->chat->id->value, $message->sentAt->format(DATE_ATOM));
         $bot->reply($message, new DocumentMessage(LocalFile::fromContents($report, 'report.txt', 'text/plain')));
     } elseif ($message->content instanceof Document) {
         $contents = $bot->download($message->content->document);
