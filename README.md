@@ -8,7 +8,7 @@ A typed PHP client for the Telegram Bot API with a domain model: the rules of th
 $bot = Telegram::create($token)->bot();
 
 $bot->send(
-    new PhotoMessage(LocalFile::fromPath('/tmp/cat.jpg'), MessageText::html('<b>Cat</b>'), hasSpoiler: true),
+    new PhotoMessage(LocalFile::fromPath('/tmp/cat.jpg'), MessageText::html('<b>Cat</b>'), spoiler: true),
     to: 42,
     markup: InlineKeyboard::singleButton(new CallbackButton('More', 'more')),
 );
