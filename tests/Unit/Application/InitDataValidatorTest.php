@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Application;
 
 use DateTimeImmutable;
-use EugeneErg\TelegramBotApiClient\Application\Exception\InvalidInitDataException;
 use EugeneErg\TelegramBotApiClient\Application\WebApp\InitDataValidator;
 use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\WebApp\WebAppChatType;
+use EugeneErg\TelegramBotApiClient\Exception\InvalidInitDataException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -27,13 +27,13 @@ final class InitDataValidatorTest extends TestCase
     {
         $data = InitDataValidator::forBot(BotToken::fromString(self::SIGNED_TOKEN))->validate(self::SIGNED, null);
 
-        self::assertSame(1662771648, $data->authDate->getTimestamp());
+        self::assertSame(1662771648, $data->authenticatedAt->getTimestamp());
         self::assertSame('AAHdF6IQAAAAAN0XohDhrOrc', $data->queryId?->value);
         self::assertSame(279058397, $data->user?->id->value);
         self::assertSame('Vladislav', $data->user->firstName);
         self::assertSame('vdkfrost', $data->user->username?->value);
-        self::assertTrue($data->user->isPremium);
-        self::assertFalse($data->user->isBot);
+        self::assertTrue($data->user->premium);
+        self::assertFalse($data->user->bot);
     }
 
     public function testRejectsTamperedData(): void
@@ -54,7 +54,7 @@ final class InitDataValidatorTest extends TestCase
         $validator = InitDataValidator::forBot(BotToken::fromString(self::SIGNED_TOKEN));
         $now = (new DateTimeImmutable())->setTimestamp(1662771648 + 3600);
 
-        self::assertSame(1662771648, $validator->validate(self::SIGNED, Duration::minutes(60), $now)->authDate->getTimestamp());
+        self::assertSame(1662771648, $validator->validate(self::SIGNED, Duration::minutes(60), $now)->authenticatedAt->getTimestamp());
 
         $this->expectExceptionObject(InvalidInitDataException::expired(3601, 3600));
         $validator->validate(self::SIGNED, Duration::minutes(60), $now->modify('+1 second'));
@@ -101,7 +101,7 @@ final class InitDataValidatorTest extends TestCase
         self::assertSame(WebAppChatType::Supergroup, $data->chat->type);
         self::assertSame('team_chat', $data->chat->username?->value);
         self::assertSame('jr1', $data->joinRequestQueryId?->value);
-        self::assertTrue($data->receiver?->isBot);
+        self::assertTrue($data->receiver?->bot);
         self::assertSame('ref 42', $data->startParam);
         self::assertSame(10, $data->canSendAfter?->seconds);
         self::assertSame('kept', $data->fields['future_field'] ?? null);
@@ -203,7 +203,7 @@ final class InitDataValidatorTest extends TestCase
         $data = InitDataValidator::forBot($token)->validate('&' . str_replace('&', '&&', $initData) . '&', null);
 
         self::assertSame('a=b', $data->startParam);
-        self::assertFalse($data->user?->isPremium);
+        self::assertFalse($data->user?->premium);
         self::assertFalse($data->user->addedToAttachmentMenu);
         self::assertFalse($data->user->allowsWriteToPm);
         self::assertNull($data->user->photoUrl);
@@ -239,7 +239,7 @@ final class InitDataValidatorTest extends TestCase
             'user' => '{"id":7,"first_name":"Ann","is_premium":true,"added_to_attachment_menu":true,"allows_write_to_pm":true}',
         ]), null);
 
-        self::assertTrue($data->user?->isPremium);
+        self::assertTrue($data->user?->premium);
         self::assertTrue($data->user->addedToAttachmentMenu);
         self::assertTrue($data->user->allowsWriteToPm);
     }

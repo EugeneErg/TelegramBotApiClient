@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Api;
 
 use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ApiException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\TransportException;
+use EugeneErg\TelegramBotApiClient\Exception\ApiException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;
 use Psr\Http\Client\ClientExceptionInterface;
@@ -42,7 +41,7 @@ final readonly class HttpRawClient implements RawClientInterface
             $message = $this->token->redact($exception->getMessage());
             $this->logger->error('Telegram API request failed: {error}', ['method' => $name, 'error' => $message]);
 
-            throw TransportException::fromClient($exception, $message);
+            throw TransportFailure::of($exception, $message);
         }
 
         $context = ['method' => $name, 'status' => $response->getStatusCode(), 'duration_ms' => intdiv(hrtime(true) - $startedAt, 1_000_000)];

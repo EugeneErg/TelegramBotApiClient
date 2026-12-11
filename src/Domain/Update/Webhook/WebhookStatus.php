@@ -19,7 +19,7 @@ final readonly class WebhookStatus
      */
     public function __construct(
         public ?Url $url,
-        public bool $hasCustomCertificate,
+        public bool $customCertificate,
         public int $pendingUpdateCount,
         public ?string $ipAddress = null,
         public ?DateTimeImmutable $lastErrorAt = null,

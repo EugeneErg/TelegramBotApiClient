@@ -16,7 +16,7 @@ use EugeneErg\TelegramBotApiClient\Domain\User\BotCapabilities;
 use EugeneErg\TelegramBotApiClient\Domain\User\BotProfile;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use InvalidArgumentException;
 
@@ -69,10 +69,10 @@ final readonly class UserMapper
                 supportsGuestQueries: $bot->supportsGuestQueries,
                 supportsJoinRequestQueries: $bot->supportsJoinRequestQueries,
                 canConnectToBusiness: $bot->canConnectToBusiness,
-                hasMainWebApp: $bot->hasMainWebApp,
-                hasTopicsEnabled: $bot->hasTopicsEnabled,
+                mainWebApp: $bot->hasMainWebApp,
+                topicsEnabled: $bot->hasTopicsEnabled,
                 allowsUsersToCreateTopics: $bot->allowsUsersToCreateTopics,
-                hasTopicSidebar: $bot->hasTopicSidebar,
+                topicSidebar: $bot->hasTopicSidebar,
                 canManageBots: $bot->canManageBots,
             ),
             array_values(array_filter(array_map(self::username(...), $bot->activeUsernames ?? []))),

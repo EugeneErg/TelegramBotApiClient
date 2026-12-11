@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EugeneErg\TelegramBotApiClient\Domain\Exception;
+namespace EugeneErg\TelegramBotApiClient\Exception;
 
 /**
  * The bot token is invalid or revoked (HTTP 401).

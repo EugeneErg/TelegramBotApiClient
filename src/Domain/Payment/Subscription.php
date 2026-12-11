@@ -12,10 +12,10 @@ use DateTimeImmutable;
 final readonly class Subscription
 {
     /**
-     * @param bool $isFirstPayment the subscription has just started
+     * @param bool $firstPayment the subscription has just started
      */
     public function __construct(
         public DateTimeImmutable $expiresAt,
-        public bool $isFirstPayment,
+        public bool $firstPayment,
     ) {}
 }

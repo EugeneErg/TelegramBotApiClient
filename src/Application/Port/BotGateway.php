@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Application\Port;
 
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ShareTheme\ShareThemeBackdrop;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\User\BotProfile;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * @internal

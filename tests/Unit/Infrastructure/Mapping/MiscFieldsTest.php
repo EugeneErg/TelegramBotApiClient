@@ -18,7 +18,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Payment\Transaction\UserPartner;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\Update\SubscriptionChanged;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\MethodInterface;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;

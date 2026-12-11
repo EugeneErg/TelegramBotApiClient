@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EugeneErg\TelegramBotApiClient\Infrastructure\Exception;
+namespace EugeneErg\TelegramBotApiClient\Exception;
 
 /**
  * The request never reached Telegram (no connection, failed TLS handshake, invalid request): repeating it is safe.

@@ -14,11 +14,11 @@ final readonly class User
     public function __construct(
         public UserId $id,
         public string $firstName,
-        public bool $isBot = false,
+        public bool $bot = false,
         public ?string $lastName = null,
         public ?ChatUsername $username = null,
         public ?string $languageCode = null,
-        public bool $isPremium = false,
+        public bool $premium = false,
         public bool $addedToAttachmentMenu = false,
     ) {}
 

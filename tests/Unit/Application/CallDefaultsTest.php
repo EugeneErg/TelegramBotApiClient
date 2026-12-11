@@ -50,7 +50,7 @@ final class CallDefaultsTest extends TestCase
             $bot->pin($message);
         }, 'pinChatMessage', ['disable_notification']];
         yield 'callback answer' => [static function (Bot $bot): void {
-            $bot->answerCallback(new CallbackQueryId('q'));
+            $bot->answerCallbackQuery(new CallbackQueryId('q'));
         }, 'answerCallbackQuery', ['show_alert']];
         yield 'invoice link' => [static function (Bot $bot): void {
             $bot->createInvoiceLink(StarsInvoice::create('T', 'D', 'p', 5));

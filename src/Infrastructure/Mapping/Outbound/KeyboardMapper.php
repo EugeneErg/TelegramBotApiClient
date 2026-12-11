@@ -116,7 +116,7 @@ final readonly class KeyboardMapper
                 requestId: $button->requestId,
                 chatIsChannel: $button->channel,
                 chatIsForum: $button->forum,
-                chatHasUsername: $button->hasUsername,
+                chatHasUsername: $button->withUsername,
                 chatIsCreated: $button->ownedByUser,
                 userAdministratorRights: $button->userRights === null ? null : new W\ChatAdministratorRights(...$this->chats->rights($button->userRights)),
                 botAdministratorRights: $button->botRights === null ? null : new W\ChatAdministratorRights(...$this->chats->rights($button->botRights)),

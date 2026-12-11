@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Api;
 
 use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
+use EugeneErg\TelegramBotApiClient\Exception\DownloadFailedException;
+use EugeneErg\TelegramBotApiClient\Exception\TransportException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\ApiEndpoint;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\FileDownloader;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\DownloadFailedException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\TransportException;
 use EugeneErg\TelegramBotApiClient\Tests\Double\FakeHttpClient;
 use EugeneErg\TelegramBotApiClient\Tests\Double\FakeNetworkException;
 use EugeneErg\TelegramBotApiClient\Tests\Double\Fixtures;

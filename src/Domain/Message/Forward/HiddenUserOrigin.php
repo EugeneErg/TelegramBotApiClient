@@ -11,8 +11,8 @@ use DateTimeImmutable;
  */
 final readonly class HiddenUserOrigin extends ForwardOrigin
 {
-    public function __construct(DateTimeImmutable $date, public string $senderName)
+    public function __construct(DateTimeImmutable $sentAt, public string $senderName)
     {
-        parent::__construct($date);
+        parent::__construct($sentAt);
     }
 }

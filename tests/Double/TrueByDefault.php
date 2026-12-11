@@ -27,6 +27,6 @@ final class TrueByDefault
         'Domain\\Message\\Rich\\RichMessage::blocks $detectEntities',
         'Domain\\Message\\Rich\\RichMessage::html $detectEntities',
         'Domain\\Message\\Rich\\RichMessage::markdown $detectEntities',
-        'Domain\\Poll\\Poll::__construct $isAnonymous',
+        'Domain\\Poll\\Poll::__construct $anonymous',
     ];
 }

@@ -52,7 +52,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\Widget;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetId;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Normalizer;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\UnknownFields;
@@ -107,7 +107,7 @@ final readonly class MessageMapper
         return new Message(
             id: new MessageId($message->messageId),
             chat: $chat,
-            date: UserMapper::date($message->date),
+            sentAt: UserMapper::date($message->date),
             content: $this->content($message),
             sender: $this->sender($message),
             forward: $message->forwardOrigin === null ? null : new Forward\Forward(
@@ -117,13 +117,13 @@ final readonly class MessageMapper
             reply: $this->reply($message),
             editedAt: $message->editDate === null ? null : UserMapper::date($message->editDate),
             threadId: $message->messageThreadId === null ? null : new MessageThreadId($message->messageThreadId),
-            isTopicMessage: $message->isTopicMessage ?? false,
+            topicMessage: $message->isTopicMessage ?? false,
             viaBot: $message->viaBot === null ? null : $this->users->user($message->viaBot),
             mediaGroupId: $message->mediaGroupId === null ? null : new MediaGroupId($message->mediaGroupId),
             effectId: $message->effectId === null ? null : new MessageEffectId($message->effectId),
             businessConnectionId: $message->businessConnectionId === null ? null : new BusinessConnectionId($message->businessConnectionId),
             protectedContent: $message->hasProtectedContent ?? false,
-            isFromOffline: $message->isFromOffline ?? false,
+            fromOffline: $message->isFromOffline ?? false,
             keyboard: $keyboard,
             ephemeralId: $message->ephemeralMessageId === null ? null : new EphemeralMessageId($message->ephemeralMessageId),
             directMessagesTopic: $message->directMessagesTopic === null ? null : new DirectMessagesTopic(
@@ -567,7 +567,7 @@ final readonly class MessageMapper
                 $type->isMoving ?? false,
             ),
             $type instanceof W\BackgroundTypeChatTheme => new Background\ChatThemeBackground($type->themeName),
-            $type instanceof W\UnknownBackgroundType => throw MappingException::unknown('background type', $type),
+            $type instanceof W\UnknownBackgroundType => throw MappingException::unknown('background type', $type->getDiscriminator()),
         };
     }
 
@@ -577,7 +577,7 @@ final readonly class MessageMapper
             $fill instanceof W\BackgroundFillSolid => new Background\SolidFill($fill->color),
             $fill instanceof W\BackgroundFillGradient => new Background\GradientFill($fill->topColor, $fill->bottomColor, $fill->rotationAngle),
             $fill instanceof W\BackgroundFillFreeformGradient => new Background\FreeformGradientFill($fill->colors),
-            $fill instanceof W\UnknownBackgroundFill => throw MappingException::unknown('background fill', $fill),
+            $fill instanceof W\UnknownBackgroundFill => throw MappingException::unknown('background fill', $fill->getDiscriminator()),
         };
     }
 

@@ -13,5 +13,5 @@ use DateTimeImmutable;
  */
 abstract readonly class ForwardOrigin
 {
-    public function __construct(public DateTimeImmutable $date) {}
+    public function __construct(public DateTimeImmutable $sentAt) {}
 }

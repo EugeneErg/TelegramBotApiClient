@@ -11,7 +11,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Business\DeletedBusinessMessages;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 
 /**

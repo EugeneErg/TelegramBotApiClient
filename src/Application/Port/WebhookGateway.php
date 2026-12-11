@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Application\Port;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookStatus;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * @internal

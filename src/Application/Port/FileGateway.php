@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Application\Port;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\StoredFile;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * @internal

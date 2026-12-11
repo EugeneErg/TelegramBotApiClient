@@ -27,7 +27,7 @@ final readonly class VideoMessage implements OutgoingContent, AlbumItem, PollMed
         public ?FileSource $cover = null,
         public ?Duration $startAt = null,
         public bool $supportsStreaming = false,
-        public bool $hasSpoiler = false,
+        public bool $spoiler = false,
         public bool $captionAboveMedia = false,
     ) {
         $this->caption = $caption === null ? null : MessageText::of($caption);

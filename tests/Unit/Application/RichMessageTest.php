@@ -36,7 +36,7 @@ final class RichMessageTest extends TestCase
         $client = $this->client();
 
         Gateways::bot($client)->send(RichMessage::html('<h1>Отчёт</h1><img src="tg://photo?id=chart">', [
-            new RichMedia('chart', new PhotoMessage(LocalFile::fromContents('png', 'chart.png'), hasSpoiler: true)),
+            new RichMedia('chart', new PhotoMessage(LocalFile::fromContents('png', 'chart.png'), spoiler: true)),
             new RichMedia('clip', new VoiceMessage(new FileId('voice-id'), duration: Duration::seconds(3))),
         ]), new ChatId(42), options: (new SendOptions())->silently());
 

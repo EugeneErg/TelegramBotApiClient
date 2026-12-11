@@ -6,7 +6,7 @@ namespace EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Boost;
 use EugeneErg\TelegramBotApiClient\Domain\Message\MessageId;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 
 /**
@@ -47,7 +47,7 @@ final readonly class BoostMapper
                 $source->prizeStarCount,
                 $source->isUnclaimed ?? false,
             ),
-            $source instanceof W\UnknownChatBoostSource => throw MappingException::unknown('boost source', $source),
+            $source instanceof W\UnknownChatBoostSource => throw MappingException::unknown('boost source', $source->getDiscriminator()),
         };
     }
 }

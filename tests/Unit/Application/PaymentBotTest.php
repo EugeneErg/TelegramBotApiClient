@@ -32,9 +32,9 @@ final class PaymentBotTest extends TestCase
         $bot = Gateways::bot($client);
 
         $bot->answerShippingQuery(new ShippingQueryId('sq'), new ShippingOption('express', 'Express', new LabeledPrice('Delivery', Money::of(500, 'EUR'))));
-        $bot->rejectShippingQuery(new ShippingQueryId('sq'), 'We do not ship there');
+        $bot->declineShippingQuery(new ShippingQueryId('sq'), 'We do not ship there');
         $bot->approveCheckout(new PreCheckoutQueryId('pc'));
-        $bot->rejectCheckout(new PreCheckoutQueryId('pc'), 'Out of stock');
+        $bot->declineCheckout(new PreCheckoutQueryId('pc'), 'Out of stock');
 
         self::assertEquals([
             new M\AnswerShippingQuery('sq', true, [new W\ShippingOption('express', 'Express', [new W\LabeledPrice('Delivery', 500)])]),
@@ -48,7 +48,7 @@ final class PaymentBotTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        Gateways::bot(new FakeRawClient(static fn(): bool => true))->rejectCheckout(new PreCheckoutQueryId('pc'), ' ');
+        Gateways::bot(new FakeRawClient(static fn(): bool => true))->declineCheckout(new PreCheckoutQueryId('pc'), ' ');
     }
 
     public function testRefundsPayment(): void

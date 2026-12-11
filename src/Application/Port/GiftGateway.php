@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Application\Port;
 
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Gift\Gift;
 use EugeneErg\TelegramBotApiClient\Domain\Gift\GiftId;
 use EugeneErg\TelegramBotApiClient\Domain\Gift\GiftQuery;
@@ -15,6 +14,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Gift\SavedFilter;
 use EugeneErg\TelegramBotApiClient\Domain\Gift\UniqueGift;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * Gifts sent by the bot and owned by users and chats.

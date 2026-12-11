@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Exception;
 
-use EugeneErg\TelegramBotApiClient\Application\Exception\InvalidInitDataException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\HydrationException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\SerializationException;
+use EugeneErg\TelegramBotApiClient\Exception\HydrationException;
+use EugeneErg\TelegramBotApiClient\Exception\InvalidInitDataException;
+use EugeneErg\TelegramBotApiClient\Exception\SerializationException;
 use JsonException;
 use PHPUnit\Framework\TestCase;
 

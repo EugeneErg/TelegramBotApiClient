@@ -9,7 +9,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Service;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Currency;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Money;
 use EugeneErg\TelegramBotApiClient\Domain\Text\CustomEmojiId;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 
 /**
@@ -91,7 +91,7 @@ final readonly class GiftMapper
                 $gift->transferStarCount,
                 $gift->nextTransferDate === null ? null : UserMapper::date($gift->nextTransferDate),
             ),
-            $gift instanceof W\UnknownOwnedGift => throw MappingException::unknown('owned gift', $gift),
+            $gift instanceof W\UnknownOwnedGift => throw MappingException::unknown('owned gift', $gift->getDiscriminator()),
         };
     }
 

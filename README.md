@@ -8,7 +8,7 @@ A typed PHP client for the Telegram Bot API with a domain model: the rules of th
 $bot = Telegram::create($token)->bot();
 
 $bot->send(
-    new PhotoMessage(LocalFile::fromPath('/tmp/cat.jpg'), MessageText::html('<b>Cat</b>'), hasSpoiler: true),
+    new PhotoMessage(LocalFile::fromPath('/tmp/cat.jpg'), MessageText::html('<b>Cat</b>'), spoiler: true),
     to: 42,
     markup: InlineKeyboard::singleButton(new CallbackButton('More', 'more')),
 );
@@ -69,7 +69,7 @@ A complete example with commands, inline buttons, files and error handling is [`
 
 The project follows [semantic versioning](https://semver.org/). From 1.0, a minor or patch release never breaks code that uses the public API:
 
-- **Public:** `Telegram`, everything in `Domain` and `Application` that is not marked `@internal`, the exceptions in `Infrastructure\Exception`, `Infrastructure\Event`, `CurlHttpClient`, `WebhookReplyEncoder`, `SystemSleeper` and the `Testing` kit.
+- **Public:** `Telegram`, everything in `Domain` and `Application` that is not marked `@internal`, the exceptions in `Exception`, `Infrastructure\Event`, `CurlHttpClient`, `WebhookReplyEncoder`, `SystemSleeper` and the `Testing` kit.
 - **Internal** (`@internal`, PHPStan and IDEs warn): the ports in `Application\Port`, the constructors of the application classes (`Telegram` creates them), and Gateway, Mapping and Serialization. They may change in any release.
 - **`Infrastructure\Raw`** mirrors the Bot API one to one and changes when Telegram changes it, in minor releases.
 - **New Bot API versions** arrive in minor releases: new methods, new optional parameters at the end, new classes. Variants from a newer API than the library knows arrive as `Unknown*`, `UnsupportedContent` or `UnsupportedUpdate`, so an update from Telegram never breaks a running bot.

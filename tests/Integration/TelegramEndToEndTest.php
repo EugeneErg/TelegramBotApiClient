@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Tests\Integration;
 
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\NotFoundException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TooManyRequestsException;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Content\Photo;
@@ -18,8 +16,10 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\Update\MessageReceived;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\DeliveryUnknownException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\RequestNotSentException;
+use EugeneErg\TelegramBotApiClient\Exception\DeliveryUnknownException;
+use EugeneErg\TelegramBotApiClient\Exception\NotFoundException;
+use EugeneErg\TelegramBotApiClient\Exception\RequestNotSentException;
+use EugeneErg\TelegramBotApiClient\Exception\TooManyRequestsException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Http\CurlHttpClient;
 use EugeneErg\TelegramBotApiClient\Telegram;
 use EugeneErg\TelegramBotApiClient\Tests\Double\FakeSleeper;
@@ -103,7 +103,7 @@ final class TelegramEndToEndTest extends TestCase
     {
         $bot = $this->telegram()->bot();
 
-        $photo = $bot->send(new PhotoMessage(LocalFile::fromContents(str_repeat('x', 2048), 'cat.jpg', 'image/jpeg'), MessageText::plain('Кот'), hasSpoiler: true), new ChatId(42));
+        $photo = $bot->send(new PhotoMessage(LocalFile::fromContents(str_repeat('x', 2048), 'cat.jpg', 'image/jpeg'), MessageText::plain('Кот'), spoiler: true), new ChatId(42));
         self::assertSame('cat.jpg:2048:Кот:true', $this->caption($photo->content));
 
         $album = $bot->sendAlbum(new Album(

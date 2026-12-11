@@ -64,7 +64,7 @@ final class RichBlocksTest extends TestCase
             new Block\Quotation([new Block\Paragraph($p('цитата'))], $p('автор'), expandable: true),
             new Block\Table([[new Block\TableCell($p('A'), header: true, colspan: 2, align: Block\HorizontalAlignment::Center)]], bordered: true),
             new Block\Gallery(Block\GalleryKind::Slideshow, [
-                new Block\MediaEmbed(new PhotoMessage(LocalFile::fromContents('png', 'a.png'), hasSpoiler: true), new Block\Caption($p('фото'))),
+                new Block\MediaEmbed(new PhotoMessage(LocalFile::fromContents('png', 'a.png'), spoiler: true), new Block\Caption($p('фото'))),
             ]),
             new Block\MapBlock(new GeoPoint(55.75, 37.62), zoom: 10),
             new Block\ButtonRow([

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Api;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ApiException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ServerErrorException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TooManyRequestsException;
+use EugeneErg\TelegramBotApiClient\Exception\ApiException;
+use EugeneErg\TelegramBotApiClient\Exception\DeliveryUnknownException;
+use EugeneErg\TelegramBotApiClient\Exception\ServerErrorException;
+use EugeneErg\TelegramBotApiClient\Exception\TooManyRequestsException;
+use EugeneErg\TelegramBotApiClient\Exception\TransportException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Api\RetryingRawClient;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\DeliveryUnknownException;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\TransportException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\GetMe;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\SendMessage;
 use EugeneErg\TelegramBotApiClient\Tests\Double\FakeRawClient;

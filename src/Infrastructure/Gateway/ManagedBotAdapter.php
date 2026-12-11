@@ -8,7 +8,7 @@ use EugeneErg\TelegramBotApiClient\Application\Port\ManagedBotGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
 use EugeneErg\TelegramBotApiClient\Domain\Bot\Managed\ManagedBotAccess;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound\UserMapper;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\RawClientInterface;

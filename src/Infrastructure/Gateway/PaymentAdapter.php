@@ -43,7 +43,7 @@ final readonly class PaymentAdapter implements PaymentGateway
         $this->client->call(new M\AnswerShippingQuery($query->value, true, array_map($this->invoices->shippingOption(...), $options)));
     }
 
-    public function rejectShippingQuery(ShippingQueryId $query, string $reason): void
+    public function declineShippingQuery(ShippingQueryId $query, string $reason): void
     {
         $this->client->call(new M\AnswerShippingQuery($query->value, false, errorMessage: $reason));
     }
@@ -53,7 +53,7 @@ final readonly class PaymentAdapter implements PaymentGateway
         $this->client->call(new M\AnswerPreCheckoutQuery($query->value, true));
     }
 
-    public function rejectCheckout(PreCheckoutQueryId $query, string $reason): void
+    public function declineCheckout(PreCheckoutQueryId $query, string $reason): void
     {
         $this->client->call(new M\AnswerPreCheckoutQuery($query->value, false, $reason));
     }

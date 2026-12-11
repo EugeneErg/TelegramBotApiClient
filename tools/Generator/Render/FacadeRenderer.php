@@ -18,7 +18,7 @@ final class FacadeRenderer extends PhpRenderer
     {
         $uses = [
             self::METHOD_NAMESPACE . '\MethodInterface',
-            self::ROOT_NAMESPACE . '\Domain\Exception\TelegramExceptionInterface',
+            self::ROOT_NAMESPACE . '\Exception\TelegramExceptionInterface',
         ];
         $methods = [];
 

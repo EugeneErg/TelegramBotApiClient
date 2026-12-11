@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EugeneErg\TelegramBotApiClient\Domain\Exception;
+namespace EugeneErg\TelegramBotApiClient\Exception;
 
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 

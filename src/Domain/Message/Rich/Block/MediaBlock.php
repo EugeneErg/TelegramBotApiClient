@@ -19,6 +19,6 @@ final readonly class MediaBlock implements RichBlock
     public function __construct(
         public PhotoSizes|VideoFile|AnimationFile|AudioFile|DocumentFile|VoiceFile $file,
         public ?Caption $caption = null,
-        public bool $hasSpoiler = false,
+        public bool $spoiler = false,
     ) {}
 }

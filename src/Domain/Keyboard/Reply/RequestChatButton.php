@@ -20,7 +20,7 @@ final readonly class RequestChatButton extends KeyboardButton
         public int $requestId,
         public bool $channel,
         public ?bool $forum,
-        public ?bool $hasUsername,
+        public ?bool $withUsername,
         public ?bool $ownedByUser,
         public ?AdministratorRights $userRights,
         public ?AdministratorRights $botRights,
@@ -47,7 +47,7 @@ final readonly class RequestChatButton extends KeyboardButton
         string $text,
         int $requestId,
         ?bool $forum = null,
-        ?bool $hasUsername = null,
+        ?bool $withUsername = null,
         ?bool $ownedByUser = null,
         ?AdministratorRights $userRights = null,
         ?AdministratorRights $botRights = null,
@@ -58,7 +58,7 @@ final readonly class RequestChatButton extends KeyboardButton
         ?CustomEmojiId $icon = null,
         ?ButtonStyle $style = null,
     ): self {
-        return new self($text, $requestId, false, $forum, $hasUsername, $ownedByUser, $userRights, $botRights, $botIsMember, $requestTitle, $requestUsername, $requestPhoto, $icon, $style);
+        return new self($text, $requestId, false, $forum, $withUsername, $ownedByUser, $userRights, $botRights, $botIsMember, $requestTitle, $requestUsername, $requestPhoto, $icon, $style);
     }
 
     /**
@@ -71,7 +71,7 @@ final readonly class RequestChatButton extends KeyboardButton
     public static function channel(
         string $text,
         int $requestId,
-        ?bool $hasUsername = null,
+        ?bool $withUsername = null,
         ?bool $ownedByUser = null,
         ?AdministratorRights $userRights = null,
         ?AdministratorRights $botRights = null,
@@ -82,6 +82,6 @@ final readonly class RequestChatButton extends KeyboardButton
         ?CustomEmojiId $icon = null,
         ?ButtonStyle $style = null,
     ): self {
-        return new self($text, $requestId, true, null, $hasUsername, $ownedByUser, $userRights, $botRights, $botIsMember, $requestTitle, $requestUsername, $requestPhoto, $icon, $style);
+        return new self($text, $requestId, true, null, $withUsername, $ownedByUser, $userRights, $botRights, $botIsMember, $requestTitle, $requestUsername, $requestPhoto, $icon, $style);
     }
 }

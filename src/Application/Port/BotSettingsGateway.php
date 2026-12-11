@@ -10,9 +10,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Bot\CommandScope;
 use EugeneErg\TelegramBotApiClient\Domain\Bot\MenuButton;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\AdministratorRights;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * How the bot presents itself: commands, name, descriptions, menu button, photo, settings.

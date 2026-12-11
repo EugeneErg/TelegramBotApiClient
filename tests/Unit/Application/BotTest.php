@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Application;
 
-use EugeneErg\TelegramBotApiClient\Application\Exception\FileDownloadException;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackData;
 use EugeneErg\TelegramBotApiClient\Domain\Callback\CallbackQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatAction;
@@ -30,6 +29,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\Update\UpdateType;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSecret;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
+use EugeneErg\TelegramBotApiClient\Exception\FileNotAvailableException;
+use EugeneErg\TelegramBotApiClient\Exception\FileWriteException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method as M;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 use EugeneErg\TelegramBotApiClient\Tests\Double\FakeHttpClient;
@@ -134,7 +135,7 @@ final class BotTest extends TestCase
 
         $poll = Gateways::bot($client)->stopPoll(new ChatMessage(new ChatId(1), new MessageId(2)));
 
-        self::assertTrue($poll->isClosed);
+        self::assertTrue($poll->closed);
         self::assertSame(3, $poll->options[0]->voterCount);
         self::assertEquals(new M\StopPoll(1, 2), $client->lastCall());
     }
@@ -163,7 +164,7 @@ final class BotTest extends TestCase
         $bot->pin(new ChatMessage(new ChatId(1), new MessageId(2)), silent: true);
         $bot->unpin(new ChatId(1));
         $bot->showAction(new ChatId(1), ChatAction::UploadPhoto);
-        $bot->answerCallback(new CallbackQueryId('cb'), 'Done', alert: true, url: new Url('https://t.me/bot?start=x'), cacheTime: Duration::seconds(5));
+        $bot->answerCallbackQuery(new CallbackQueryId('cb'), 'Done', alert: true, url: new Url('https://t.me/bot?start=x'), cacheTime: Duration::seconds(5));
         $bot->deleteWebhook(true);
 
         self::assertEquals([
@@ -234,7 +235,7 @@ final class BotTest extends TestCase
     {
         $client = (new FakeRawClient())->willReturn(new W\File('f', 'u'));
 
-        $this->expectException(FileDownloadException::class);
+        $this->expectException(FileNotAvailableException::class);
 
         Gateways::bot($client)->download(new FileId('f'));
     }
@@ -251,6 +252,17 @@ final class BotTest extends TestCase
         } finally {
             @unlink($path);
         }
+    }
+
+    public function testDownloadToAnUnwritablePathFails(): void
+    {
+        $client = (new FakeRawClient())->willReturn(new W\File('f', 'u', 3, 'a.txt'));
+        $http = (new FakeHttpClient())->willReturn(new Response(200, [], 'abc'));
+
+        $this->expectException(FileWriteException::class);
+        $this->expectExceptionMessage('Unable to write file "/no/such/dir/a.txt".');
+
+        Gateways::bot($client, $http)->downloadTo(new FileId('f'), '/no/such/dir/a.txt');
     }
 
     /**

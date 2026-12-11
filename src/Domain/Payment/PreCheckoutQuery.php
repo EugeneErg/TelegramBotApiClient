@@ -7,7 +7,7 @@ namespace EugeneErg\TelegramBotApiClient\Domain\Payment;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 
 /**
- * The user confirmed the payment; answer within 10 seconds to approve or reject the checkout.
+ * The user confirmed the payment; answer within 10 seconds to approve or decline the checkout.
  */
 final readonly class PreCheckoutQuery
 {

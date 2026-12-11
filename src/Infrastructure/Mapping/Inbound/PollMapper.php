@@ -8,7 +8,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\ChatSender;
 use EugeneErg\TelegramBotApiClient\Domain\Message\Sender\UserSender;
 use EugeneErg\TelegramBotApiClient\Domain\Poll;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type as W;
 
 /**
@@ -33,8 +33,8 @@ final readonly class PollMapper
             options: array_map($this->option(...), $poll->options),
             kind: $kind,
             totalVoterCount: $poll->totalVoterCount,
-            isClosed: $poll->isClosed,
-            isAnonymous: $poll->isAnonymous,
+            closed: $poll->isClosed,
+            anonymous: $poll->isAnonymous,
             allowsMultipleAnswers: $poll->allowsMultipleAnswers,
             allowsRevoting: $poll->allowsRevoting,
             membersOnly: $poll->membersOnly,

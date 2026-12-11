@@ -16,7 +16,7 @@ use InvalidArgumentException;
 /**
  * A photo, video, animation, audio, document or voice note to send inside a rich message.
  * The block caption replaces the media's own caption, which is rejected (Telegram would drop it);
- * the spoiler is taken from the media (PhotoMessage::$hasSpoiler and the like).
+ * the spoiler is taken from the media (PhotoMessage::$spoiler and the like).
  * A received MediaBlock can be sent back as is: its files are reused by their FileId.
  */
 final readonly class MediaEmbed implements RichBlock

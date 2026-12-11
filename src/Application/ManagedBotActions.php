@@ -7,10 +7,10 @@ namespace EugeneErg\TelegramBotApiClient\Application;
 use EugeneErg\TelegramBotApiClient\Application\Port\ManagedBotGateway;
 use EugeneErg\TelegramBotApiClient\Domain\Bot\BotToken;
 use EugeneErg\TelegramBotApiClient\Domain\Bot\Managed\ManagedBotAccess;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Elements;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 use InvalidArgumentException;
 
 /**

@@ -97,7 +97,7 @@ final readonly class SendMethodFactory
                 'photo' => $this->files->source($content->photo),
                 ...$this->caption($content->caption),
                 'showCaptionAboveMedia' => Flag::orNull($content->captionAboveMedia),
-                'hasSpoiler' => Flag::orNull($content->hasSpoiler),
+                'hasSpoiler' => Flag::orNull($content->spoiler),
                 ...$common,
                 ...$direct,
                 ...$ephemeral,
@@ -107,7 +107,7 @@ final readonly class SendMethodFactory
                 'photo' => $this->files->source($content->photo),
                 ...$this->caption($content->caption),
                 'showCaptionAboveMedia' => Flag::orNull($content->captionAboveMedia),
-                'hasSpoiler' => Flag::orNull($content->hasSpoiler),
+                'hasSpoiler' => Flag::orNull($content->spoiler),
                 ...$common,
                 ...$direct,
                 ...$ephemeral,
@@ -122,7 +122,7 @@ final readonly class SendMethodFactory
                 'startTimestamp' => $content->startAt?->seconds,
                 ...$this->caption($content->caption),
                 'showCaptionAboveMedia' => Flag::orNull($content->captionAboveMedia),
-                'hasSpoiler' => Flag::orNull($content->hasSpoiler),
+                'hasSpoiler' => Flag::orNull($content->spoiler),
                 'supportsStreaming' => Flag::orNull($content->supportsStreaming),
                 ...$common,
                 ...$direct,
@@ -136,7 +136,7 @@ final readonly class SendMethodFactory
                 'thumbnail' => $this->files->optionalUpload($content->thumbnail),
                 ...$this->caption($content->caption),
                 'showCaptionAboveMedia' => Flag::orNull($content->captionAboveMedia),
-                'hasSpoiler' => Flag::orNull($content->hasSpoiler),
+                'hasSpoiler' => Flag::orNull($content->spoiler),
                 ...$common,
                 ...$direct,
                 ...$ephemeral,
@@ -558,7 +558,7 @@ final readonly class SendMethodFactory
             'photo' => $this->files->source($live->photo),
             ...$this->caption($live->caption),
             'showCaptionAboveMedia' => Flag::orNull($live->captionAboveMedia),
-            'hasSpoiler' => Flag::orNull($live->hasSpoiler),
+            'hasSpoiler' => Flag::orNull($live->spoiler),
         ]);
     }
 
@@ -568,7 +568,7 @@ final readonly class SendMethodFactory
             'media' => $this->files->source($photo->photo),
             ...$this->caption($photo->caption),
             'showCaptionAboveMedia' => Flag::orNull($photo->captionAboveMedia),
-            'hasSpoiler' => Flag::orNull($photo->hasSpoiler),
+            'hasSpoiler' => Flag::orNull($photo->spoiler),
         ]);
     }
 
@@ -585,7 +585,7 @@ final readonly class SendMethodFactory
             'height' => $video->height,
             'duration' => $video->duration?->seconds,
             'supportsStreaming' => Flag::orNull($video->supportsStreaming),
-            'hasSpoiler' => Flag::orNull($video->hasSpoiler),
+            'hasSpoiler' => Flag::orNull($video->spoiler),
         ]);
     }
 
@@ -634,7 +634,7 @@ final readonly class SendMethodFactory
                     $choice->media === null ? null : $this->pollChoiceMedia($choice->media),
                 );
             }, $poll->options),
-            'isAnonymous' => $poll->isAnonymous ? null : false,
+            'isAnonymous' => $poll->anonymous ? null : false,
             'type' => $poll->kind->value,
             'allowsMultipleAnswers' => Flag::orNull($poll->allowsMultipleAnswers),
             'allowsRevoting' => $poll->allowsRevoting,
@@ -650,7 +650,7 @@ final readonly class SendMethodFactory
             'explanationMedia' => $poll->explanationMedia === null ? null : $this->pollMedia($poll->explanationMedia),
             'openPeriod' => $poll->closing instanceof Duration ? $poll->closing->seconds : null,
             'closeDate' => $poll->closing instanceof DateTimeImmutable ? $poll->closing->getTimestamp() : null,
-            'isClosed' => Flag::orNull($poll->isClosed),
+            'isClosed' => Flag::orNull($poll->closed),
             'description' => $description['text'] ?? null,
             'descriptionParseMode' => $description['parseMode'] ?? null,
             'descriptionEntities' => $description['entities'] ?? null,
@@ -696,7 +696,7 @@ final readonly class SendMethodFactory
             'width' => $animation->width,
             'height' => $animation->height,
             'duration' => $animation->duration?->seconds,
-            'hasSpoiler' => Flag::orNull($animation->hasSpoiler),
+            'hasSpoiler' => Flag::orNull($animation->spoiler),
         ]);
     }
 

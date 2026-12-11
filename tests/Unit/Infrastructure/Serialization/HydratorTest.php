@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Serialization;
 
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\HydrationException;
+use EugeneErg\TelegramBotApiClient\Exception\HydrationException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\ChatMemberAdministrator;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\ChatMemberMember;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Type\ForumTopicClosed;

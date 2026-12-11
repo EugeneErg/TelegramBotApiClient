@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Infrastructure\Serialization;
 
 use Error;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\HydrationException;
+use EugeneErg\TelegramBotApiClient\Exception\HydrationException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\ListType;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\NamedType;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Serialization\Type\ScalarType;

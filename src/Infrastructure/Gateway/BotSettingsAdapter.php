@@ -11,7 +11,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\AdministratorRights;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Duration;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\MappingException;
+use EugeneErg\TelegramBotApiClient\Exception\MappingException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Inbound;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Mapping\Outbound\Flag;
@@ -154,9 +154,9 @@ final readonly class BotSettingsAdapter implements BotSettingsGateway
             canManageBots: $settings->canManageBots,
             supportsGuestQueries: $settings->supportsGuestQueries,
             supportsJoinRequestQueries: $settings->supportsJoinRequestQueries,
-            hasTopicsEnabled: $settings->hasTopicsEnabled,
+            hasTopicsEnabled: $settings->topicsEnabled,
             allowsUsersToCreateTopics: $settings->allowsUsersToCreateTopics,
-            hasTopicSidebar: $settings->hasTopicSidebar,
+            hasTopicSidebar: $settings->topicSidebar,
             canCommunicateWithBots: $settings->canCommunicateWithBots,
             callbackQueryMode: $settings->callbackQueryMode?->value,
         ));

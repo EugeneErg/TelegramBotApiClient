@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 use EugeneErg\TelegramBotApiClient\Application\Bot;
 use EugeneErg\TelegramBotApiClient\Application\Update\UpdateDispatcher;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\ForbiddenException;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\CallbackButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
@@ -24,6 +23,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Message\Outgoing\TextMessage;
 use EugeneErg\TelegramBotApiClient\Domain\Update\CallbackQueryReceived;
 use EugeneErg\TelegramBotApiClient\Domain\Update\MessageReceived;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Update;
+use EugeneErg\TelegramBotApiClient\Exception\ForbiddenException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Event\EventDispatcher;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Event\ListenerProvider;
 use EugeneErg\TelegramBotApiClient\Telegram;
@@ -52,7 +52,7 @@ $onMessage = static function (MessageReceived $event) use ($bot, $counter): void
     if ($message->isCommand('start')) {
         $bot->reply($message, TextMessage::plain('Счётчик: 0'), $counter(0));
     } elseif ($message->isCommand('file')) {
-        $report = sprintf("chat: %d\ntime: %s\n", $message->chat->id->value, $message->date->format(DATE_ATOM));
+        $report = sprintf("chat: %d\ntime: %s\n", $message->chat->id->value, $message->sentAt->format(DATE_ATOM));
         $bot->reply($message, new DocumentMessage(LocalFile::fromContents($report, 'report.txt', 'text/plain')));
     } elseif ($message->content instanceof Document) {
         $contents = $bot->download($message->content->document);
@@ -67,14 +67,14 @@ $onCallback = static function (CallbackQueryReceived $event) use ($bot, $counter
     $data = $query->data()->value ?? '';
 
     if (!str_starts_with($data, 'count:')) {
-        $bot->answerCallback($query);
+        $bot->answerCallbackQuery($query);
 
         return;
     }
 
     $value = (int) substr($data, strlen('count:'));
     $bot->editText($query->message(), 'Счётчик: ' . $value, $counter($value));
-    $bot->answerCallback($query);
+    $bot->answerCallbackQuery($query);
 };
 
 $listeners = (new ListenerProvider())

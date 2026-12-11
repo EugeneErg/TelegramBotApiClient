@@ -9,8 +9,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatReference;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\InviteLink;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\NewInviteLink;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Member\ChatPermissions;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * The chat itself: information, settings and invite links.

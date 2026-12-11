@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EugeneErg\TelegramBotApiClient\Domain\Exception;
+namespace EugeneErg\TelegramBotApiClient\Exception;
 
 /**
  * Another getUpdates request or a webhook is active (HTTP 409).

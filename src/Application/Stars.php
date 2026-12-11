@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Application;
 
 use EugeneErg\TelegramBotApiClient\Application\Port\StarGateway;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\StarBalance;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\SuccessfulPayment;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\TelegramPaymentChargeId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Transaction\StarTransaction;
 use EugeneErg\TelegramBotApiClient\Domain\User\User;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 use InvalidArgumentException;
 
 /**

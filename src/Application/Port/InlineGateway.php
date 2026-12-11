@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Application\Port;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineAnswer;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\InlineQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Inline\PreparedInlineMessage;
@@ -13,6 +12,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Inline\WebAppQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\GuestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Message\InlineMessageId;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * @internal

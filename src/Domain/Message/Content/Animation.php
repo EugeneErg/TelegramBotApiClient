@@ -12,7 +12,7 @@ final readonly class Animation implements MessageContent, Media
     public function __construct(
         public AnimationFile $animation,
         public ?FormattedText $caption = null,
-        public bool $hasSpoiler = false,
+        public bool $spoiler = false,
         public bool $captionAboveMedia = false,
     ) {}
 }

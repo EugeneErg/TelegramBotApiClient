@@ -20,6 +20,7 @@ use SplFileInfo;
 
 /**
  * Dependency rule of the layered architecture: Domain <- Application <- Infrastructure.
+ * The exceptions users catch live apart in Exception, which every layer may throw and which knows only Domain.
  */
 final class ArchitectureTest extends TestCase
 {
@@ -32,6 +33,7 @@ final class ArchitectureTest extends TestCase
     {
         yield 'Domain depends on nothing else' => ['Domain', ['Application', 'Infrastructure']];
         yield 'Application does not depend on Infrastructure' => ['Application', ['Infrastructure']];
+        yield 'Exceptions know only the domain' => ['Exception', ['Application', 'Infrastructure']];
     }
 
     /**

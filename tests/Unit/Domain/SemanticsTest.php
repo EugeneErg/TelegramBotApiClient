@@ -227,7 +227,7 @@ final class SemanticsTest extends TestCase
 
         self::assertFalse($invoice->contact->sharePhoneNumberWithProvider);
         self::assertFalse($invoice->contact->shareEmailWithProvider);
-        self::assertFalse($invoice->isFlexible);
+        self::assertFalse($invoice->flexible);
     }
 
     public function testProviderDataIsPlainJson(): void

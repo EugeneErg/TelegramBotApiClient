@@ -27,12 +27,12 @@ final readonly class UserMapper
     {
         return new W\User(
             $user->id->value,
-            $user->isBot,
+            $user->bot,
             $user->firstName,
             $user->lastName,
             $user->username?->value,
             $user->languageCode,
-            Flag::orNull($user->isPremium),
+            Flag::orNull($user->premium),
             Flag::orNull($user->addedToAttachmentMenu),
         );
     }

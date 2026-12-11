@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Tests\Unit\Infrastructure\Serialization;
 
 use EugeneErg\TelegramBotApiClient\Domain\Text\ParseMode;
-use EugeneErg\TelegramBotApiClient\Infrastructure\Exception\SerializationException;
+use EugeneErg\TelegramBotApiClient\Exception\SerializationException;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\GetMe;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\SendMediaGroup;
 use EugeneErg\TelegramBotApiClient\Infrastructure\Raw\Method\SendMessage;

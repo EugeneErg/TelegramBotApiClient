@@ -8,8 +8,6 @@ use EugeneErg\TelegramBotApiClient\Application\Bot;
 use EugeneErg\TelegramBotApiClient\Domain\Bot\BotCommand;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ChatUsername;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\BadRequestException;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\UnauthorizedException;
 use EugeneErg\TelegramBotApiClient\Domain\File\LocalFile;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\CallbackButton;
 use EugeneErg\TelegramBotApiClient\Domain\Keyboard\Inline\InlineKeyboard;
@@ -51,6 +49,8 @@ use EugeneErg\TelegramBotApiClient\Domain\Text\MessageText;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSecret;
 use EugeneErg\TelegramBotApiClient\Domain\Update\Webhook\WebhookSettings;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetMessage;
+use EugeneErg\TelegramBotApiClient\Exception\BadRequestException;
+use EugeneErg\TelegramBotApiClient\Exception\UnauthorizedException;
 use EugeneErg\TelegramBotApiClient\Telegram;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -191,7 +191,7 @@ final class LiveTelegramTest extends TestCase
         self::assertCount(2, $message->content->poll->options);
 
         $poll = $this->bot()->stopPoll($message);
-        self::assertTrue($poll->isClosed);
+        self::assertTrue($poll->closed);
     }
 
     public function testDraftIsStreamedAndFinished(): void

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace EugeneErg\TelegramBotApiClient\Application;
 
 use DateTimeImmutable;
-use EugeneErg\TelegramBotApiClient\Application\Exception\FileDownloadException;
 use EugeneErg\TelegramBotApiClient\Application\Port\BotGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\BotSettingsGateway;
 use EugeneErg\TelegramBotApiClient\Application\Port\BusinessGateway;
@@ -37,7 +36,6 @@ use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestDecision;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\Invite\JoinRequestQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\PrivateChat;
 use EugeneErg\TelegramBotApiClient\Domain\Chat\ShareTheme\ShareThemeBackdrop;
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\File\FileId;
 use EugeneErg\TelegramBotApiClient\Domain\File\StickerFile;
 use EugeneErg\TelegramBotApiClient\Domain\File\StoredFile;
@@ -102,6 +100,9 @@ use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetData;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetId;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetQuery;
 use EugeneErg\TelegramBotApiClient\Domain\Widget\WidgetQueryId;
+use EugeneErg\TelegramBotApiClient\Exception\FileNotAvailableException;
+use EugeneErg\TelegramBotApiClient\Exception\FileWriteException;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 use InvalidArgumentException;
 
 /**
@@ -736,7 +737,7 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      */
-    public function answerCallback(
+    public function answerCallbackQuery(
         CallbackQuery|CallbackQueryId $query,
         ?string $text = null,
         bool $alert = false,
@@ -783,9 +784,9 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      */
-    public function rejectShippingQuery(ShippingQuery|ShippingQueryId $query, string $reason): void
+    public function declineShippingQuery(ShippingQuery|ShippingQueryId $query, string $reason): void
     {
-        $this->payments->rejectShippingQuery($query instanceof ShippingQuery ? $query->id : $query, self::reason($reason));
+        $this->payments->declineShippingQuery($query instanceof ShippingQuery ? $query->id : $query, self::reason($reason));
     }
 
     /**
@@ -803,9 +804,9 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      */
-    public function rejectCheckout(PreCheckoutQuery|PreCheckoutQueryId $query, string $reason): void
+    public function declineCheckout(PreCheckoutQuery|PreCheckoutQueryId $query, string $reason): void
     {
-        $this->payments->rejectCheckout($query instanceof PreCheckoutQuery ? $query->id : $query, self::reason($reason));
+        $this->payments->declineCheckout($query instanceof PreCheckoutQuery ? $query->id : $query, self::reason($reason));
     }
 
     /**
@@ -894,7 +895,7 @@ final readonly class Bot
         $stored = $file instanceof StoredFile && $file->isDownloadable() ? $file : $this->prepareFile($file);
 
         if ($stored->path === null) {
-            throw FileDownloadException::notAvailable($stored->file->id->value);
+            throw FileNotAvailableException::forFile($stored->file->id->value);
         }
 
         return $this->files->download($stored->path);
@@ -908,7 +909,7 @@ final readonly class Bot
         $contents = $this->download($file);
 
         if (@file_put_contents($destination, $contents) === false) {
-            throw FileDownloadException::unableToWrite($destination);
+            throw FileWriteException::to($destination);
         }
     }
 
@@ -954,7 +955,7 @@ final readonly class Bot
 
         $options = $options->withReplyTo($options->replyTo ?? new ReplyTo($to->ephemeralId ?? $to->id));
 
-        if ($options->threadId === null && $to->isTopicMessage && $to->threadId !== null) {
+        if ($options->threadId === null && $to->topicMessage && $to->threadId !== null) {
             $options = $options->inThread($to->threadId);
         }
 

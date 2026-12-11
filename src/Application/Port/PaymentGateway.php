@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace EugeneErg\TelegramBotApiClient\Application\Port;
 
-use EugeneErg\TelegramBotApiClient\Domain\Exception\TelegramExceptionInterface;
 use EugeneErg\TelegramBotApiClient\Domain\Message\BusinessConnectionId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\Invoice;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\PreCheckoutQueryId;
@@ -13,6 +12,7 @@ use EugeneErg\TelegramBotApiClient\Domain\Payment\ShippingQueryId;
 use EugeneErg\TelegramBotApiClient\Domain\Payment\TelegramPaymentChargeId;
 use EugeneErg\TelegramBotApiClient\Domain\Shared\Url;
 use EugeneErg\TelegramBotApiClient\Domain\User\UserId;
+use EugeneErg\TelegramBotApiClient\Exception\TelegramExceptionInterface;
 
 /**
  * @internal
@@ -36,7 +36,7 @@ interface PaymentGateway
     /**
      * @throws TelegramExceptionInterface
      */
-    public function rejectShippingQuery(ShippingQueryId $query, string $reason): void;
+    public function declineShippingQuery(ShippingQueryId $query, string $reason): void;
 
     /**
      * @throws TelegramExceptionInterface
@@ -46,7 +46,7 @@ interface PaymentGateway
     /**
      * @throws TelegramExceptionInterface
      */
-    public function rejectCheckout(PreCheckoutQueryId $query, string $reason): void;
+    public function declineCheckout(PreCheckoutQueryId $query, string $reason): void;
 
     /**
      * @throws TelegramExceptionInterface
