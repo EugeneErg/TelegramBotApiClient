@@ -96,7 +96,7 @@ Value object обязателен, если строку можно прочит
 
 ## 2026-12-02. Счёт в звёздах и счёт через провайдера — разные типы
 
-**Решение.** `StarsInvoice` и `ProviderInvoice` реализуют `Invoice`. У `StarsInvoice` нет запроса контактов, доставки, чаевых и гибкой цены: Telegram их для звёзд игнорирует. Ответы на запросы доставки и оплаты — пары методов (`answerShippingQuery`/`rejectShippingQuery`, `approveCheckout`/`rejectCheckout`) вместо флага `ok`.
+**Решение.** `StarsInvoice` и `ProviderInvoice` реализуют `Invoice`. У `StarsInvoice` нет запроса контактов, доставки, чаевых и гибкой цены: Telegram их для звёзд игнорирует. Ответы на запросы доставки и оплаты — пары методов (`answerShippingQuery`/`declineShippingQuery`, `approveCheckout`/`declineCheckout`) вместо флага `ok`.
 
 **Почему.** Параметр, который молча игнорируется, вводит в заблуждение; флаг `ok` позволяет забыть причину отказа.
 

@@ -34,7 +34,7 @@ final readonly class Ephemeral
     }
 
     /**
-     * A reply to a button press that only the user who pressed it sees; still answer the query with Bot::answerCallback().
+     * A reply to a button press that only the user who pressed it sees; still answer the query with Bot::answerCallbackQuery().
      *
      * @param bool $replaceMessage show the reply in place of the message with the button
      *                             (not for buttons of ephemeral messages: edit those instead)

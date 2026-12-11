@@ -164,7 +164,7 @@ final class BotTest extends TestCase
         $bot->pin(new ChatMessage(new ChatId(1), new MessageId(2)), silent: true);
         $bot->unpin(new ChatId(1));
         $bot->showAction(new ChatId(1), ChatAction::UploadPhoto);
-        $bot->answerCallback(new CallbackQueryId('cb'), 'Done', alert: true, url: new Url('https://t.me/bot?start=x'), cacheTime: Duration::seconds(5));
+        $bot->answerCallbackQuery(new CallbackQueryId('cb'), 'Done', alert: true, url: new Url('https://t.me/bot?start=x'), cacheTime: Duration::seconds(5));
         $bot->deleteWebhook(true);
 
         self::assertEquals([

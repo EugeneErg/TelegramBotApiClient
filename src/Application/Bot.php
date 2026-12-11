@@ -737,7 +737,7 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      */
-    public function answerCallback(
+    public function answerCallbackQuery(
         CallbackQuery|CallbackQueryId $query,
         ?string $text = null,
         bool $alert = false,
@@ -784,9 +784,9 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      */
-    public function rejectShippingQuery(ShippingQuery|ShippingQueryId $query, string $reason): void
+    public function declineShippingQuery(ShippingQuery|ShippingQueryId $query, string $reason): void
     {
-        $this->payments->rejectShippingQuery($query instanceof ShippingQuery ? $query->id : $query, self::reason($reason));
+        $this->payments->declineShippingQuery($query instanceof ShippingQuery ? $query->id : $query, self::reason($reason));
     }
 
     /**
@@ -804,9 +804,9 @@ final readonly class Bot
      *
      * @throws TelegramExceptionInterface
      */
-    public function rejectCheckout(PreCheckoutQuery|PreCheckoutQueryId $query, string $reason): void
+    public function declineCheckout(PreCheckoutQuery|PreCheckoutQueryId $query, string $reason): void
     {
-        $this->payments->rejectCheckout($query instanceof PreCheckoutQuery ? $query->id : $query, self::reason($reason));
+        $this->payments->declineCheckout($query instanceof PreCheckoutQuery ? $query->id : $query, self::reason($reason));
     }
 
     /**

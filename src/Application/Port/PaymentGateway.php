@@ -36,7 +36,7 @@ interface PaymentGateway
     /**
      * @throws TelegramExceptionInterface
      */
-    public function rejectShippingQuery(ShippingQueryId $query, string $reason): void;
+    public function declineShippingQuery(ShippingQueryId $query, string $reason): void;
 
     /**
      * @throws TelegramExceptionInterface
@@ -46,7 +46,7 @@ interface PaymentGateway
     /**
      * @throws TelegramExceptionInterface
      */
-    public function rejectCheckout(PreCheckoutQueryId $query, string $reason): void;
+    public function declineCheckout(PreCheckoutQueryId $query, string $reason): void;
 
     /**
      * @throws TelegramExceptionInterface

@@ -67,14 +67,14 @@ $onCallback = static function (CallbackQueryReceived $event) use ($bot, $counter
     $data = $query->data()->value ?? '';
 
     if (!str_starts_with($data, 'count:')) {
-        $bot->answerCallback($query);
+        $bot->answerCallbackQuery($query);
 
         return;
     }
 
     $value = (int) substr($data, strlen('count:'));
     $bot->editText($query->message(), 'Счётчик: ' . $value, $counter($value));
-    $bot->answerCallback($query);
+    $bot->answerCallbackQuery($query);
 };
 
 $listeners = (new ListenerProvider())
