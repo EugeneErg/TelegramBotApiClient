@@ -1,9 +1,13 @@
 # Changelog
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
-До 1.0.0 минорная версия может ломать обратную совместимость; такие изменения помечаются в разделе «Изменено».
+С 1.0.0 обратную совместимость публичного API ломает только мажорная версия; до 1.0.0 её могла ломать минорная, такие изменения помечены в разделе «Изменено».
 
 ## [Unreleased]
+
+## [1.0.0] — 2026-12-11
+
+Первая стабильная версия. Публичный API тот же, что в 0.13.0; с этой версии он меняется несовместимо только в мажорных релизах, что проверяет Roave BackwardCompatibilityCheck на каждом pull request. Что входит в публичный API — в README, раздел «Versioning and compatibility».
 
 ## [0.13.0] — 2026-12-11
 
@@ -214,7 +218,8 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.13.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.13.0...1.0.0
 [0.13.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.12.0...0.13.0
 [0.12.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.11.0...0.12.0
 [0.11.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.10.0...0.11.0
