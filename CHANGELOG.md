@@ -5,6 +5,26 @@
 
 ## [Unreleased]
 
+Последний пересмотр имён перед 1.0: после 1.0 публичные имена меняются только в мажорной версии.
+
+### Изменено (ломает совместимость)
+
+- Все исключения, которые ловит пользователь, — в одном пространстве имён `EugeneErg\TelegramBotApiClient\Exception` вместо трёх (`Domain\Exception`, `Application\Exception`, `Infrastructure\Exception`).
+- `FileDownloadException` разделён по смыслу: `FileNotAvailableException` (Telegram не дал пути к файлу) и `FileWriteException` (не удалось записать скачанное). Сбой самой загрузки — по-прежнему `DownloadFailedException`.
+- `TransportException::fromClient()` убран из публичного API: разбор ошибки PSR-18 — дело транспорта.
+- `MappingException::unknown()` принимает дискриминатор (`int|string`) вместо сырого объекта.
+- Моменты времени везде называются `*At`: `Message::$date` и `ForwardOrigin::$date` → `$sentAt`, `InitData::$authDate` → `$authenticatedAt`.
+- У булевых свойств нет префиксов `is`/`has` (одно понятие писалось двумя способами: `anonymous` и `isAnonymous`): `isAnonymous` → `anonymous`, `isBot` → `bot`, `isClosed` → `closed`, `hasCustomCertificate` → `customCertificate`, `isDirectMessages` → `directMessages`, `isFirstPayment` → `firstPayment`, `isFlexible` → `flexible`, `isForum` → `forum`, `isFromOffline` → `fromOffline`, `hasMainWebApp` → `mainWebApp`, `isMember` → `member`, `isPremium` → `premium`, `isPrimary` → `primary`, `isRevoked` → `revoked`, `hasSpoiler` → `spoiler`, `isTopicMessage` → `topicMessage`, `hasTopicSidebar` → `topicSidebar`, `hasTopicsEnabled` → `topicsEnabled`, `hasUsername` → `withUsername`. Права `can*` и методы `is*()` не менялись.
+- `Bot::answerCallback()` → `answerCallbackQuery()`, `rejectCheckout()` → `declineCheckout()`, `rejectShippingQuery()` → `declineShippingQuery()`.
+
+### Как обновиться
+
+- `use EugeneErg\TelegramBotApiClient\Domain\Exception\…`, `…\Application\Exception\…`, `…\Infrastructure\Exception\…` → `use EugeneErg\TelegramBotApiClient\Exception\…`.
+- `catch (FileDownloadException)` → `catch (FileNotAvailableException | FileWriteException)`.
+- `$message->date` → `$message->sentAt`, `$origin->date` → `$origin->sentAt`, `$initData->authDate` → `$initData->authenticatedAt`.
+- `$user->isBot` → `$user->bot`, `hasSpoiler: true` → `spoiler: true` и так далее по списку выше; в именованных аргументах конструкторов — так же.
+- `answerCallback(` → `answerCallbackQuery(`, `reject` → `decline` у платежей.
+
 ## [0.12.0] — 2026-12-07
 
 ### Добавлено
