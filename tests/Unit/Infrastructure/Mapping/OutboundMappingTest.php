@@ -114,7 +114,7 @@ final class OutboundMappingTest extends TestCase
         $photo = LocalFile::fromContents('jpg', 'a.jpg', 'image/jpeg');
         $payload = $this->payload(Mappers::sendMethods()->album(
             new Outgoing\Album(
-                new Outgoing\PhotoMessage($photo, MessageText::html('<i>first</i>'), hasSpoiler: true),
+                new Outgoing\PhotoMessage($photo, MessageText::html('<i>first</i>'), spoiler: true),
                 new Outgoing\VideoMessage(new FileId('vid'), duration: Duration::minutes(1), supportsStreaming: true),
             ),
             new ChatId(1),

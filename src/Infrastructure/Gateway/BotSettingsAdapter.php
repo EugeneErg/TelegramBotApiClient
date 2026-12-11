@@ -154,9 +154,9 @@ final readonly class BotSettingsAdapter implements BotSettingsGateway
             canManageBots: $settings->canManageBots,
             supportsGuestQueries: $settings->supportsGuestQueries,
             supportsJoinRequestQueries: $settings->supportsJoinRequestQueries,
-            hasTopicsEnabled: $settings->hasTopicsEnabled,
+            hasTopicsEnabled: $settings->topicsEnabled,
             allowsUsersToCreateTopics: $settings->allowsUsersToCreateTopics,
-            hasTopicSidebar: $settings->hasTopicSidebar,
+            hasTopicSidebar: $settings->topicSidebar,
             canCommunicateWithBots: $settings->canCommunicateWithBots,
             callbackQueryMode: $settings->callbackQueryMode?->value,
         ));

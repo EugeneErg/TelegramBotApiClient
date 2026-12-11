@@ -12,7 +12,7 @@ final readonly class Video implements MessageContent, Media
     public function __construct(
         public VideoFile $video,
         public ?FormattedText $caption = null,
-        public bool $hasSpoiler = false,
+        public bool $spoiler = false,
         public bool $captionAboveMedia = false,
     ) {}
 }

@@ -40,7 +40,7 @@ final class LivePhotosTest extends TestCase
             : true);
 
         $sent = Gateways::bot($client)->send(
-            new LivePhotoMessage(LocalFile::fromContents('mp4', 'live.mp4', 'video/mp4'), new FileId('still'), 'Живое', hasSpoiler: true),
+            new LivePhotoMessage(LocalFile::fromContents('mp4', 'live.mp4', 'video/mp4'), new FileId('still'), 'Живое', spoiler: true),
             new ChatId(42),
             options: (new SendOptions())->ephemeral(Ephemeral::for(7)),
         );
@@ -56,7 +56,7 @@ final class LivePhotosTest extends TestCase
         self::assertInstanceOf(LivePhoto::class, $sent->content);
         self::assertSame(3, $sent->content->livePhoto->duration->seconds);
         self::assertSame('still', $sent->content->livePhoto->photo?->largest()->file->id->value);
-        self::assertTrue($sent->content->hasSpoiler);
+        self::assertTrue($sent->content->spoiler);
     }
 
     public function testAlbumsEditsAndPaidMedia(): void

@@ -14,10 +14,10 @@ final readonly class BotCapabilities
         public bool $supportsGuestQueries,
         public bool $supportsJoinRequestQueries,
         public bool $canConnectToBusiness,
-        public bool $hasMainWebApp,
-        public bool $hasTopicsEnabled,
+        public bool $mainWebApp,
+        public bool $topicsEnabled,
         public bool $allowsUsersToCreateTopics,
-        public bool $hasTopicSidebar,
+        public bool $topicSidebar,
         public bool $canManageBots,
     ) {}
 }

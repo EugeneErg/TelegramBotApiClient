@@ -955,7 +955,7 @@ final readonly class Bot
 
         $options = $options->withReplyTo($options->replyTo ?? new ReplyTo($to->ephemeralId ?? $to->id));
 
-        if ($options->threadId === null && $to->isTopicMessage && $to->threadId !== null) {
+        if ($options->threadId === null && $to->topicMessage && $to->threadId !== null) {
             $options = $options->inThread($to->threadId);
         }
 

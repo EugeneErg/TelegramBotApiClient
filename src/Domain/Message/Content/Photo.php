@@ -12,7 +12,7 @@ final readonly class Photo implements MessageContent, Media
     public function __construct(
         public PhotoSizes $sizes,
         public ?FormattedText $caption = null,
-        public bool $hasSpoiler = false,
+        public bool $spoiler = false,
         public bool $captionAboveMedia = false,
     ) {}
 }

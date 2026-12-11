@@ -51,7 +51,7 @@ final class PaymentMappingTest extends TestCase
         self::assertSame('premium-1', $paid->payment->payload->value);
         self::assertSame('tg-1', $paid->payment->telegramChargeId->value);
         self::assertNull($paid->payment->providerChargeId);
-        self::assertTrue($paid->payment->subscription?->isFirstPayment);
+        self::assertTrue($paid->payment->subscription?->firstPayment);
         self::assertSame(1_702_592_000, $paid->payment->subscription->expiresAt->getTimestamp());
         self::assertSame('Berlin', $paid->payment->orderInfo?->shippingAddress?->city);
 

@@ -14,7 +14,7 @@ final readonly class PhotoMessage implements OutgoingContent, AlbumItem, PollMed
     public function __construct(
         public FileSource $photo,
         MessageText|string|null $caption = null,
-        public bool $hasSpoiler = false,
+        public bool $spoiler = false,
         public bool $captionAboveMedia = false,
     ) {
         $this->caption = $caption === null ? null : MessageText::of($caption);

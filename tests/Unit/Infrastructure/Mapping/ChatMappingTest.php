@@ -23,7 +23,7 @@ final class ChatMappingTest extends TestCase
     {
         $owner = $this->member(['status' => 'creator', 'is_anonymous' => true, 'custom_title' => 'Boss']);
         self::assertInstanceOf(Member\Owner::class, $owner);
-        self::assertTrue($owner->isAnonymous);
+        self::assertTrue($owner->anonymous);
         self::assertSame('Boss', $owner->customTitle);
 
         $admin = $this->member(self::admin(['can_delete_messages' => true, 'can_pin_messages' => true, 'is_anonymous' => true]));
@@ -101,7 +101,7 @@ final class ChatMappingTest extends TestCase
         ], W\ChatFullInfo::class));
 
         self::assertInstanceOf(Supergroup::class, $info->chat);
-        self::assertTrue($info->chat->isForum);
+        self::assertTrue($info->chat->forum);
         self::assertSame(11, $info->maxReactionCount);
         self::assertSame('b', $info->photo?->big->value);
         self::assertSame('About', $info->description);

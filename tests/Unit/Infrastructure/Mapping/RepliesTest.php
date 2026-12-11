@@ -47,7 +47,7 @@ final class RepliesTest extends TestCase
         self::assertSame(-100, $reply->external->chat?->id->value);
         self::assertSame(77, $reply->external->messageId?->value);
         self::assertInstanceOf(Photo::class, $reply->external->content);
-        self::assertTrue($reply->external->content->hasSpoiler);
+        self::assertTrue($reply->external->content->spoiler);
         self::assertSame('Hi', $reply->quote?->rich?->plainText());
         self::assertSame('opt1', $reply->pollOption?->value);
         self::assertNull($reply->message);

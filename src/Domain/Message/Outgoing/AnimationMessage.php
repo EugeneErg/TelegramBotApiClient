@@ -23,7 +23,7 @@ final readonly class AnimationMessage implements OutgoingContent, PollMedia, Pol
         public ?int $width = null,
         public ?int $height = null,
         public ?LocalFile $thumbnail = null,
-        public bool $hasSpoiler = false,
+        public bool $spoiler = false,
         public bool $captionAboveMedia = false,
     ) {
         $this->caption = $caption === null ? null : MessageText::of($caption);

@@ -191,7 +191,7 @@ final class LiveTelegramTest extends TestCase
         self::assertCount(2, $message->content->poll->options);
 
         $poll = $this->bot()->stopPoll($message);
-        self::assertTrue($poll->isClosed);
+        self::assertTrue($poll->closed);
     }
 
     public function testDraftIsStreamedAndFinished(): void

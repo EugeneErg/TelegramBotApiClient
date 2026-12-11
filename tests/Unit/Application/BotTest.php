@@ -135,7 +135,7 @@ final class BotTest extends TestCase
 
         $poll = Gateways::bot($client)->stopPoll(new ChatMessage(new ChatId(1), new MessageId(2)));
 
-        self::assertTrue($poll->isClosed);
+        self::assertTrue($poll->closed);
         self::assertSame(3, $poll->options[0]->voterCount);
         self::assertEquals(new M\StopPoll(1, 2), $client->lastCall());
     }

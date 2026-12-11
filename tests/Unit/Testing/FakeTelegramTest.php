@@ -167,7 +167,7 @@ final class FakeTelegramTest extends TestCase
         self::assertSame(1001, $message->chat->id->value);
         self::assertInstanceOf(UserSender::class, $message->sender);
         self::assertSame(1001, $message->sender->user->id->value);
-        self::assertFalse($message->sender->user->isBot);
+        self::assertFalse($message->sender->user->bot);
         self::assertFalse($message->isCommand('hi'));
         self::assertEqualsWithDelta(time(), $message->sentAt->getTimestamp(), 5);
 
@@ -192,7 +192,7 @@ final class FakeTelegramTest extends TestCase
         self::assertInstanceOf(Message::class, $pressed);
         self::assertSame(-100, $pressed->chat->id->value);
         self::assertInstanceOf(UserSender::class, $pressed->sender);
-        self::assertTrue($pressed->sender->user->isBot);
+        self::assertTrue($pressed->sender->user->bot);
     }
 
     public function testSentMessagesLandInTheRightKindOfChat(): void

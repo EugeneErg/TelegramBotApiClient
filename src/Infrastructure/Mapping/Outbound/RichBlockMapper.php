@@ -212,7 +212,7 @@ final readonly class RichBlockMapper
     private function received(Block\MediaBlock $block): W\InputMediaPhoto|W\InputMediaVideo|W\InputMediaAnimation|W\InputMediaAudio|W\InputMediaDocument|W\InputMediaVoiceNote
     {
         $file = $block->file;
-        $spoiler = Flag::orNull($block->hasSpoiler);
+        $spoiler = Flag::orNull($block->spoiler);
 
         return match (true) {
             $file instanceof PhotoSizes => new W\InputMediaPhoto($file->largest()->file->id->value, hasSpoiler: $spoiler),

@@ -59,7 +59,7 @@ final class PaymentTest extends TestCase
         self::assertTrue($invoice->contact->name);
         self::assertTrue($invoice->contact->sharePhoneNumberWithProvider);
         self::assertTrue($invoice->requestsShippingAddress);
-        self::assertTrue($invoice->isFlexible);
+        self::assertTrue($invoice->flexible);
         self::assertCount(2, $invoice->suggestedTips);
         self::assertSame('{"receipt":{"items":1}}', $invoice->providerData);
     }

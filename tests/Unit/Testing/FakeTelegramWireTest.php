@@ -89,7 +89,7 @@ final class FakeTelegramWireTest extends TestCase
         self::assertInstanceOf(Supergroup::class, $group->message->chat);
         self::assertSame(-100, $group->message->chat->id->value);
         self::assertInstanceOf(UserSender::class, $group->message->sender);
-        self::assertSame([5, false, 'Test'], [$group->message->sender->user->id->value, $group->message->sender->user->isBot, $group->message->sender->user->firstName]);
+        self::assertSame([5, false, 'Test'], [$group->message->sender->user->id->value, $group->message->sender->user->bot, $group->message->sender->user->firstName]);
     }
 
     public function testOnlyALeadingCommandIsMarked(): void
@@ -117,7 +117,7 @@ final class FakeTelegramWireTest extends TestCase
         self::assertInstanceOf(Message::class, $message);
         self::assertSame(-100, $message->chat->id->value);
         self::assertInstanceOf(UserSender::class, $message->sender);
-        self::assertSame([1, true, 'Bot'], [$message->sender->user->id->value, $message->sender->user->isBot, $message->sender->user->firstName]);
+        self::assertSame([1, true, 'Bot'], [$message->sender->user->id->value, $message->sender->user->bot, $message->sender->user->firstName]);
     }
 
     public function testSentMessagesGoToAChannelByUsername(): void
@@ -128,7 +128,7 @@ final class FakeTelegramWireTest extends TestCase
         self::assertInstanceOf(Channel::class, $message->chat);
         self::assertSame('news', $message->chat->username?->value);
         self::assertLessThan(0, $message->chat->id->value);
-        self::assertTrue($message->sender instanceof UserSender && $message->sender->user->isBot);
+        self::assertTrue($message->sender instanceof UserSender && $message->sender->user->bot);
     }
 
     public function testAlbumsAndCopiesAnswerOneMessagePerItem(): void

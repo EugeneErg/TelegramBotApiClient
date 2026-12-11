@@ -88,7 +88,7 @@ final class RichContentMappingTest extends TestCase
         $photo = $collage->blocks[0];
         self::assertInstanceOf(Block\MediaBlock::class, $photo);
         self::assertInstanceOf(PhotoSizes::class, $photo->file);
-        self::assertTrue($photo->hasSpoiler);
+        self::assertTrue($photo->spoiler);
         self::assertInstanceOf(Block\Gallery::class, $slideshow);
         self::assertInstanceOf(Block\MediaBlock::class, $slideshow->blocks[0]);
         self::assertInstanceOf(VoiceFile::class, $slideshow->blocks[0]->file);

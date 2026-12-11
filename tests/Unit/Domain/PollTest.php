@@ -27,8 +27,8 @@ final class PollTest extends TestCase
         $poll = PollMessage::regular('Lunch?', 'Pizza', new PollChoice('Sushi', new LinkAttachment('https://example.com/sushi')));
         $public = $poll->notAnonymous()->allowMultipleAnswers()->allowAddingOptions()->closeAfter(Duration::minutes(10));
 
-        self::assertTrue($poll->isAnonymous);
-        self::assertFalse($public->isAnonymous);
+        self::assertTrue($poll->anonymous);
+        self::assertFalse($public->anonymous);
         self::assertTrue($public->allowsMultipleAnswers);
         self::assertTrue($public->allowsAddingOptions);
         self::assertEquals(Duration::minutes(10), $public->closing);

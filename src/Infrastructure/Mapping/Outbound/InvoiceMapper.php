@@ -50,7 +50,7 @@ final readonly class InvoiceMapper
             'needShippingAddress' => Flag::orNull($provider->requestsShippingAddress ?? false),
             'sendPhoneNumberToProvider' => Flag::orNull($provider->contact->sharePhoneNumberWithProvider ?? false),
             'sendEmailToProvider' => Flag::orNull($provider->contact->shareEmailWithProvider ?? false),
-            'isFlexible' => Flag::orNull($provider->isFlexible ?? false),
+            'isFlexible' => Flag::orNull($provider->flexible ?? false),
         ];
     }
 

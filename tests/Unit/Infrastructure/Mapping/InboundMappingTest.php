@@ -52,10 +52,10 @@ final class InboundMappingTest extends TestCase
 
         self::assertSame(10, $message->id->value);
         self::assertInstanceOf(Supergroup::class, $message->chat);
-        self::assertTrue($message->chat->isForum);
+        self::assertTrue($message->chat->forum);
         self::assertSame('team_chat', $message->chat->username?->value);
         self::assertSame(3, $message->threadId?->value);
-        self::assertTrue($message->isTopicMessage);
+        self::assertTrue($message->topicMessage);
         self::assertSame(1_700_000_000, $message->sentAt->getTimestamp());
         self::assertTrue($message->isEdited());
         self::assertSame('Ivan', $message->author()?->firstName);
@@ -91,7 +91,7 @@ final class InboundMappingTest extends TestCase
         self::assertSame(8000, $content->sizes->largest()->file->size);
         self::assertSame('Look', $content->caption?->value);
         self::assertInstanceOf(Entity\Italic::class, $content->caption->entities[0]);
-        self::assertTrue($content->hasSpoiler);
+        self::assertTrue($content->spoiler);
     }
 
     public function testAnimationWinsOverItsBackwardCompatibleDocument(): void

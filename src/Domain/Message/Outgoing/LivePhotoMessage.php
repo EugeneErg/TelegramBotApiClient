@@ -18,7 +18,7 @@ final readonly class LivePhotoMessage implements OutgoingContent, AlbumItem, Pol
         public FileSource $video,
         public FileSource $photo,
         MessageText|string|null $caption = null,
-        public bool $hasSpoiler = false,
+        public bool $spoiler = false,
         public bool $captionAboveMedia = false,
     ) {
         $this->caption = $caption === null ? null : MessageText::of($caption);

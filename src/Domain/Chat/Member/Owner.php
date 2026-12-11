@@ -10,7 +10,7 @@ final readonly class Owner extends ChatMember
 {
     public function __construct(
         User $user,
-        public bool $isAnonymous = false,
+        public bool $anonymous = false,
         public ?string $customTitle = null,
     ) {
         parent::__construct($user);

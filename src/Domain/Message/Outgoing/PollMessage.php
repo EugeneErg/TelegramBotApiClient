@@ -35,7 +35,7 @@ final readonly class PollMessage implements OutgoingContent
         public array $options,
         public PollKind $kind,
         public array $correctOptions = [],
-        public bool $isAnonymous = true,
+        public bool $anonymous = true,
         public bool $allowsMultipleAnswers = false,
         public ?bool $allowsRevoting = null,
         public bool $shuffleOptions = false,
@@ -44,7 +44,7 @@ final readonly class PollMessage implements OutgoingContent
         public bool $membersOnly = false,
         public array $countryCodes = [],
         public Duration|DateTimeImmutable|null $closing = null,
-        public bool $isClosed = false,
+        public bool $closed = false,
         public ?MessageText $description = null,
         public ?PollMedia $media = null,
         public ?MessageText $explanation = null,
@@ -68,7 +68,7 @@ final readonly class PollMessage implements OutgoingContent
             throw new InvalidArgumentException('Only a quiz has correct options and an explanation.');
         }
 
-        if ($allowsAddingOptions && $isAnonymous) {
+        if ($allowsAddingOptions && $anonymous) {
             throw new InvalidArgumentException('Options cannot be added to an anonymous poll.');
         }
 
@@ -114,7 +114,7 @@ final readonly class PollMessage implements OutgoingContent
      */
     public function notAnonymous(): self
     {
-        return $this->with(['isAnonymous' => false]);
+        return $this->with(['anonymous' => false]);
     }
 
     public function allowMultipleAnswers(): self
@@ -182,7 +182,7 @@ final readonly class PollMessage implements OutgoingContent
      */
     public function closed(): self
     {
-        return $this->with(['isClosed' => true]);
+        return $this->with(['closed' => true]);
     }
 
     public function withDescription(MessageText|string $description, ?PollMedia $media = null): self

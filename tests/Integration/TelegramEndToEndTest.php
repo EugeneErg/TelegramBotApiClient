@@ -103,7 +103,7 @@ final class TelegramEndToEndTest extends TestCase
     {
         $bot = $this->telegram()->bot();
 
-        $photo = $bot->send(new PhotoMessage(LocalFile::fromContents(str_repeat('x', 2048), 'cat.jpg', 'image/jpeg'), MessageText::plain('Кот'), hasSpoiler: true), new ChatId(42));
+        $photo = $bot->send(new PhotoMessage(LocalFile::fromContents(str_repeat('x', 2048), 'cat.jpg', 'image/jpeg'), MessageText::plain('Кот'), spoiler: true), new ChatId(42));
         self::assertSame('cat.jpg:2048:Кот:true', $this->caption($photo->content));
 
         $album = $bot->sendAlbum(new Album(

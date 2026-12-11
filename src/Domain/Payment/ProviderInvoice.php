@@ -30,7 +30,7 @@ final readonly class ProviderInvoice implements Invoice
         public array $suggestedTips = [],
         public ContactRequest $contact = new ContactRequest(),
         public bool $requestsShippingAddress = false,
-        public bool $isFlexible = false,
+        public bool $flexible = false,
         public ?string $providerData = null,
     ) {
         $currency = $prices[0]->amount->currency;
@@ -103,7 +103,7 @@ final readonly class ProviderInvoice implements Invoice
      */
     public function requestShippingAddress(bool $flexiblePrice = false): self
     {
-        return $this->with(['requestsShippingAddress' => true, 'isFlexible' => $flexiblePrice]);
+        return $this->with(['requestsShippingAddress' => true, 'flexible' => $flexiblePrice]);
     }
 
     /**
