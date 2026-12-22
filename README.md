@@ -2,7 +2,7 @@
 
 A typed PHP client for the Telegram Bot API with a domain model: the rules of the API live in the types, not in the docs.
 
-**Documentation:** https://eugeneerg.github.io/telegram-bot-api-client-docs/ covers messages, updates, chats, payments, inline mode, errors and the model.
+**Documentation:** https://eugeneerg.github.io/docs/telegram/ covers messages, updates, chats, payments, inline mode, errors and the model.
 
 ```php
 $bot = Telegram::create($token)->bot();
@@ -59,9 +59,9 @@ A complete example with commands, inline buttons, files and error handling is [`
 
 ## Documentation
 
-- [Guide](https://eugeneerg.github.io/telegram-bot-api-client-docs/guide/getting-started): messages, updates, chats and users, inline mode, payments, business accounts, bot settings, stickers
-- [Errors and retries](https://eugeneerg.github.io/telegram-bot-api-client-docs/guide/errors)
-- [Model, architecture, public API](https://eugeneerg.github.io/telegram-bot-api-client-docs/guide/model)
+- [Guide](https://eugeneerg.github.io/docs/telegram/getting-started): messages, updates, chats and users, inline mode, payments, business accounts, bot settings, stickers
+- [Errors and retries](https://eugeneerg.github.io/docs/telegram/errors)
+- [Model, architecture, public API](https://eugeneerg.github.io/docs/telegram/model)
 - [Design decisions and rejected alternatives](docs/decisions.md)
 - [Changelog](CHANGELOG.md)
 
