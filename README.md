@@ -26,8 +26,10 @@ $bot->send(
 ## Install
 
 ```bash
-composer require eugeneerg/telegram-bot-api-client
+composer require eugeneerg/telegram-bot-api-client nyholm/psr7
 ```
+
+`nyholm/psr7` makes the requests. Leave it out if your project has another PSR-17 implementation, that of Guzzle or Laminas for example. Composer also offers to allow the plugin `php-http/discovery`: with it a missing implementation is installed by itself.
 
 Needs `ext-json` and `ext-mbstring`. The built-in HTTP client needs `ext-curl`; otherwise any PSR-18 client works (Guzzle, Symfony HttpClient), found by `php-http/discovery`.
 

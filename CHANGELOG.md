@@ -5,6 +5,12 @@
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-12-24
+
+### Исправлено
+
+- В проекте без реализации PSR-17 клиент падал при создании: `No PSR-17 request factory found`. Пакет требует `psr/http-factory-implementation`: если в проекте разрешён плагин `php-http/discovery`, он сам ставит `nyholm/psr7`. README ставит `nyholm/psr7` явно.
+
 ## [1.0.0] — 2026-12-11
 
 Первая стабильная версия. Публичный API тот же, что в 0.13.0; с этой версии он меняется несовместимо только в мажорных релизах, что проверяет Roave BackwardCompatibilityCheck на каждом pull request. Что входит в публичный API — в README, раздел «Versioning and compatibility».
@@ -218,7 +224,8 @@
 
 Черновики и rich-сообщения, виджеты, эфемерные сообщения, управляемые боты, предложенные посты, Telegram Passport и ряд новых методов 10.x — 27 методов, список в `Coverage`.
 
-[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/EugeneErg/TelegramBotApiClient/compare/1.0.1...HEAD
+[1.0.1]: https://github.com/EugeneErg/TelegramBotApiClient/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.13.0...1.0.0
 [0.13.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.12.0...0.13.0
 [0.12.0]: https://github.com/EugeneErg/TelegramBotApiClient/compare/0.11.0...0.12.0
